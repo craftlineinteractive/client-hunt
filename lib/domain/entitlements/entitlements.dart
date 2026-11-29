@@ -19,6 +19,7 @@ class Entitlements {
     required this.isPro,
     required this.maxResultsPerSearch,
     required this.maxSavedLeads,
+    required this.maxLists,
     required this.freeSearchesPerDay,
     required this.allowedSources,
     required this.deepSearchAllowed,
@@ -36,6 +37,12 @@ class Entitlements {
 
   /// Saved-lead cap; `null` means unlimited.
   final int? maxSavedLeads;
+
+  /// How many user lists may exist; `null` means unlimited.
+  ///
+  /// Existing lists are never hidden when a plan allows fewer: over the limit
+  /// only blocks creating a new one.
+  final int? maxLists;
 
   /// Searches allowed per calendar day; `null` means no daily limit.
   final int? freeSearchesPerDay;
@@ -84,6 +91,7 @@ class Entitlements {
     bool? isPro,
     int? maxResultsPerSearch,
     int? maxSavedLeads,
+    int? maxLists,
     int? freeSearchesPerDay,
     Set<LeadSource>? allowedSources,
     bool? deepSearchAllowed,
@@ -96,6 +104,7 @@ class Entitlements {
       isPro: isPro ?? this.isPro,
       maxResultsPerSearch: maxResultsPerSearch ?? this.maxResultsPerSearch,
       maxSavedLeads: maxSavedLeads ?? this.maxSavedLeads,
+      maxLists: maxLists ?? this.maxLists,
       freeSearchesPerDay: freeSearchesPerDay ?? this.freeSearchesPerDay,
       allowedSources: allowedSources ?? this.allowedSources,
       deepSearchAllowed: deepSearchAllowed ?? this.deepSearchAllowed,
@@ -115,6 +124,7 @@ class Entitlements {
             other.isPro == isPro &&
             other.maxResultsPerSearch == maxResultsPerSearch &&
             other.maxSavedLeads == maxSavedLeads &&
+            other.maxLists == maxLists &&
             other.freeSearchesPerDay == freeSearchesPerDay &&
             setsEqual<LeadSource>(other.allowedSources, allowedSources) &&
             other.deepSearchAllowed == deepSearchAllowed &&
@@ -129,6 +139,7 @@ class Entitlements {
     isPro,
     maxResultsPerSearch,
     maxSavedLeads,
+    maxLists,
     freeSearchesPerDay,
     setsHash<LeadSource>(allowedSources),
     deepSearchAllowed,
@@ -152,6 +163,7 @@ const Entitlements freeEntitlements = Entitlements(
   isPro: false,
   maxResultsPerSearch: 50,
   maxSavedLeads: 50,
+  maxLists: 3,
   freeSearchesPerDay: 5,
   allowedSources: <LeadSource>{LeadSource.maps},
   deepSearchAllowed: false,
@@ -174,6 +186,7 @@ const Entitlements proEntitlements = Entitlements(
   isPro: true,
   maxResultsPerSearch: 200,
   maxSavedLeads: null,
+  maxLists: null,
   freeSearchesPerDay: null,
   allowedSources: <LeadSource>{
     LeadSource.maps,

@@ -13,6 +13,7 @@ void main() {
       expect(freeEntitlements.isPro, isFalse);
       expect(freeEntitlements.maxResultsPerSearch, 50);
       expect(freeEntitlements.maxSavedLeads, 50);
+      expect(freeEntitlements.maxLists, 3);
       expect(freeEntitlements.freeSearchesPerDay, 5);
       expect(freeEntitlements.allowedSources, <LeadSource>{LeadSource.maps});
       expect(freeEntitlements.deepSearchAllowed, isFalse);
@@ -189,6 +190,43 @@ void main() {
     test('Pro has no daily search limit', () {
       expect(pro.canSearchToday(0), isTrue);
       expect(pro.reasonForSearching(0), isNull);
+    });
+  });
+
+  group('lists', () {
+    test('Free allows three lists', () {
+      expect(free.canCreateList(0), isTrue);
+      expect(free.canCreateList(2), isTrue);
+      expect(free.canCreateList(3), isFalse);
+      expect(free.remainingListSlots(2), 1);
+      expect(free.remainingListSlots(5), 0);
+      expect(free.reasonForCreatingList(3), LockReason.listLimitReached);
+      expect(free.reasonForCreatingList(2), isNull);
+    });
+
+    test('Pro has no list cap', () {
+      expect(pro.canCreateList(0), isTrue);
+      expect(pro.canCreateList(500), isTrue);
+      expect(pro.remainingListSlots(4), isNull);
+      expect(pro.reasonForCreatingList(4), isNull);
+    });
+  });
+
+  group('saved limit state', () {
+    test('Free moves ok -> near -> at -> over the cap', () {
+      expect(free.savedLimitState(0), SavedLimitState.ok);
+      expect(free.savedLimitState(5), SavedLimitState.ok);
+      expect(free.savedLimitState(44), SavedLimitState.ok);
+      expect(free.savedLimitState(45), SavedLimitState.nearLimit);
+      expect(free.savedLimitState(49), SavedLimitState.nearLimit);
+      expect(free.savedLimitState(50), SavedLimitState.atLimit);
+      expect(free.savedLimitState(51), SavedLimitState.overLimit);
+      expect(free.savedLimitState(128), SavedLimitState.overLimit);
+    });
+
+    test('Pro is always unlimited', () {
+      expect(pro.savedLimitState(0), SavedLimitState.unlimited);
+      expect(pro.savedLimitState(1000), SavedLimitState.unlimited);
     });
   });
 

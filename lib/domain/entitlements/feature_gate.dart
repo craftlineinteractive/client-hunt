@@ -35,7 +35,22 @@ enum LockReason {
   /// Social profile handles and links are Pro; the networks themselves are
   /// visible on Free so the lead still reads as complete.
   socialProfilesRequirePro,
+
+  /// The Free list cap is reached, so no new list can be created.
+  listLimitReached,
 }
+
+/// How close a Free user is to the saved-lead cap.
+///
+/// Drives the one note Saved shows above its lists:
+///
+/// * [unlimited] — Pro, no cap, no note.
+/// * [ok] — comfortably under the cap, no note.
+/// * [nearLimit] — the last few slots, a dismissible count note with Go Pro.
+/// * [atLimit] — exactly at the cap, a permanent "limit reached" note.
+/// * [overLimit] — already above the cap (for example after a subscription
+///   ends). Nothing is deleted or hidden; only new saves are blocked.
+enum SavedLimitState { unlimited, ok, nearLimit, atLimit, overLimit }
 
 /// One choice in the Filters screen's "Max results" row.
 @immutable
@@ -121,11 +136,56 @@ class FeatureGate {
   bool isMaxResultsAllowed(int value) =>
       value <= entitlements.maxResultsPerSearch;
 
+  /// How many saved slots are left before the note appears; the last five are
+  /// "near the limit".
+  static const int nearLimitWindow = 5;
+
   /// True when another lead may be saved at [savedCount] existing saves.
   bool canSaveMore(int savedCount) {
     final int? cap = entitlements.maxSavedLeads;
     return cap == null || savedCount < cap;
   }
+
+  /// Where [savedCount] sits relative to the plan's saved-lead cap.
+  ///
+  /// Pure and count-based: it never looks at the leads themselves, so a store
+  /// that is over the cap still shows every lead and only loses the ability to
+  /// add another.
+  SavedLimitState savedLimitState(int savedCount) {
+    final int? cap = entitlements.maxSavedLeads;
+    if (cap == null) {
+      return SavedLimitState.unlimited;
+    }
+    if (savedCount > cap) {
+      return SavedLimitState.overLimit;
+    }
+    if (savedCount == cap) {
+      return SavedLimitState.atLimit;
+    }
+    if (savedCount >= cap - nearLimitWindow) {
+      return SavedLimitState.nearLimit;
+    }
+    return SavedLimitState.ok;
+  }
+
+  /// True when another list may be created at [currentCount] existing lists.
+  bool canCreateList(int currentCount) {
+    final int? cap = entitlements.maxLists;
+    return cap == null || currentCount < cap;
+  }
+
+  /// How many more lists may be created; `null` when unlimited.
+  int? remainingListSlots(int currentCount) {
+    final int? cap = entitlements.maxLists;
+    if (cap == null) {
+      return null;
+    }
+    return (cap - currentCount).clamp(0, cap);
+  }
+
+  /// Why creating a list is blocked at [currentCount] existing lists, or null.
+  LockReason? reasonForCreatingList(int currentCount) =>
+      canCreateList(currentCount) ? null : LockReason.listLimitReached;
 
   /// How many more leads may be saved; `null` when unlimited.
   int? remainingSavedSlots(int savedCount) {
