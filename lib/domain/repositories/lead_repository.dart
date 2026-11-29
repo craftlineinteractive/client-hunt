@@ -1,22 +1,42 @@
 import 'package:flutter/foundation.dart';
 
 import '../models/models.dart';
+import '../saved/saved_query.dart';
 
-/// How the Saved list is ordered.
-enum SavedLeadSort {
-  /// Most recently saved first (default).
-  recent(displayName: 'Recent'),
+/// What a bulk write actually changed, and how many items it left alone.
+///
+/// Bulk actions report numbers instead of a bare success: "Added 12 leads to
+/// Hot leads. 2 skipped." [changed] counts the leads that were modified,
+/// [skipped] the ones that were already in that state (already in the list,
+/// already had every requested tag, or already at `CrmRules.maxTags`).
+@immutable
+class BulkResult {
+  const BulkResult({required this.changed, required this.skipped});
 
-  /// Alphabetical by business name.
-  name(displayName: 'Name'),
+  /// A write that changed and skipped nothing.
+  const BulkResult.empty() : changed = 0, skipped = 0;
 
-  /// Grouped by CRM status, newest first inside each group.
-  status(displayName: 'Status');
+  /// Leads or tags that were written.
+  final int changed;
 
-  const SavedLeadSort({required this.displayName});
+  /// Leads that were left unchanged.
+  final int skipped;
 
-  /// Label for the sort menu.
-  final String displayName;
+  /// How many leads the action touched.
+  int get total => changed + skipped;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is BulkResult &&
+          other.changed == changed &&
+          other.skipped == skipped;
+
+  @override
+  int get hashCode => Object.hash(changed, skipped);
+
+  @override
+  String toString() => 'BulkResult(changed: $changed, skipped: $skipped)';
 }
 
 /// A partial CRM update.
@@ -68,16 +88,13 @@ class LeadUpdate {
 /// repository in prompt C. Reads are streams so the Saved screen, the Saved
 /// count on Home and the quota checks all update from one write.
 abstract interface class LeadRepository {
-  /// Saved leads, filtered and sorted.
+  /// One consistent read of the saved store for [query].
   ///
-  /// [listId] restricts to one user list; [status] to one CRM stage; [text]
-  /// matches name, category, area, city, email or phone (case-insensitive).
-  Stream<List<Lead>> watchSavedLeads({
-    String? listId,
-    LeadStatus? status,
-    String? text,
-    SavedLeadSort sort = SavedLeadSort.recent,
-  });
+  /// The snapshot carries the visible leads **and** every count the Saved screen
+  /// shows (total, per list, per status), so the list, the chips and the
+  /// segments can never disagree. Implementations must match
+  /// `SavedQueryEngine.apply` exactly; that engine is the specification.
+  Stream<SavedSnapshot> watchSaved(SavedQuery query);
 
   /// One lead by id, saved or not (search results are not in this store). Null
   /// when the id is unknown.
@@ -103,8 +120,33 @@ abstract interface class LeadRepository {
   /// Creates a list; an existing name returns the existing list.
   Future<LeadList> createList(String name);
 
-  /// Adds leads to a list, keeping the list's count in sync.
-  Future<void> addToList(Iterable<String> leadIds, String listId);
+  /// Renames a list, keeping its id, leads and count. Returns null when the id
+  /// is unknown.
+  Future<LeadList?> renameList(String id, String name);
+
+  /// Deletes a list. The leads stay saved; only their membership goes.
+  Future<void> deleteList(String id);
+
+  /// Adds leads to a list; leads already in it are counted as skipped.
+  Future<BulkResult> addToList(Iterable<String> leadIds, String listId);
+
+  /// Removes leads from a list, leaving them saved. Leads not in the list are
+  /// counted as skipped.
+  Future<BulkResult> removeFromList(String listId, Iterable<String> leadIds);
+
+  /// Adds [tags] to every one of [leadIds].
+  ///
+  /// Follows `CrmRules`: a tag that is already on a lead, or that would take it
+  /// past `CrmRules.maxTags` (10), is not written. A lead at the cap is
+  /// skipped entirely and counted in [BulkResult.skipped].
+  Future<BulkResult> addTags(Iterable<String> leadIds, Iterable<String> tags);
+
+  /// Removes [tags] from every one of [leadIds]; leads without them are
+  /// skipped.
+  Future<BulkResult> removeTags(
+    Iterable<String> leadIds,
+    Iterable<String> tags,
+  );
 
   /// Every distinct tag across the saved leads, sorted case-insensitively.
   ///

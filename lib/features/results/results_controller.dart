@@ -11,6 +11,7 @@ import '../../domain/leads/lead_save_controller.dart';
 import '../../domain/models/models.dart';
 import '../../domain/repositories/repositories.dart';
 import '../../domain/results/results_filter.dart';
+import '../../domain/saved/saved.dart';
 import 'lead_session.dart';
 import 'results_state.dart';
 
@@ -70,7 +71,7 @@ class ResultsController extends Notifier<ResultsState> {
   final Set<String> _finalisedSearchIds = <String>{};
 
   StreamSubscription<SearchEvent>? _searchSubscription;
-  StreamSubscription<List<Lead>>? _savedSubscription;
+  StreamSubscription<SavedSnapshot>? _savedSubscription;
   LeadSearchEngine? _engine;
 
   /// Id of the run that has not ended yet, or `null`.
@@ -480,15 +481,17 @@ class ResultsController extends Notifier<ResultsState> {
   void _subscribeToSavedLeads() {
     _savedSubscription = ref
         .read(leadRepositoryProvider)
-        .watchSavedLeads()
+        .watchSaved(const SavedQuery())
         .listen(
-          (List<Lead> leads) {
+          (SavedSnapshot snapshot) {
             if (_disposed) {
               return;
             }
             _set(
               state.copyWith(
-                savedIds: <String>{for (final Lead lead in leads) lead.id},
+                savedIds: <String>{
+                  for (final Lead lead in snapshot.leads) lead.id,
+                },
               ),
             );
           },

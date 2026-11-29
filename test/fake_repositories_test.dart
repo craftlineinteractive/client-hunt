@@ -2,6 +2,7 @@ import 'package:clienthunt/data/fake/fake.dart';
 import 'package:clienthunt/domain/entitlements/entitlements.dart';
 import 'package:clienthunt/domain/models/models.dart';
 import 'package:clienthunt/domain/repositories/repositories.dart';
+import 'package:clienthunt/domain/saved/saved.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -26,12 +27,17 @@ void main() {
   group('LeadRepository reads', () {
     test('starts with the 128 saved leads', () async {
       expect(await leads.savedCount(), 128);
-      expect(await leads.watchSavedLeads().first, hasLength(128));
+      expect(
+        (await leads.watchSaved(const SavedQuery()).first).leads,
+        hasLength(128),
+      );
     });
 
     test('filters by status with the mockup counts', () async {
       Future<int> count(LeadStatus status) async =>
-          (await leads.watchSavedLeads(status: status).first).length;
+          (await leads.watchSaved(SavedQuery(status: status)).first)
+              .leads
+              .length;
 
       expect(await count(LeadStatus.newLead), 42);
       expect(await count(LeadStatus.contacted), 38);
@@ -41,19 +47,21 @@ void main() {
 
     test('filters by list', () async {
       expect(
-        (await leads.watchSavedLeads(listId: 'list-hot').first),
+        (await leads.watchSaved(const SavedQuery(listId: 'list-hot')).first)
+            .leads,
         hasLength(14),
       );
       expect(
-        (await leads.watchSavedLeads(listId: 'list-cafes').first),
+        (await leads.watchSaved(const SavedQuery(listId: 'list-cafes')).first)
+            .leads,
         hasLength(22),
       );
     });
 
     test('searches text across name, category and contacts', () async {
-      final List<Lead> result = await leads
-          .watchSavedLeads(text: 'navrangpura')
-          .first;
+      final List<Lead> result =
+          (await leads.watchSaved(const SavedQuery(text: 'navrangpura')).first)
+              .leads;
       expect(result, isNotEmpty);
       for (final Lead lead in result) {
         expect(
@@ -71,16 +79,19 @@ void main() {
     });
 
     test('sorts by name and by recency', () async {
-      final List<Lead> byName = await leads
-          .watchSavedLeads(sort: SavedLeadSort.name)
-          .first;
+      final List<Lead> byName =
+          (await leads
+                  .watchSaved(const SavedQuery(sort: SavedSort.nameAZ))
+                  .first)
+              .leads;
       final List<String> names = byName
           .map((Lead lead) => lead.name.toLowerCase())
           .toList();
       final List<String> sorted = <String>[...names]..sort();
       expect(names, sorted);
 
-      final List<Lead> recent = await leads.watchSavedLeads().first;
+      final List<Lead> recent =
+          (await leads.watchSaved(const SavedQuery()).first).leads;
       expect(recent.first.savedAt!.isAfter(recent.last.savedAt!), isTrue);
     });
 
@@ -109,7 +120,7 @@ void main() {
       expect(stored, hasLength(3));
       expect(await leads.savedCount(), 131);
       expect(
-        (await leads.watchSavedLeads().first).where(
+        (await leads.watchSaved(const SavedQuery()).first).leads.where(
           (Lead lead) => lead.isSaved,
         ),
         hasLength(131),
@@ -179,7 +190,14 @@ void main() {
 
     test('addToList updates membership and the list count', () async {
       final LeadList list = await leads.createList('Callbacks');
-      await leads.addToList(<String>[DummyData.heroLeadId], list.id);
+      final BulkResult first = await leads.addToList(<String>[
+        DummyData.heroLeadId,
+      ], list.id);
+      expect(first, const BulkResult(changed: 1, skipped: 0));
+      final BulkResult again = await leads.addToList(<String>[
+        DummyData.heroLeadId,
+      ], list.id);
+      expect(again, const BulkResult(changed: 0, skipped: 1));
 
       final List<LeadList> lists = await leads.watchLists().first;
       expect(

@@ -14,6 +14,7 @@ import '../../domain/leads/lead_text_formatter.dart';
 import '../../domain/models/models.dart';
 import '../../domain/repositories/repositories.dart';
 import '../../domain/results/contact_rules.dart';
+import '../../domain/saved/saved.dart';
 import '../results/lead_session.dart';
 import 'lead_detail_state.dart';
 
@@ -86,7 +87,7 @@ class LeadDetailController extends Notifier<LeadDetailState> {
   final StreamController<LeadDetailUiEvent> _events =
       StreamController<LeadDetailUiEvent>.broadcast();
 
-  StreamSubscription<List<Lead>>? _savedSubscription;
+  StreamSubscription<SavedSnapshot>? _savedSubscription;
   Timer? _noteTimer;
 
   /// True while the note draft differs from the stored note.
@@ -130,11 +131,13 @@ class LeadDetailController extends Notifier<LeadDetailState> {
 
     // The saved store is the live copy: bookmark state and CRM fields follow it,
     // so Results and Saved update too.
-    _savedSubscription = _repository.watchSavedLeads().listen(
-      _onSavedLeads,
-      onError: (Object error) =>
-          debugPrint('[lead] saved-lead watch failed: $error'),
-    );
+    _savedSubscription = _repository
+        .watchSaved(const SavedQuery())
+        .listen(
+          (SavedSnapshot snapshot) => _onSavedLeads(snapshot.leads),
+          onError: (Object error) =>
+              debugPrint('[lead] saved-lead watch failed: $error'),
+        );
 
     ref.listen<FeatureGate>(featureGateProvider, (
       FeatureGate? _,

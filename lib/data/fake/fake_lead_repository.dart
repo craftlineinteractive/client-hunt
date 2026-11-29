@@ -1,15 +1,19 @@
 import 'dart:async';
 
+import '../../domain/leads/crm_rules.dart';
 import '../../domain/models/models.dart';
 import '../../domain/repositories/lead_repository.dart';
+import '../../domain/saved/saved.dart';
 import 'dummy_data.dart';
 
 /// In-memory [LeadRepository] seeded with the 128 saved demo leads.
 ///
-/// Everything works: saving, bulk save, partial CRM updates, deletion, lists and
-/// their live counts, text/status/list filtering and sorting. Screens therefore
-/// behave like they will on SQLite in prompt C — the only difference is that this
-/// store forgets everything on restart.
+/// Everything works: saving, bulk save, partial CRM updates, deletion, list
+/// create/rename/delete, membership and bulk tags. Reads go through
+/// `SavedQueryEngine`, so filtering, text matching, facet counts and sorting are
+/// the same rules prompt C's database must mirror. Screens therefore behave like
+/// they will on SQLite — the only difference is that this store forgets
+/// everything on restart.
 ///
 /// Mutations take [latency] (150 ms by default) so optimistic UI is exercised;
 /// watches emit immediately and again after every write.
@@ -55,16 +59,45 @@ class FakeLeadRepository implements LeadRepository {
   final StreamController<void> _changes = StreamController<void>.broadcast();
 
   @override
-  Stream<List<Lead>> watchSavedLeads({
-    String? listId,
-    LeadStatus? status,
-    String? text,
-    SavedLeadSort sort = SavedLeadSort.recent,
-  }) async* {
-    yield _query(listId: listId, status: status, text: text, sort: sort);
+  Stream<SavedSnapshot> watchSaved(SavedQuery query) async* {
+    yield _snapshot(query);
     await for (final Object? _ in _changes.stream) {
-      yield _query(listId: listId, status: status, text: text, sort: sort);
+      yield _snapshot(query);
     }
+  }
+
+  SavedSnapshot _snapshot(SavedQuery query) =>
+      SavedQueryEngine.apply(_saved.values, _lists.values, query, _clock());
+
+  /// Replaces the saved store and lists with a debug scenario.
+  ///
+  /// Dev-only: the design gallery uses it to reach every Free/Pro limit state
+  /// without restarting the app. Unsaved search results stay resolvable by id.
+  void replaceSaved({
+    required Iterable<Lead> leads,
+    required Iterable<LeadList> lists,
+  }) {
+    _saved
+      ..clear()
+      ..addEntries(
+        leads.map((Lead lead) => MapEntry<String, Lead>(lead.id, lead)),
+      );
+    _known
+      ..clear()
+      ..addEntries(_saved.entries);
+    for (final Lead lead in _data.dentistResults) {
+      _known.putIfAbsent(lead.id, () => lead);
+    }
+    for (final Lead lead in _data.sampleLeads) {
+      _known.putIfAbsent(lead.id, () => lead);
+    }
+    _lists
+      ..clear()
+      ..addEntries(
+        lists.map((LeadList list) => MapEntry<String, LeadList>(list.id, list)),
+      );
+    _recountLists();
+    _notify();
   }
 
   @override
@@ -145,14 +178,51 @@ class FakeLeadRepository implements LeadRepository {
   }
 
   @override
-  Future<void> addToList(Iterable<String> leadIds, String listId) async {
+  Future<LeadList?> renameList(String id, String name) async {
     await _pause();
-    if (!_lists.containsKey(listId)) {
+    final LeadList? list = _lists[id];
+    if (list == null) {
+      return null;
+    }
+    final LeadList renamed = list.copyWith(name: name.trim());
+    _lists[id] = renamed;
+    _notify();
+    return renamed;
+  }
+
+  @override
+  Future<void> deleteList(String id) async {
+    await _pause();
+    if (_lists.remove(id) == null) {
       return;
     }
+    for (final String leadId in _saved.keys.toList()) {
+      final Lead lead = _saved[leadId]!;
+      if (!lead.listIds.contains(id)) {
+        continue;
+      }
+      final Lead updated = lead.copyWith(
+        listIds: lead.listIds.where((String other) => other != id).toList(),
+      );
+      _saved[leadId] = updated;
+      _known[leadId] = updated;
+    }
+    _recountLists();
+    _notify();
+  }
+
+  @override
+  Future<BulkResult> addToList(Iterable<String> leadIds, String listId) async {
+    await _pause();
+    if (!_lists.containsKey(listId)) {
+      return BulkResult(changed: 0, skipped: leadIds.toSet().length);
+    }
+    int changed = 0;
+    int skipped = 0;
     for (final String id in leadIds.toSet()) {
       final Lead? lead = _saved[id];
       if (lead == null || lead.listIds.contains(listId)) {
+        skipped++;
         continue;
       }
       final Lead updated = lead.copyWith(
@@ -160,9 +230,113 @@ class FakeLeadRepository implements LeadRepository {
       );
       _saved[id] = updated;
       _known[id] = updated;
+      changed++;
     }
     _recountLists();
     _notify();
+    return BulkResult(changed: changed, skipped: skipped);
+  }
+
+  @override
+  Future<BulkResult> removeFromList(
+    String listId,
+    Iterable<String> leadIds,
+  ) async {
+    await _pause();
+    int changed = 0;
+    int skipped = 0;
+    for (final String id in leadIds.toSet()) {
+      final Lead? lead = _saved[id];
+      if (lead == null || !lead.listIds.contains(listId)) {
+        skipped++;
+        continue;
+      }
+      final Lead updated = lead.copyWith(
+        listIds: lead.listIds.where((String other) => other != listId).toList(),
+      );
+      _saved[id] = updated;
+      _known[id] = updated;
+      changed++;
+    }
+    _recountLists();
+    _notify();
+    return BulkResult(changed: changed, skipped: skipped);
+  }
+
+  @override
+  Future<BulkResult> addTags(
+    Iterable<String> leadIds,
+    Iterable<String> tags,
+  ) async {
+    await _pause();
+    final List<String> wanted = tags
+        .map(CrmRules.normalizeTag)
+        .where((String tag) => tag.isNotEmpty)
+        .toList();
+    int changed = 0;
+    int skipped = 0;
+    for (final String id in leadIds.toSet()) {
+      final Lead? lead = _saved[id];
+      if (lead == null || lead.tags.length >= CrmRules.maxTags) {
+        skipped++;
+        continue;
+      }
+      final List<String> next = List<String>.of(lead.tags);
+      bool touched = false;
+      for (final String tag in wanted) {
+        if (next.length >= CrmRules.maxTags) {
+          break;
+        }
+        if (CrmRules.validateTag(tag, existing: next) != null) {
+          continue;
+        }
+        next.add(tag);
+        touched = true;
+      }
+      if (!touched) {
+        skipped++;
+        continue;
+      }
+      final Lead updated = lead.copyWith(tags: next);
+      _saved[id] = updated;
+      _known[id] = updated;
+      changed++;
+    }
+    _notify();
+    return BulkResult(changed: changed, skipped: skipped);
+  }
+
+  @override
+  Future<BulkResult> removeTags(
+    Iterable<String> leadIds,
+    Iterable<String> tags,
+  ) async {
+    await _pause();
+    final Set<String> unwanted = tags
+        .map((String tag) => CrmRules.normalizeTag(tag).toLowerCase())
+        .toSet();
+    int changed = 0;
+    int skipped = 0;
+    for (final String id in leadIds.toSet()) {
+      final Lead? lead = _saved[id];
+      if (lead == null) {
+        skipped++;
+        continue;
+      }
+      final List<String> next = lead.tags
+          .where((String tag) => !unwanted.contains(tag.toLowerCase()))
+          .toList();
+      if (next.length == lead.tags.length) {
+        skipped++;
+        continue;
+      }
+      final Lead updated = lead.copyWith(tags: next);
+      _saved[id] = updated;
+      _known[id] = updated;
+      changed++;
+    }
+    _notify();
+    return BulkResult(changed: changed, skipped: skipped);
   }
 
   @override
@@ -197,70 +371,6 @@ class FakeLeadRepository implements LeadRepository {
     _recountLists();
     _notify();
     return stored;
-  }
-
-  List<Lead> _query({
-    String? listId,
-    LeadStatus? status,
-    String? text,
-    SavedLeadSort sort = SavedLeadSort.recent,
-  }) {
-    Iterable<Lead> leads = _saved.values;
-
-    if (listId != null) {
-      leads = leads.where((Lead lead) => lead.listIds.contains(listId));
-    }
-    if (status != null) {
-      leads = leads.where((Lead lead) => lead.status == status);
-    }
-    final String query = (text ?? '').trim().toLowerCase();
-    if (query.isNotEmpty) {
-      leads = leads.where((Lead lead) => _matches(lead, query));
-    }
-
-    final List<Lead> result = leads.toList();
-    switch (sort) {
-      case SavedLeadSort.recent:
-        result.sort((Lead a, Lead b) => _compareSavedAtDesc(a, b));
-      case SavedLeadSort.name:
-        result.sort(
-          (Lead a, Lead b) =>
-              a.name.toLowerCase().compareTo(b.name.toLowerCase()),
-        );
-      case SavedLeadSort.status:
-        result.sort((Lead a, Lead b) {
-          final int byStatus = a.status.index.compareTo(b.status.index);
-          return byStatus != 0 ? byStatus : _compareSavedAtDesc(a, b);
-        });
-    }
-    return List<Lead>.unmodifiable(result);
-  }
-
-  int _compareSavedAtDesc(Lead a, Lead b) {
-    final DateTime? left = a.savedAt;
-    final DateTime? right = b.savedAt;
-    if (left == null && right == null) {
-      return 0;
-    }
-    if (left == null) {
-      return 1;
-    }
-    if (right == null) {
-      return -1;
-    }
-    return right.compareTo(left);
-  }
-
-  bool _matches(Lead lead, String query) {
-    bool contains(String? value) =>
-        value != null && value.toLowerCase().contains(query);
-
-    return contains(lead.name) ||
-        contains(lead.category) ||
-        contains(lead.area) ||
-        contains(lead.city) ||
-        lead.emails.any((EmailContact email) => contains(email.value)) ||
-        lead.phones.any((PhoneContact phone) => contains(phone.value));
   }
 
   /// Distinct tags, case-insensitively de-duplicated and sorted.
