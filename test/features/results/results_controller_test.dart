@@ -525,6 +525,14 @@ void main() {
         isTrue,
       );
 
+      // Other local fields are visible immediately too.
+      controller.applyFilters(
+        const SearchFilters(minRating: 4.5, hasWebsite: true),
+      );
+      await settle();
+      state = container.read(resultsControllerProvider(request));
+      expect(state.filtersChanged, isFalse);
+
       // A change the engine must re-run for.
       controller.applyFilters(const SearchFilters(maxResults: 25));
       await settle();
@@ -532,6 +540,48 @@ void main() {
       expect(state.filtersChanged, isTrue);
     },
   );
+
+  test('applyFilters flags the contact fields the engine owns', () async {
+    final ProviderContainer container = makeContainer();
+    final request = makeRequest();
+    final ResultsController controller = start(container, request);
+    await settle();
+
+    for (final SearchFilters filters in <SearchFilters>[
+      const SearchFilters(hasEmail: false),
+      const SearchFilters(hasPhone: false),
+      const SearchFilters(noWebsite: true),
+    ]) {
+      controller.applyFilters(filters);
+      await settle();
+      expect(
+        container.read(resultsControllerProvider(request)).filtersChanged,
+        isTrue,
+        reason: 'The engine must re-run for $filters',
+      );
+    }
+  });
+
+  test('a fresh search clears the search-again note', () async {
+    final ProviderContainer container = makeContainer();
+    final request = makeRequest();
+    final ResultsController controller = start(container, request);
+    await settle();
+    controller.applyFilters(const SearchFilters(hasEmail: false));
+    await settle();
+    expect(
+      container.read(resultsControllerProvider(request)).filtersChanged,
+      isTrue,
+    );
+
+    controller.retry();
+    await settle();
+    final ResultsState state = container.read(
+      resultsControllerProvider(request),
+    );
+    expect(state.filtersChanged, isFalse);
+    expect(state.activeFilters.hasEmail, isFalse);
+  });
 
   test('dispose cancels a running search', () async {
     final _ScriptedEngine engine = _ScriptedEngine(const <SearchEvent>[

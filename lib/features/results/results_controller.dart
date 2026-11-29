@@ -7,6 +7,7 @@ import '../../app/providers.dart';
 import '../../core/constants/app_strings.dart';
 import '../../domain/ads/ad_policy.dart';
 import '../../domain/entitlements/feature_gate.dart';
+import '../../domain/filters/filter_rules.dart';
 import '../../domain/leads/lead_save_controller.dart';
 import '../../domain/models/models.dart';
 import '../../domain/repositories/repositories.dart';
@@ -237,10 +238,16 @@ class ResultsController extends Notifier<ResultsState> {
   /// (open status, depth, result cap, cleanup flags) sets [ResultsState
   /// .filtersChanged], and the screen offers "Search again".
   void applyFilters(SearchFilters filters) {
+    // The split is one pure table (`FilterRules`): local filters are visible
+    // immediately, engine filters set the note until the user searches again.
+    final FiltersChange change = FilterRules.requiresNewSearch(
+      state.activeFilters,
+      filters,
+    );
     _setPruning(
       state.copyWith(
         activeFilters: filters,
-        filtersChanged: _needsNewSearch(state.activeFilters, filters),
+        filtersChanged: change.needsSearch,
       ),
     );
   }
@@ -470,17 +477,6 @@ class ResultsController extends Notifier<ResultsState> {
   // ---------------------------------------------------------------------------
   // Plumbing
   // ---------------------------------------------------------------------------
-
-  /// True when [next] changes anything the engine must re-run for.
-  static bool _needsNewSearch(SearchFilters current, SearchFilters next) {
-    return current.openStatus != next.openStatus ||
-        current.depth != next.depth ||
-        current.maxResults != next.maxResults ||
-        current.dedupe != next.dedupe ||
-        current.skipSaved != next.skipSaved ||
-        current.removeInvalidPhones != next.removeInvalidPhones ||
-        current.groupByCity != next.groupByCity;
-  }
 
   void _subscribeToSavedLeads() {
     _savedSubscription = ref
