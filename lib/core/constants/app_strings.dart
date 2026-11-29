@@ -481,33 +481,130 @@ abstract final class SavedStrings {
   static const String addToListEmpty = 'No lists yet. Create one first.';
   static const String createListAction = 'Create list';
 
+  // Lists: chip menu, sheet and limit.
+  static const String listRename = 'Rename';
+  static const String listDelete = 'Delete list';
+  static const String renameListTitle = 'Rename this list';
+  static const String saveAction = 'Save';
+  static const String cancelAction = 'Cancel';
+  static const String listNameEmpty = 'Give the list a name.';
+  static const String listNameTooLong = 'Use 30 characters or fewer.';
+  static const String listNameInvalid =
+      'Use letters, numbers, spaces and - _ & . only.';
+  static const String listNameDuplicate =
+      'You already have a list with this name.';
+  static const String listLimitReached =
+      'Free accounts can have 3 lists. Go Pro for unlimited lists.';
+  static String listCreated(String name) => 'Created "$name"';
+  static String listRenamed(String name) => 'Renamed to "$name"';
+  static const String listDeletedToast = 'List deleted. Its leads stay saved.';
+
+  // Header, search and menu.
+  static const String searchHint = 'Search saved leads';
+  static const String searchTooltip = 'Search saved leads';
+  static const String closeSearchTooltip = 'Close search';
+  static const String clearSearchTooltip = 'Clear search';
+  static const String moreTooltip = 'More options';
+  static const String selectAll = 'Select all';
+  static const String clearFilters = 'Clear filters';
+  static const String exportVisible = 'Export visible leads';
+
+  // Sort.
+  static const String sortTooltip = 'Sort saved leads';
+  static const String sortRecentlySaved = 'Recently saved';
+  static const String sortName = 'Name A-Z';
+  static const String sortFollowUp = 'Follow-up soonest';
+  static const String sortStatus = 'Status';
+  static const String sortRating = 'Rating';
+
+  // Filter sheet.
+  static const String filterTooltip = 'Filter saved leads';
+  static const String filterTitle = 'Filter saved leads';
+  static const String filterTags = 'Tags';
+  static const String filterTagsHint = 'A lead matches any tag you pick.';
+  static const String filterTagsEmpty = 'No tags yet.';
+  static const String filterFollowUp = 'Follow-up';
+  static const String followUpAny = 'Any';
+  static const String followUpHas = 'Has follow-up';
+  static const String followUpOverdue = 'Overdue';
+  static const String resetAction = 'Reset';
+  static const String applyAction = 'Apply';
+
+  // Density.
+  static const String densityComfortable = 'Comfortable cards';
+  static const String densityCompact = 'Compact cards';
+
+  // Bulk tag sheet.
+  static const String tagSheetTitle = 'Tag leads';
+  static const String tagModeAdd = 'Add';
+  static const String tagModeRemove = 'Remove';
+  static const String tagHint = 'Type a tag';
+  static const String tagSuggestions = 'Your tags';
+  static const String removeFromListAction = 'Remove from this list';
+
   // Empty states.
   static const String emptyTitle = 'Nothing saved yet';
   static const String emptyBody =
-      'Save a lead from search results to start your pipeline.';
-  static const String emptyAction = 'Find leads';
-  static const String noResultsTitle = 'No leads here';
+      'Save leads from your results to build your pipeline';
+  static const String emptyAction = 'Start a search';
+  static const String noResultsTitle = 'No leads match';
   static const String noResultsBody =
-      'Nothing matches this list, status or search.';
+      'No saved lead matches this list, status, tag, follow-up or search.';
+  static const String listEmptyTitle = 'This list is empty';
+  static const String listEmptyBody =
+      'Select saved leads and add them to this list from the selection bar.';
 
-  // Limit.
-  static const String limitTitle = 'Saved-lead limit reached';
-  static const String limitBody =
-      'Free accounts can save 50 leads. Go Pro for unlimited saved leads and '
-      'lists.';
+  // Limit. Free only; the wording is fixed by the B4 brief.
+  static String nearLimit(int count, int cap) =>
+      '$count of $cap saved leads used';
+  static const String buyPro = 'Go Pro';
+  static String atLimit(int cap) =>
+      'Free plan limit reached ($cap saved leads). Remove leads or go Pro to '
+      'save more.';
+  static String overLimit(int cap) =>
+      'You have more saved leads than the Free plan allows. They are all kept, '
+      'but you can\'t save new ones until you are under $cap or go Pro.';
 
   // Selection and deletion.
   static const String selectedSuffix = 'selected';
   static const String deleteTitle = 'Delete selected leads?';
-  static const String deleteBody =
-      'This removes the leads and their notes from this device.';
+  static String deleteLeadsTitle(int count) =>
+      count == 1 ? 'Delete 1 lead?' : 'Delete $count leads?';
+  static String deleteLeadsBody(int count) =>
+      'Their notes and tags are deleted too. This can\'t be undone.';
+  static String deleteListTitle(String name) => 'Delete "$name"?';
+  static String deleteListBody(int count) => count == 1
+      ? 'Its 1 lead stays saved. Only the list is deleted.'
+      : 'Its $count leads stay saved. Only the list is deleted.';
   static const String deletedToast = 'Leads deleted';
   static const String tagsUpdatedToast = 'Tags updated';
   static const String addedToListToast = 'Added to list';
+  static const String bulkFailed = 'That did not save. Try again.';
   static const String exportSelectedTooltip = 'Export selected';
   static const String addToListTooltip = 'Add to list';
   static const String tagTooltip = 'Tag leads';
   static const String deleteTooltip = 'Delete leads';
+
+  // Contact actions on a card.
+  static const String markContactedQuestion = 'Mark as contacted?';
+  static const String markAction = 'Mark';
+  static const String markedContacted = 'Marked as contacted';
+
+  // Counts that carry numbers.
+  static String bulkAdded(int changed, String list) =>
+      changed == 1 ? '1 lead added to $list' : '$changed leads added to $list';
+  static String bulkRemoved(int changed, String list) => changed == 1
+      ? '1 lead removed from $list'
+      : '$changed leads removed from $list';
+  static String bulkSkipped(int skipped) =>
+      skipped == 1 ? '1 skipped' : '$skipped skipped';
+  static String bulkTagged(int changed) =>
+      changed == 1 ? 'Tagged 1 lead' : 'Tagged $changed leads';
+  static String bulkUntagged(int changed) => changed == 1
+      ? 'Removed a tag from 1 lead'
+      : 'Removed a tag from $changed leads';
+  static String confirmation(int changed, int skipped) =>
+      skipped == 0 ? '' : bulkSkipped(skipped);
 }
 
 /// Filters (`/filters`).
