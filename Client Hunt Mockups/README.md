@@ -1265,6 +1265,78 @@ reviewCount, isOpenNow, name/category (keywords), city/country, lat/lng (radius)
 `SearchFilters?` — use `Navigator.pop(context, filters)` so the caller decides whether to apply. Radius
 slider uses the themed `Slider`; keep the value pill in sync.
 
+#### Implemented behavior (B5)
+
+Built as `features/filters/filters_page.dart` over `FiltersController`
+(`NotifierProvider.autoDispose.family<FiltersState, FiltersArgs>`), with every rule in the pure
+`lib/domain/filters/filter_rules.dart` so both the screen and Results share one table.
+
+**Draft, defaults and the changed check.** The controller keeps `initial` (the filters the screen opened
+with) and a `draft`; only `draft` is edited. Apply is enabled only while `draft != initial`, so opening the
+screen and pressing Apply without edits is impossible. `SearchFilters.defaults` is the only defaults value
+and `SearchFilters.fromSettings(AppSettings, maxResultsCap:)` derives it from the stored settings; Home and
+Filters both call it, so Reset lands exactly on the filters Home starts from and the caption reads "No
+filters active". Reset is disabled when the draft already equals the defaults.
+
+**Plan changes and sanitizing.** On open, a draft holding values the current plan cannot use is sanitized
+(200 results → the plan cap, Deep → Fast, "No website" → off) while `initial` is left untouched, so the
+screen shows the difference and Apply becomes enabled. Locks are recomputed from `FeatureGate` whenever the
+entitlements change; the draft is never rebuilt from `initial`, so someone upgrading from the paywall keeps
+their edits and the locks simply disappear.
+
+**Locks.** Every locked control dims to 40%, carries a lock icon and a Pro badge, and is tappable: tapping
+it opens `/pro` and reports why (`maxResultsRequiresPro`, `deepSearchRequiresPro`,
+`noWebsiteFilterRequiresPro`). The controller emits the reason *before* mutating, so a locked tap can never
+change the draft.
+
+**Keywords.** Two lists, at most 10 each. A keyword is 2–30 characters of letters, numbers, spaces, `-`, `&`,
+`'` and `.`, normalized to collapse whitespace; duplicates are case-insensitive, and the same word cannot
+be in both lists — the error on the second list names the first. Errors sit under their input and the first
+character of typing clears them; the counter shows `n of 10`.
+
+**What needs a new search.** `FilterRules.requiresNewSearch(before, after)` is the one table:
+
+| Fields | Effect when changed from Results |
+| --- | --- |
+| `hasEmail`, `hasPhone`, `noWebsite`, `openStatus`, `depth`, `maxResults`, `radiusKm`, `country`, `dedupe`, `skipSaved`, `removeInvalidPhones`, `groupByCity`, `sortBy` | Applied immediately where visible, and Results shows "Filters changed. Search again to apply." because only the engine can honour them |
+| `hasWebsite`, `hasWhatsApp`, `hasSocial`, `minRating`, `minReviews`, `mustInclude`, `exclude` | Applied to the current leads immediately; no note; no re-run |
+
+A mixed change does both: the local part re-filters the list and the note appears for the rest. `sortBy`
+counts as engine work only because Results would otherwise re-order a list the engine is about to replace.
+
+**Country and radius.** `country == null` means "the app default" and does not count as an active filter.
+The supported list is a constant with one entry (India), so the row is a non-interactive value with the
+caption "More countries coming soon". Radius is 5–100 km in 5 km steps, default 25, drawn with the themed
+`Slider` plus a live value pill and slider semantics (label, value, increased/decreased values and actions).
+
+**Maps-only note.** The Business quality section explains that rating/review filters need Maps data; the
+note is shown only when the request includes at least one non-Maps source.
+
+**Closing.** The pushed app bar uses the close variant (tooltip "Close"). Closing with changes asks
+"Discard changes?" / "Your filter changes won't be applied." with "Keep editing" and "Discard"; closing
+without changes pops immediately. Both the system back gesture and the X go through the same guard
+(`PopScope` + a controller event), and Apply pops with the draft.
+
+**Widgets.** `OptionPillRow` gained `OptionPillOption.isLocked` and `onLocked` (dim, lock icon, semantic
+"…, Pro feature, locked", 48 px hit area) and `BottomActionBar` gained a `captionIcon`, so the sticky bar
+shows the filter count with an icon as specified.
+
+**Differences from the mockup (B5).**
+
+| Mockup | Implementation | Why |
+| --- | --- | --- |
+| Rating pills `4.0+`, reviews `10+` preselected | "Any" for both by default | The prompt's single-defaults rule; Home's defaults have no quality floor |
+| Country row opens a picker | Static value with "More countries coming soon" | Only India is supported in B5 |
+| Keyword list with placeholder chips | `TagInput` chips plus a `n of 10` counter and an inline error line | Validation is part of the prompt |
+| Slider min/max labels beside the track | Value pill in the row heading and slider semantics | Keeps the track full width at 320 dp without 13 px labels under it |
+| Locked rows are plain disabled switches | Dimmed, locked, badged **and** tappable into `/pro` | Prompt: locks must open the paywall, not dead-end |
+| Apply always enabled | Enabled only when the draft differs from the filters it opened with | Prompt decision |
+
+**Verification (B5).** `flutter analyze` reports no issues; `flutter test` passes 517 tests, including 20
+controller tests, 22 screen tests (320/360/390/411 dp at 1.3 text), Results split tests and six Filters
+goldens (`filters_default`, `filters_active`, `filters_free_locked` in light and dark). Not checked: a real
+device/emulator run and a visual review against the mockup images.
+
 ### 4.6 export_leads — Export (pushed, `/export`)
 
 **Purpose.** Configure and run a lead export: scope, format, columns, file name, cleanup, quick copy.
