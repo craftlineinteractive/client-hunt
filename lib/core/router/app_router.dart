@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../dev/design_gallery_page.dart';
 import '../../domain/models/export_args.dart';
 import '../../domain/repositories/lead_search_engine.dart';
+import '../../features/filters/filters_page.dart';
 import '../../features/home/home_page.dart';
 import '../../features/lead_detail/lead_detail_page.dart';
 import '../../features/results/results_page.dart';
@@ -104,7 +105,7 @@ final GoRouter appRouter = GoRouter(
       name: AppRoutes.filtersName,
       parentNavigatorKey: rootNavigatorKey,
       builder: (BuildContext context, GoRouterState state) =>
-          const PlaceholderScreen(title: FiltersStrings.title),
+          FiltersPage(args: FiltersPage.argsFrom(state.extra)),
     ),
     GoRoute(
       path: AppRoutes.exportLeads,

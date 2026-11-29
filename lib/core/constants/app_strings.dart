@@ -652,6 +652,7 @@ abstract final class FiltersStrings {
   static const String removeInvalidPhones = 'Remove invalid phone numbers';
   static const String groupByCity = 'Group by city';
 
+  static const String resetAction = 'Reset';
   static const String applyFilters = 'Apply filters';
   static const String activeSuffix = 'filters active';
   static const String noneActive = 'No filters active';

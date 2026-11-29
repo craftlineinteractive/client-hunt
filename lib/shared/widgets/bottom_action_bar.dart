@@ -19,6 +19,7 @@ class BottomActionBar extends StatelessWidget {
     required this.onPrimary,
     this.primaryIcon,
     this.caption,
+    this.captionIcon,
     this.secondaryIcon,
     this.secondaryTooltip,
     this.onSecondary,
@@ -40,6 +41,9 @@ class BottomActionBar extends StatelessWidget {
   /// Optional 13 px caption above the row ("5 filters active", a plan's billing
   /// summary). Never write a price here: prices come from [ProPlan].
   final String? caption;
+
+  /// Optional icon before the caption (Filters' tune icon).
+  final IconData? captionIcon;
 
   /// Optional secondary icon button.
   final IconData? secondaryIcon;
@@ -93,10 +97,23 @@ class BottomActionBar extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               if (caption != null) ...<Widget>[
-                Text(
-                  caption!,
-                  textAlign: TextAlign.center,
-                  style: AppTypography.monoSm.copyWith(color: colors.textMuted),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: <Widget>[
+                    if (captionIcon != null) ...<Widget>[
+                      Icon(captionIcon, size: 14, color: colors.textMuted),
+                      const SizedBox(width: AppSpacing.xs),
+                    ],
+                    Flexible(
+                      child: Text(
+                        caption!,
+                        textAlign: TextAlign.center,
+                        style: AppTypography.monoSm.copyWith(
+                          color: colors.textMuted,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: AppSpacing.sm),
               ],

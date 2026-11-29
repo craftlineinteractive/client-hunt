@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:clienthunt/app.dart';
+import 'package:clienthunt/core/constants/app_strings.dart';
 import 'package:clienthunt/core/constants/nav_tabs.dart';
 import 'package:clienthunt/core/router/app_router.dart';
 import 'package:clienthunt/features/lead_detail/lead_detail_page.dart';
@@ -101,6 +102,10 @@ void main() {
     await expectPushed(
       'filters',
       (BuildContext context) => AppNavigator.openFilters(context),
+      // Filters uses the close variant, not a back arrow.
+      expectBackArrow: false,
+      whilePushed: () =>
+          expect(find.byTooltip(CommonStrings.closeTooltip), findsOneWidget),
     );
     await expectPushed(
       'export',
