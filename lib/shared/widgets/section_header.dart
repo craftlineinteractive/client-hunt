@@ -55,6 +55,7 @@ class SectionHeader extends StatelessWidget {
                   ),
                   child: Text(
                     trailingText!,
+                    textAlign: TextAlign.end,
                     style: AppTypography.labelMd.copyWith(
                       color: colors.textSecondary,
                       fontWeight: FontWeight.w600,
@@ -77,7 +78,10 @@ class SectionHeader extends StatelessWidget {
               style: AppTypography.titleSm.copyWith(color: colors.textPrimary),
             ),
           ),
-          ?trailingWidget,
+          // Flexible: at 320 dp with large text a long trailing label ("Copy
+          // all") would otherwise claim its natural width and squeeze the
+          // title to zero, overflowing the row.
+          if (trailingWidget != null) Flexible(child: trailingWidget),
         ],
       ),
     );

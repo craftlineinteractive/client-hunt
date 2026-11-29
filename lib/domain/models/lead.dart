@@ -241,6 +241,38 @@ class Lead {
     );
   }
 
+  /// The same lead, unsaved: saved state and every private CRM field cleared.
+  ///
+  /// Used when a lead is removed from the saved store and the screen must keep
+  /// showing it (Lead Detail after an unsave). Notes, tags, status, follow-up
+  /// date and list membership belong to the saved copy only, so they go with it;
+  /// everything discovered about the business — including [country] — stays.
+  Lead asUnsaved() {
+    return Lead(
+      id: id,
+      name: name,
+      category: category,
+      address: address,
+      area: area,
+      city: city,
+      state: state,
+      country: country,
+      latitude: latitude,
+      longitude: longitude,
+      phones: phones,
+      emails: emails,
+      website: website,
+      socialLinks: socialLinks,
+      rating: rating,
+      reviewCount: reviewCount,
+      isOpenNow: isOpenNow,
+      openingHours: openingHours,
+      sources: sources,
+      confidenceScore: confidenceScore,
+      discoveredAt: discoveredAt,
+    );
+  }
+
   /// Copy with the follow-up reminder cleared.
   Lead withoutReminder() {
     return Lead(

@@ -1340,8 +1340,10 @@ class _FollowUpRow extends StatelessWidget {
               Flexible(
                 child: Text(
                   text,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  // Two lines: at 320 dp "Mon, 30 Nov · 10:30 AM" does not fit
+                  // beside the label and the chevron on one line.
+                  maxLines: 2,
+                  softWrap: true,
                   textAlign: TextAlign.right,
                   style: AppTypography.bodySm.copyWith(
                     color: value == null

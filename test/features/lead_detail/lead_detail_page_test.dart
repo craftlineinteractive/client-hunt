@@ -414,6 +414,39 @@ void main() {
     expect(find.text(LeadDetailStrings.notFoundAction), findsOneWidget);
   });
 
+  testWidgets('the follow-up row shows the date and time at 320 dp', (
+    WidgetTester tester,
+  ) async {
+    final Lead lead = sample(
+      DummyData.sampleMapsLongLeadId,
+    ).copyWith(reminderAt: DateTime(2026, 12, 30, 10, 30));
+    await pumpLead(
+      tester,
+      lead.id,
+      saved: <Lead>[lead],
+      size: const Size(320, 900),
+      textScale: 1.3,
+      settle: false,
+    );
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('lead-detail-follow-up')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+
+    final MaterialLocalizations l10n = MaterialLocalizations.of(
+      tester.element(find.byType(LeadDetailPage)),
+    );
+    final String expected =
+        '${l10n.formatMediumDate(lead.reminderAt!)} · '
+        '${l10n.formatTimeOfDay(TimeOfDay.fromDateTime(lead.reminderAt!))}';
+
+    expect(find.text(expected), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   for (final double width in <double>[320, 360, 390, 411]) {
     testWidgets('nothing overflows at ${width.toInt()} dp and 1.3 text', (
       WidgetTester tester,

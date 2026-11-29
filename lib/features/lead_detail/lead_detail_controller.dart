@@ -198,7 +198,7 @@ class LeadDetailController extends Notifier<LeadDetailState> {
     if (_disposed) {
       return;
     }
-    _saveLead(_clearedForUnsaved(lead));
+    _saveLead(lead.asUnsaved());
     _emit(const LeadDetailMessage(LeadDetailStrings.unsavedToast));
   }
 
@@ -578,7 +578,7 @@ class LeadDetailController extends Notifier<LeadDetailState> {
       // Unsaved or removed elsewhere: keep showing the session copy without the
       // private data the delete just took with it.
       final Lead base = _sessionLead ?? current;
-      _saveLead(_clearedForUnsaved(base));
+      _saveLead(base.asUnsaved());
       _set(state.copyWith(noteDraft: ''));
     }
   }
@@ -734,32 +734,6 @@ class LeadDetailController extends Notifier<LeadDetailState> {
     } catch (error) {
       debugPrint('[lead] could not flush the note: $error');
     }
-  }
-
-  /// A copy with the private CRM data cleared, for after an unsave.
-  static Lead _clearedForUnsaved(Lead lead) {
-    return Lead(
-      id: lead.id,
-      name: lead.name,
-      category: lead.category,
-      address: lead.address,
-      area: lead.area,
-      city: lead.city,
-      state: lead.state,
-      latitude: lead.latitude,
-      longitude: lead.longitude,
-      phones: lead.phones,
-      emails: lead.emails,
-      website: lead.website,
-      socialLinks: lead.socialLinks,
-      rating: lead.rating,
-      reviewCount: lead.reviewCount,
-      isOpenNow: lead.isOpenNow,
-      openingHours: lead.openingHours,
-      sources: lead.sources,
-      confidenceScore: lead.confidenceScore,
-      discoveredAt: lead.discoveredAt,
-    );
   }
 
   static Lead _withFollowUp(Lead lead, DateTime? when) {
