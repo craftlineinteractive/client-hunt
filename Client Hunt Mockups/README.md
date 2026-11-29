@@ -1126,6 +1126,20 @@ clear), and empty selected list ("This list is empty").
 | Search opens a saved-search screen | Inline search field over the title | Prompt B4 |
 | Five dummy cards with those exact names | Dummy data keeps the 128 count and 42/38/19/29 split, four lists 14/9/36/22, tags, notes and follow-up dates | Prompt B4 data rules |
 
+**B4 decisions recorded (B5).** These are the B4 judgments this build depends on:
+
+- The status control is segmented only at 420 dp and above with text scale ≤ 1.15; every narrower width
+  uses the scrolling pill row, because five 13 px labels cannot fit their fifth of the track before then.
+- The sort button shows its label from 380 dp up and collapses to an icon whose tooltip names the current
+  sort below that.
+- Density (comfortable/compact) is in memory only; prompt C persists it with the rest of the saved state.
+- `SavedController` is not auto-disposed: the shell's `IndexedStack` keeps the tab alive, and disposing it
+  would drop the query, selection and density on every tab switch.
+- `SavedQueryEngine.apply` is the specification the real database implementation in prompt C must mirror:
+  same filters, same sort orders, same facet counts. Prompt C must move filtering, counting and sorting
+  into SQL; the current engine re-runs over every saved lead on each query change, which is acceptable at
+  1000 leads in a fake store and is not acceptable as a final design.
+
 ### 4.5 search_filters — Filters (modal/pushed, `/filters`)
 
 **Purpose.** Precise pre-search tuning so the lead engine does less work: contact presence, quality
@@ -1134,6 +1148,68 @@ thresholds, keyword include/exclude, geography, depth and result count, cleanup 
 **Navigation.** Opened from home's "Filters" chip (and from results' tune icon). Close (X) → discard.
 "Reset" → defaults. "Apply filters" → returns to home and updates the active count. "No website" locked
 row → `/pro`. Deep depth and 200 results locked → `/pro`.
+
+#### Filters contract (B5)
+
+**Return contract.** `AppNavigator.openFilters(context, initial:, sources:)` returns
+`Future<SearchFilters?>`. `null` means the screen was closed or the changes were discarded; a value means
+Apply was pressed and it is the (sanitized) draft. The route extra is always a `FiltersArgs` carrying
+`initial` and `sources`; callers never pass or receive anything else. Home and Results both pass their
+current filters and their current sources.
+
+**One definition of defaults, one count.** `SearchFilters.defaults` is the only defaults value;
+`SearchFilters.fromSettings` derives the same value from `AppSettings` (Home and the Filters screen both
+call it), and `SearchFilters.activeFilterCount` is the only count. The Home badge, the Results screen, the
+Filters caption and Reset all use it, so Reset always lands on `activeFilterCount == 0` and on the same
+object Home starts with (email and phone on, everything else off or at its default).
+
+**Country.** `SearchFilters.country` is nullable: `null` means "use the app default country". Supported
+countries are a const list with one entry, India; the row shows that name, is not interactive, and carries
+the muted caption "More countries coming soon". Adding a country later is one line in that list. The
+catalogs, phone rules and validation target India.
+
+**Applicability.** Rating, minimum reviews and Open now only apply to Maps leads. When the sources passed
+in do not include Maps, or include any non-Maps source, a flat `InfoNote` at the top of Business quality
+reads "Rating, reviews and Open now only apply to Maps leads." The controls stay usable.
+
+**Pro locks.** Every lock comes from `FeatureGate`, never a plan check written inline:
+
+| Control | Free | Reason when locked |
+| --- | --- | --- |
+| Max results 25 / 50 | Open | — |
+| Max results 100 / 200 | Locked | `maxResultsRequiresPro` |
+| Depth Deep | Locked | `deepSearchRequiresPro` |
+| No website | Locked | `noWebsiteFilterRequiresPro` |
+
+A locked control renders at 40% opacity with a lock icon and a Pro badge, stays tappable, and opening it
+pushes `/pro` with that reason without touching the draft. Returning from the paywall leaves the draft
+exactly as it was; if the plan changed meanwhile (the debug Pro toggle), the locks update live because the
+gate is watched, not copied at open.
+
+**Sanitize on open.** `sanitizeForPlan(initial, gate)` runs on the draft only and the initial is kept for
+the change check: a locked `maxResults` becomes the highest unlocked option at or below it (200 on Free
+becomes 50), a locked Deep depth becomes Fast, and a locked "No website" becomes off. A lapsed
+subscription therefore opens on a usable screen instead of showing a draft the plan cannot run.
+
+**requiresNewSearch table.**
+
+| Change | Applied locally | Needs a new search |
+| --- | --- | --- |
+| hasEmail, hasPhone | | yes (the engine owns these constraints) |
+| hasWebsite | yes | |
+| hasWhatsApp, hasSocial | yes | |
+| noWebsite | | yes |
+| minRating, minReviews | yes | |
+| openStatus | | yes |
+| mustInclude, exclude | yes | |
+| depth, maxResults | | yes |
+| radiusKm, country | | yes |
+| dedupe, skipSaved, removeInvalidPhones, groupByCity | | yes |
+| sortBy | yes (Results re-sorts what it has) | |
+
+When a returned value contains both kinds, Results applies the local ones to the leads already received
+and shows "Filters changed. Search again to apply." for the rest. `hasEmail` and `hasPhone` are in the
+new-search column deliberately: B2's local filter never re-checked them.
 
 **Layout, top to bottom** (body on `canvas`, 16 padding, 12 gaps)
 
