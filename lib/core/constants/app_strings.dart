@@ -642,7 +642,7 @@ abstract final class FiltersStrings {
   static const String fast = 'Fast';
   static const String fastSubtitle = 'Listing details only';
   static const String deep = 'Deep';
-  static const String deepSubtitle = 'Also scans websites for emails';
+  static const String deepSubtitle = 'Also reads business websites for emails';
   static const String maxResults = 'Max results';
   static const String sortBy = 'Sort by';
 
@@ -656,6 +656,64 @@ abstract final class FiltersStrings {
   static const String activeSuffix = 'filters active';
   static const String noneActive = 'No filters active';
   static const String lockedHint = 'Included with Pro';
+
+  /// Announced on every locked control.
+  static const String lockedProLabel = 'Pro feature, locked';
+
+  /// Flat note at the top of Business quality when the sources are not
+  /// Maps-only.
+  static const String mapsOnlyNote =
+      'Rating, reviews and Open now only apply to Maps leads.';
+
+  // Area.
+  static const String countryCaption = 'More countries coming soon';
+  static const String radiusNote = 'Used for map searches';
+  static const String radiusIncrease = 'Increase radius';
+  static const String radiusDecrease = 'Decrease radius';
+  static String radiusValue(int km) => '$km km';
+
+  // Keywords.
+  static const String keywordEmpty = 'Type a keyword first.';
+  static const String keywordTooShort = 'Use at least 2 characters.';
+  static const String keywordTooLong = 'Use 30 characters or fewer.';
+  static const String keywordInvalid =
+      "Use letters, numbers, spaces and - & ' . only.";
+  static const String keywordTooMany = 'Up to 10 keywords per list.';
+  static const String keywordDuplicate =
+      'That keyword is already in this list.';
+  static String keywordInOther(String otherList) =>
+      'That keyword is already in "$otherList".';
+  static String keywordCount(int used) => '$used of 10';
+
+  // Sort labels.
+  static const String sortRelevance = 'Relevance';
+  static const String sortRating = 'Rating';
+  static const String sortReviews = 'Reviews';
+  static const String sortNameAZ = 'Name A to Z';
+
+  // Apply bar.
+  static const String oneActive = '1 filter active';
+  static String activeCount(int count) => '$count filters active';
+
+  // Discard.
+  static const String discardTitle = 'Discard changes?';
+  static const String discardBody = "Your filter changes won't be applied.";
+  static const String keepEditing = 'Keep editing';
+  static const String discardAction = 'Discard';
+
+  // Summary labels (used by FilterRules.filterSummaryLabels).
+  static const String noEmailLabel = 'No email required';
+  static const String noPhoneLabel = 'No phone required';
+  static const String openNow = 'Open now';
+  static String ratingLabel(double rating) => '$rating+ rating';
+  static String reviewsLabel(int reviews) => '$reviews+ reviews';
+  static String includeLabel(String keyword) => 'Must include: $keyword';
+  static String excludeLabel(String keyword) => 'Exclude: $keyword';
+  static String maxResultsLabel(int count) => '$count results';
+  static const String noDuplicatesLabel = 'Keep duplicates';
+  static const String includeSavedLabel = 'Include saved leads';
+  static const String keepInvalidPhonesLabel = 'Keep invalid phones';
+  static String radiusLabel(int km) => '$km km radius';
 }
 
 /// Export (`/export`).
