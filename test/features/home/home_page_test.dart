@@ -6,6 +6,7 @@ import 'package:clienthunt/data/fake/fake.dart';
 import 'package:clienthunt/domain/entitlements/entitlements.dart';
 import 'package:clienthunt/domain/models/models.dart';
 import 'package:clienthunt/shared/widgets/app_bottom_nav.dart';
+import 'package:clienthunt/shared/widgets/toggle_row.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -335,6 +336,34 @@ void main() {
 
     expect(find.text(HomeStrings.locationDenied), findsOneWidget);
     await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('applying filters from Home updates the badge', (
+    WidgetTester tester,
+  ) async {
+    await pumpHome(tester);
+
+    await tester.tap(find.byKey(const Key('home-filters-button')));
+    await tester.pumpAndSettle();
+    expect(find.text(FiltersStrings.contact), findsOneWidget);
+
+    await tester.tap(
+      find.descendant(
+        of: find.widgetWithText(ToggleRow, FiltersStrings.hasWebsite),
+        matching: find.byType(Switch),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(FiltersStrings.applyFilters));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('home-filters-button')),
+        matching: find.text('1'),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('nothing overflows on small screens or at 1.3 text scale', (
