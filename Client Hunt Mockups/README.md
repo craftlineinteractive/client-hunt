@@ -1031,6 +1031,101 @@ website, listIds.
 status control scroll with the list (they are not sticky in the mockup). Cards are
 `features/saved/widgets/saved_lead_card.dart` in B. Selection state is local in B, Riverpod in C.
 
+#### Implemented behavior (B4)
+
+Built as `features/saved/saved_page.dart` over `SavedController` (a non-autoDispose `NotifierProvider`,
+because the shell's `IndexedStack` keeps the tab alive) and exactly one repository stream:
+`Stream<SavedSnapshot> watchSaved(SavedQuery)`. `watchSavedLeads` is gone; Lead Detail, Results and this
+screen all read saved state through the same query stream.
+
+**One snapshot, so counts and cards cannot disagree.** `SavedQueryEngine.apply(allLeads, lists, query, now)`
+returns the visible `leads`, `totalSaved`, `listCounts`, `statusCounts` and `matchedCount` together, and
+every count on screen is read from that one snapshot:
+
+- **Header pill = total saved leads.** Filter-independent.
+- **List chip counts = leads in that list** (All = total), ignoring the status, text, tag and follow-up
+  filters.
+- **Status segment counts = leads matching the current list plus text, tag and follow-up filters**,
+  ignoring the status filter itself (All = the sum of the four statuses).
+- List chip counts stay fixed while a status/text/tag/follow-up filter is active; the status counts move
+  with the list and the extra filters.
+
+**The engine is the specification for prompt C.** `lib/domain/saved/saved_query_engine.dart` is pure and is
+what the real database implementation must mirror. Text search is case- and diacritics-insensitive and
+matches name, category, area, city, phone digits, email, website domain, note and tags; tags match with ANY
+semantics. Sorts: recently saved (savedAt desc), name A–Z, follow-up soonest (missing dates last), status in
+New → Contacted → Replied → Closed order, rating high to low (missing last). "Overdue" is relative to the
+injected `now`, so tests control it.
+
+**Limits.** Free: at most 50 saved leads and 3 lists; Pro is unlimited. Data over a limit is never deleted
+or hidden (the 128-lead Free scenario shows all 128); only adding is blocked.
+`SavedLimitState` (`unlimited`, `ok`, `nearLimit`, `atLimit`, `overLimit`) drives an `InfoNote` that only
+Free sees:
+
+| State | Copy | Dismissible |
+| --- | --- | --- |
+| 45–49 | "N of 50 saved leads used" + Go Pro | Yes, for the session |
+| exactly 50 | "Free plan limit reached (50 saved leads). Remove leads or go Pro to save more." | No |
+| above 50 | "You have more saved leads than the Free plan allows. They are all kept, but you can't save new ones until you are under 50 or go Pro." | No |
+
+Creating a fourth list on Free never creates it: `FeatureGate.canCreateList` refuses and `/pro` opens with
+`LockReason.listLimitReached`.
+
+**Lists are not tags.** A list is a named collection the lead belongs to (the chip row, `LeadList`, several
+leads per list); a tag is a free-text label on one lead (the card chips, at most 10, `CrmRules`). "Hot
+leads" and "Follow up" are lists in the dummy data, while card chips such as "Hot lead" are tags — the
+mockup mixed the two and that is why the same words appear in both places.
+
+**Selection.** Long-press or a checkbox starts selection; tapping the card still opens Lead Detail. Select
+all applies to visible leads only. Changing list, status, text, a tag or the follow-up filter prunes the
+selection to what is visible; changing sort or density does not. Selection survives tab switches, and is
+in memory only. System back clears the selection first, then closes inline search, then leaves the app
+(`PopScope` with `canPop: !hasSelection && !isSearchMode`).
+
+**Bulk actions, deletes and ads.** Every bulk action, list creation and lead deletion calls
+`AdPolicy.recordUserAction()`; an interstitial is never shown from Saved. Bulk writes are optimistic with
+rollback and a snackbar on failure, and success messages state the numbers ("Added 12 leads to Hot leads.
+2 skipped."). Bulk add-to-list skips leads already in the list or already at the tag cap, and `BulkResult`
+reports both counts. Lead deletion always confirms with
+"Delete N leads? Their notes and tags are deleted too. This can't be undone." and has no undo. Deleting a
+list asks first and never deletes its leads; only membership goes.
+
+**Contacts.** Call, WhatsApp and email go through `ContactRules` + `ContactLauncher` and the existing
+result snackbars; channels the rules disable are shown at 40% and inert. After a launched action on a lead
+whose status is New, "Mark as contacted?" offers "Mark", which sets Contacted. Status is never changed
+silently.
+
+**Sort, filters, density, search.** The toolbar carries select all, the sort button, a filter button with a
+badge counting extra filters, and a density toggle. The filter sheet has tag chips (ANY), a follow-up
+segment (Any / Has follow-up / Overdue), Reset and Apply. Search is inline (the title becomes an autofocus
+field with clear and close, 250 ms debounce). Density is comfortable or compact (in memory until prompt C).
+The compact row is about 64 px: checkbox, initials, name, "Category · Area" and status, nothing else.
+
+**States.** Four-card skeleton while loading (static blocks with a subtle pulse that honours reduce motion,
+no shimmer), no-saved-leads empty state ("Nothing saved yet" / "Save leads from your results to build your
+pipeline" / "Start a search" switches to the Search tab), filtered-or-search empty ("No leads match" +
+clear), and empty selected list ("This list is empty").
+
+**Differences from the mockup (and why).**
+
+| Mockup | Implementation | Why |
+| --- | --- | --- |
+| Dashed ad slot under the app bar | Removed | No banner ads, ever |
+| 40 px icon buttons, 44 px toolbar, 36 px card actions, small 13 px labels | 48 px targets everywhere, card actions 44 px visible inside a 48 px hit area, minimum 13 px text | Accessibility minimums |
+| List chip row fades out with a CSS gradient mask | Row clips at the edge with no fade | Gradients are banned |
+| Five-segment status control at every width | Segmented at 420 dp and above (text scale ≤ 1.15); narrower or larger text uses a scrolling pill row | Five 13 px labels cannot fit their fifth of the track before 420 dp ("Contacted" is 68 px; the segment gives `(width − 40) / 5 − 8`), so this is the no-clipping fallback |
+| Sort button always shows its text | Text at 380 dp and above; icon-only with the current sort in the tooltip below | Same toolbar fit; the label came from 13 px text |
+| Cards show three tag chips | At most two, then "+N" | Keeps the row inside the card at 320 dp |
+| Card reminder and note share row 3, actions on the right | Follow-up line, one-line note preview, then three equal contact buttons | 48 px targets cannot share a row with two text blocks |
+| "Saved 2d ago" on the tag row | Its own muted line under the tags | Monochrome layout, no second border row |
+| Overdue reminder in red | Overdue by icon + bold weight only ("Overdue · Mon, 24 Nov") | Strictly monochrome |
+| View toggle (list/grid) | Density toggle comfortable/compact | Grid is deferred; density is what B4 needs |
+| Free limit shown as a `ProUpsellCard` | `InfoNote` with the exact copy above and a Go Pro action | The decided limit-note rules |
+| Selection actions 36 px | 44 px icon buttons in the inverted bar | 48 px hit area |
+| More menu: export all, manage lists, clear | Select all, Export visible, Clear filters (only when a filter is active) | Prompt B4 menu |
+| Search opens a saved-search screen | Inline search field over the title | Prompt B4 |
+| Five dummy cards with those exact names | Dummy data keeps the 128 count and 42/38/19/29 split, four lists 14/9/36/22, tags, notes and follow-up dates | Prompt B4 data rules |
+
 ### 4.5 search_filters — Filters (modal/pushed, `/filters`)
 
 **Purpose.** Precise pre-search tuning so the lead engine does less work: contact presence, quality
