@@ -943,6 +943,25 @@ social only) and a saved/unsaved toggle. Saved opens the repository copy; unsave
 the current search session, which is how an unsaved result is opened. The existing "Pretend Pro
 subscription" toggle covers the Free and Pro profile states.
 
+**Decisions recorded after B3.** These were taken while building and clarifying B3 and are binding for
+later prompts:
+
+1. **Deleting a lead never triggers an interstitial.** "Remove lead" deletes and pops; it records a user
+   action but `leadDetailClosed` is not requested, so a removal can never be interrupted by an ad.
+2. **A failed note write keeps the draft.** When the debounced write fails the text stays in the field and
+   the screen shows the failure snackbar, so nothing the user typed is thrown away on a transport error.
+3. **Free users with no profiles do not see the Profiles card.** There is nothing to tease, so the card is
+   omitted rather than shown empty; Pro always sees it (rows read "Not found" when missing).
+4. **Copy all and Share omit social links on Free.** `LeadTextFormatter` is called with
+   `includeSocialLinks: false` for a Free user, so the clipboard and the share text cannot bypass the
+   `socialProfilesVisible` gate.
+5. **The Pro screen (B7) must read the `LockReason` route extra.** Every paywall navigation passes a
+   `LockReason` (`savedLeadLimitReached`, `socialProfilesRequirePro`, `maxResultsRequiresPro`, …). B7 has to
+   read that extra and highlight the matching feature; it must not guess from the entry point.
+6. **The flush-on-dispose caveat is resolved in prompt C.** Today a note typed and abandoned within the
+   debounce window relies on `leave()`/dispose flush; with real storage prompt C moves the write to the
+   repository's transaction and keeps the same guarantee.
+
 ### 4.4 saved_leads — Saved leads (tab, `/saved`)
 
 **Purpose.** Lightweight on-device CRM: lists, statuses, tags, notes, reminders, bulk actions.
@@ -1325,7 +1344,8 @@ routes and absent — and restored after pop — on every pushed route.
 | Deep search (crawl websites for emails) | ✗ | ✓ | Filters → Results → Search depth = Deep (lock + PRO) |
 | Results per search | 50 | 200 | Filters → Max results 100 and 200 each carry a Pro lock badge on Free; comparison table 50/200 |
 | "No website" filter | ✗ | ✓ | Filters → Contact → No website (PRO, disabled switch) |
-| Saved leads / lists | 50 | unlimited | Saved leads limit + upsell; comparison table |
+| Saved leads | 50 | unlimited | Saved → limit note (45–49 dismissible count, 50 and over permanent) and `FeatureGate.canSaveMore`; comparison table |
+| Lists | 3 | unlimited | Saved → "New list" opens `/pro` with `LockReason.listLimitReached` once three lists exist (existing lists are kept and shown) |
 | Export formats | CSV, Excel, PDF, VCF | same four, without limits | Export format tiles; paywall list. All four formats are allowed on Free — the Pro claim is "without limits", not "more formats" |
 | Ads | opt-in rewarded ad before each search, plus interstitials at breaks | none | Home Find Leads dialog; `AdPolicy` triggers. **No banner slots exist** (Section 3.9) |
 | Social profile values | network and "Found" visible, handle and link locked | ✓ | Lead detail profiles card: Free rows show the glyph plus "Found" with a lock, tapping opens `/pro` with `LockReason.socialProfilesRequirePro`; Pro rows show the handle and `open_in_new`. `Entitlements.socialProfilesVisible` is the single flag |
