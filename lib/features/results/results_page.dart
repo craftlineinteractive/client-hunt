@@ -185,6 +185,7 @@ class _ResultsPageState extends ConsumerState<ResultsPage> {
     final SearchFilters? updated = await AppNavigator.openFilters(
       context,
       initial: _state.activeFilters,
+      sources: _state.request.query.sources,
     );
     if (!mounted || updated == null) {
       return;

@@ -367,9 +367,11 @@ class _HomePageState extends ConsumerState<HomePage> {
 
   Future<void> _openFilters() async {
     FocusScope.of(context).unfocus();
+    final HomeState form = ref.read(homeControllerProvider);
     final SearchFilters? filters = await AppNavigator.openFilters(
       context,
-      initial: ref.read(homeControllerProvider).filters,
+      initial: form.filters,
+      sources: form.sources,
     );
     if (filters != null && mounted) {
       ref.read(homeControllerProvider.notifier).applyFilters(filters);

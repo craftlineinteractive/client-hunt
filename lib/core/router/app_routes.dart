@@ -2,8 +2,10 @@ import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../domain/models/export_args.dart';
+import '../../domain/models/lead_source.dart';
 import '../../domain/models/search_filters.dart';
 import '../../domain/repositories/lead_search_engine.dart';
+import '../../features/filters/filters_args.dart';
 
 /// **Every route path and name in one place.**
 ///
@@ -90,12 +92,23 @@ abstract final class AppNavigator {
   }
 
   /// Pushes the filters screen and resolves with the applied filters, or `null`
-  /// when the user closed it without applying.
+  /// when the user closed it or discarded their changes.
+  ///
+  /// [initial] is the caller's current filters and [sources] the sources being
+  /// searched; both travel in one typed [FiltersArgs] route extra, so the screen
+  /// never receives anything else.
   static Future<SearchFilters?> openFilters(
     BuildContext context, {
     SearchFilters? initial,
+    Set<LeadSource>? sources,
   }) {
-    return context.push<SearchFilters>(AppRoutes.filters, extra: initial);
+    return context.push<SearchFilters>(
+      AppRoutes.filters,
+      extra: FiltersArgs(
+        initial: initial ?? SearchFilters.defaults,
+        sources: sources ?? const <LeadSource>{LeadSource.maps},
+      ),
+    );
   }
 
   /// Pushes the export screen with the selection Results built.
