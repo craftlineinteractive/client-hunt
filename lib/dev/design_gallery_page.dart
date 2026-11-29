@@ -57,6 +57,18 @@ class _DesignGalleryPageState extends ConsumerState<DesignGalleryPage> {
     ('Social only', DummyData.sampleSocialLeadId),
   ];
 
+  /// Opens Filters with a preset, keeping the current plan.
+  Future<void> _openFiltersPreset({
+    required SearchFilters initial,
+    required Set<LeadSource> sources,
+  }) {
+    return AppNavigator.openFilters(
+      context,
+      initial: initial,
+      sources: sources,
+    );
+  }
+
   /// Replaces the saved store with the selected debug scenario.
   ///
   /// Saved count and list count are independent, so Free 0/0, 45 saved with 3
@@ -248,6 +260,67 @@ class _DesignGalleryPageState extends ConsumerState<DesignGalleryPage> {
                         },
                       ),
                   ],
+                ),
+              ],
+            ),
+          ),
+          _Section(
+            title: 'Filters presets (B5)',
+            subtitle:
+                'Debug only: opens Filters with a preset. The Pro toggle above '
+                'decides which locks and sanitizing apply.',
+            child: Wrap(
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.sm,
+              children: <Widget>[
+                AppChip(
+                  label: 'Defaults',
+                  leadingIcon: AppIcons.filters,
+                  onTap: () => _openFiltersPreset(
+                    initial: SearchFilters.defaults,
+                    sources: const <LeadSource>{LeadSource.maps},
+                  ),
+                ),
+                AppChip(
+                  label: 'Heavy set',
+                  leadingIcon: AppIcons.filters,
+                  onTap: () => _openFiltersPreset(
+                    initial: SearchFilters.defaults.copyWith(
+                      minRating: 4.5,
+                      minReviews: 100,
+                      mustInclude: const <String>['dental'],
+                      exclude: const <String>['spa'],
+                      openStatus: OpenStatus.openNow,
+                      depth: SearchDepth.deep,
+                      maxResults: 100,
+                      radiusKm: 60,
+                      groupByCity: true,
+                    ),
+                    sources: const <LeadSource>{LeadSource.maps},
+                  ),
+                ),
+                AppChip(
+                  label: 'Locked initial',
+                  leadingIcon: AppIcons.lock,
+                  onTap: () => _openFiltersPreset(
+                    initial: SearchFilters.defaults.copyWith(
+                      maxResults: 200,
+                      depth: SearchDepth.deep,
+                      noWebsite: true,
+                    ),
+                    sources: const <LeadSource>{LeadSource.maps},
+                  ),
+                ),
+                AppChip(
+                  label: 'Social sources',
+                  leadingIcon: AppIcons.public,
+                  onTap: () => _openFiltersPreset(
+                    initial: SearchFilters.defaults,
+                    sources: const <LeadSource>{
+                      LeadSource.maps,
+                      LeadSource.instagram,
+                    },
+                  ),
                 ),
               ],
             ),
