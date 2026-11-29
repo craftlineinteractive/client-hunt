@@ -76,6 +76,146 @@ abstract final class DummyData {
     );
   }
 
+  /// Saved-lead counts the debug panel can switch between.
+  static const List<int> savedPresetCounts = <int>[0, 5, 45, 50, 128, 1000];
+
+  /// Leads in the "large saved" performance scenario.
+  static const int largeSavedCount = 1000;
+
+  /// Saved leads for a debug preset, deterministic for [now].
+  ///
+  /// 0–128 reuses the normal demo store (so the 42/38/19/29 statuses and the
+  /// 14/9/36/22 lists keep their meaning); 1000 switches to [largeSaved].
+  static List<Lead> savedPreset(int count, {DateTime? now}) {
+    if (count <= 0) {
+      return const <Lead>[];
+    }
+    if (count <= savedLeadTotal) {
+      return build(now: now).savedLeads.take(count).toList();
+    }
+    return largeSaved(now: now, count: count);
+  }
+
+  /// The first [count] user lists of the demo store (0 to 4).
+  static List<LeadList> listsPreset(int count, {DateTime? now}) {
+    if (count <= 0) {
+      return const <LeadList>[];
+    }
+    return build(now: now).lists.take(count).toList();
+  }
+
+  /// Four lists sized for [largeSaved]. Counts are recomputed on write, so the
+  /// numbers here are only a starting point.
+  static List<LeadList> largeSavedLists() => const <LeadList>[
+    LeadList(id: 'list-hot', name: 'Hot leads'),
+    LeadList(id: 'list-follow-up', name: 'Follow up'),
+    LeadList(id: 'list-dentists', name: 'Dentists'),
+    LeadList(id: 'list-cafes', name: 'Cafes'),
+  ];
+
+  /// [count] fictional saved leads, for checking the Saved list at scale.
+  ///
+  /// Deterministic: the same [now] and count always produce the same names, CRM
+  /// values and order. Every name is an invented combination of the word lists
+  /// above; nothing here is a real business.
+  static List<Lead> largeSaved({DateTime? now, int count = largeSavedCount}) {
+    final DateTime reference = now ?? DateTime.now();
+    final Random random = Random(20261129);
+    const List<String> tags = <String>[
+      'Hot lead',
+      'Follow up',
+      'Warm lead',
+      'Call back',
+      'Dentists',
+      'Cafes',
+    ];
+    const List<String> notes = <String>[
+      'Asked for a proposal',
+      'Owner will call back after the weekend',
+      'Sent pricing sheet',
+      'Interested in the yearly plan',
+    ];
+
+    return <Lead>[
+      for (int index = 0; index < count; index++)
+        Lead(
+          id: 'large-${index.toString().padLeft(4, '0')}',
+          name:
+              '${_prefixes[(index * 7) % _prefixes.length]} '
+              '${index % 3 == 0
+                  ? _dentalTypes[index % _dentalTypes.length]
+                  : index % 3 == 1
+                  ? _cafeTypes[index % _cafeTypes.length]
+                  : _otherTypes[index % _otherTypes.length]}',
+          category: index % 3 == 0
+              ? 'Dental clinic'
+              : index % 3 == 1
+              ? 'Cafe'
+              : 'Salon',
+          address: '${(index % 90) + 8} Meridian Road, Ahmedabad',
+          area: _ahmedabadAreas[index % _ahmedabadAreas.length],
+          city: 'Ahmedabad',
+          state: 'Gujarat',
+          phones: <PhoneContact>[
+            PhoneContact(
+              value: fakePhone(10000 + index),
+              kind: PhoneKind.mobile,
+              status: ValidationStatus.likelyValid,
+              confidence: 0.8,
+              isPrimary: true,
+            ),
+          ],
+          emails: <EmailContact>[
+            if (index % 4 != 0)
+              EmailContact(
+                value: fakeEmail('large-${index.toString().padLeft(4, '0')}'),
+                isRoleBased: true,
+                domainHasMx: true,
+                status: ValidationStatus.likelyValid,
+                confidence: 0.7,
+                isPrimary: true,
+              ),
+          ],
+          website: index % 5 != 0
+              ? fakeWebsite('large-${index.toString().padLeft(4, '0')}')
+              : null,
+          rating: 3.0 + random.nextInt(21) / 10,
+          reviewCount: 4 + random.nextInt(400),
+          isOpenNow: index.isEven,
+          openingHours: 'Mon-Sat, 9AM-8PM',
+          sources: const <LeadSource>{LeadSource.maps},
+          confidenceScore: 60 + index % 35,
+          discoveredAt: reference.subtract(Duration(days: 1 + index % 40)),
+          isSaved: true,
+          savedAt: reference.subtract(
+            Duration(days: index % 60, hours: index % 23),
+          ),
+          status: LeadStatus.values[index % LeadStatus.values.length],
+          tags: <String>[
+            if (index % 6 == 0) tags[index % tags.length],
+            if (index % 13 == 0) tags[(index + 3) % tags.length],
+          ],
+          note: index % 5 == 0 ? notes[index % notes.length] : '',
+          reminderAt: switch (index % 9) {
+            0 || 1 => DateTime(
+              reference.year,
+              reference.month,
+              reference.day + 1,
+              10,
+            ),
+            2 || 3 => reference.subtract(Duration(days: 1 + index % 5)),
+            _ => null,
+          },
+          listIds: <String>[
+            if (index % 9 == 0) 'list-hot',
+            if (index % 11 == 0) 'list-follow-up',
+            if (index < 400) 'list-dentists',
+            if (index >= 400 && index < 640) 'list-cafes',
+          ],
+        ),
+    ];
+  }
+
   // ---------------------------------------------------------------------------
   // Word lists. Invented combinations only: no real business names.
   // ---------------------------------------------------------------------------

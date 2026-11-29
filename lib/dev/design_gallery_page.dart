@@ -44,6 +44,8 @@ class _DesignGalleryPageState extends ConsumerState<DesignGalleryPage> {
   bool _toggleB = false;
   bool _showNote = true;
   bool _sampleSaved = true;
+  int _savedPreset = DummyData.savedLeadTotal;
+  int _listPreset = 4;
   final List<String> _tags = <String>['implants', 'family'];
 
   static const List<(String, String)> _sampleLabels = <(String, String)>[
@@ -54,6 +56,24 @@ class _DesignGalleryPageState extends ConsumerState<DesignGalleryPage> {
     ('Maps, long text', DummyData.sampleMapsLongLeadId),
     ('Social only', DummyData.sampleSocialLeadId),
   ];
+
+  /// Replaces the saved store with the selected debug scenario.
+  ///
+  /// Saved count and list count are independent, so Free 0/0, 45 saved with 3
+  /// lists and Pro 1000 saved are all one tap away. The Free/Pro switch is the
+  /// "Pretend Pro subscription" toggle above.
+  void _applySavedPreset() {
+    final LeadRepository repository = ref.read(leadRepositoryProvider);
+    if (repository is! FakeLeadRepository) {
+      return;
+    }
+    final List<Lead> leads = DummyData.savedPreset(_savedPreset);
+    final List<LeadList> lists = _savedPreset > DummyData.savedLeadTotal
+        ? DummyData.largeSavedLists().take(_listPreset).toList()
+        : DummyData.listsPreset(_listPreset);
+    repository.replaceSaved(leads: leads, lists: lists);
+    _note('Saved store: ${leads.length} leads, ${lists.length} lists');
+  }
 
   /// Opens a sample lead the way Results or Saved would.
   ///
@@ -172,6 +192,62 @@ class _DesignGalleryPageState extends ConsumerState<DesignGalleryPage> {
                   '${ref.watch(featureGateProvider).showsAds ? 'on' : 'off'}',
                   style: AppTypography.monoSm,
                   color: colors.textMuted,
+                ),
+              ],
+            ),
+          ),
+          _Section(
+            title: 'Saved scenarios (B4)',
+            subtitle:
+                'Debug only: replaces the saved store so every limit note, list '
+                'count and the 1000-lead performance case is reachable.',
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  'Saved leads',
+                  style: AppTypography.labelMd.copyWith(
+                    color: colors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
+                  children: <Widget>[
+                    for (final int count in DummyData.savedPresetCounts)
+                      AppChip(
+                        label: '$count',
+                        isSelected: _savedPreset == count,
+                        onTap: () {
+                          setState(() => _savedPreset = count);
+                          _applySavedPreset();
+                        },
+                      ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  'Lists',
+                  style: AppTypography.labelMd.copyWith(
+                    color: colors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
+                  children: <Widget>[
+                    for (final int count in <int>[0, 2, 3, 4])
+                      AppChip(
+                        label: '$count',
+                        isSelected: _listPreset == count,
+                        onTap: () {
+                          setState(() => _listPreset = count);
+                          _applySavedPreset();
+                        },
+                      ),
+                  ],
                 ),
               ],
             ),
