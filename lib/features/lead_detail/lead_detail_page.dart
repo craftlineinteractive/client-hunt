@@ -627,10 +627,14 @@ class _HeroCard extends StatelessWidget {
               crossAxisAlignment: WrapCrossAlignment.center,
               children: <Widget>[
                 if (lead.rating != null)
-                  RatingBadge(
-                    rating: lead.rating!,
-                    reviewCount: lead.reviewCount ?? 0,
-                    isPill: true,
+                  // Shrink-wrapped: a Wrap gives a loose width, which a badge
+                  // would otherwise fill.
+                  IntrinsicWidth(
+                    child: RatingBadge(
+                      rating: lead.rating!,
+                      reviewCount: lead.reviewCount ?? 0,
+                      isPill: true,
+                    ),
                   ),
                 for (final LeadSource source in lead.sources)
                   SourceBadge(label: source.displayName),
@@ -761,6 +765,23 @@ class _ContactCard extends StatelessWidget {
         )
         ..addAll(_provenance(context, email.foundOnUrl));
     }
+    if (lead.emails.isNotEmpty) {
+      // The approved negation sits under the emails, where it belongs.
+      rows.add(
+        Padding(
+          padding: const EdgeInsets.only(
+            left: 44,
+            right: AppSpacing.lg,
+            top: AppSpacing.xs,
+            bottom: AppSpacing.sm,
+          ),
+          child: Text(
+            LeadDetailStrings.notVerifiedNote,
+            style: AppTypography.bodySm.copyWith(color: colors.textMuted),
+          ),
+        ),
+      );
+    }
 
     final String? website = lead.website;
     if (website != null && website.trim().isNotEmpty) {
@@ -823,21 +844,7 @@ class _ContactCard extends StatelessWidget {
               ),
               child: Column(children: rows),
             ),
-          if (lead.emails.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.lg,
-                AppSpacing.sm,
-                AppSpacing.lg,
-                AppSpacing.md,
-              ),
-              child: Text(
-                LeadDetailStrings.notVerifiedNote,
-                style: AppTypography.bodySm.copyWith(color: colors.textMuted),
-              ),
-            )
-          else
-            const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.sm),
         ],
       ),
     );
@@ -1251,6 +1258,7 @@ class _NoteField extends StatelessWidget {
         final bool showCounter =
             value.text.length > CrmRules.noteCounterThreshold;
         return TextField(
+          key: const Key('lead-detail-note'),
           controller: controller,
           focusNode: focusNode,
           minLines: 3,
@@ -1307,6 +1315,7 @@ class _FollowUpRow extends StatelessWidget {
       label: '${LeadDetailStrings.followUpDate}, $text',
       excludeSemantics: true,
       child: InkWell(
+        key: const Key('lead-detail-follow-up'),
         onTap: onTap,
         borderRadius: BorderRadius.circular(AppRadius.md),
         child: Container(
@@ -1714,6 +1723,7 @@ class _AddTagSheetState extends State<_AddTagSheet> {
           ),
           const SizedBox(height: AppSpacing.md),
           AppTextField(
+            key: const Key('lead-detail-tag-field'),
             controller: _controller,
             hintText: LeadDetailStrings.addTagHint,
             autofocus: true,
