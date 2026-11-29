@@ -8,6 +8,7 @@ import '../../domain/repositories/lead_search_engine.dart';
 import '../../features/home/home_page.dart';
 import '../../features/lead_detail/lead_detail_page.dart';
 import '../../features/results/results_page.dart';
+import '../../features/saved/saved_page.dart';
 import '../../shared/widgets/app_bottom_nav.dart';
 import '../constants/app_strings.dart';
 import '../theme/app_colors.dart';
@@ -62,10 +63,7 @@ final GoRouter appRouter = GoRouter(
               path: AppRoutes.saved,
               name: AppRoutes.savedName,
               builder: (BuildContext context, GoRouterState state) =>
-                  const PlaceholderScreen(
-                    title: SavedStrings.title,
-                    subtitle: 'Your on-device lead pipeline.',
-                  ),
+                  const SavedPage(),
             ),
           ],
         ),
