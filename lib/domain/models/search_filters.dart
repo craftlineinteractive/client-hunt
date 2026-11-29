@@ -1,6 +1,20 @@
 import 'package:flutter/foundation.dart';
 
+import 'app_settings.dart';
 import 'model_equality.dart';
+
+/// Countries the app can search today.
+///
+/// One entry for now: the catalogs, phone rules and validation all target India.
+/// Adding a country later is a one-line change here plus its catalog data.
+const List<String> kSupportedCountries = <String>['India'];
+
+/// Radius bounds in kilometres, inclusive.
+const int kMinRadiusKm = 1;
+const int kMaxRadiusKm = 100;
+
+/// The radius used when the user has not changed it.
+const int kDefaultRadiusKm = 25;
 
 /// Business open-state filter.
 ///
@@ -91,7 +105,33 @@ class SearchFilters {
     this.skipSaved = true,
     this.removeInvalidPhones = true,
     this.groupByCity = false,
-  });
+    this.radiusKm = kDefaultRadiusKm,
+    this.country,
+  }) : assert(
+         radiusKm >= kMinRadiusKm && radiusKm <= kMaxRadiusKm,
+         'Radius must be within the supported range',
+       );
+
+  /// **The one definition of default filters.**
+  ///
+  /// Reset lands here, and Home starts here: email and phone on, everything else
+  /// off or at its default, a 25 km radius and the app's default country.
+  static const SearchFilters defaults = SearchFilters();
+
+  /// The defaults derived from the user's stored settings.
+  ///
+  /// Home and the Filters screen both call this, so "Reset" always equals what
+  /// Home started with. Settings values outside the plan's ceiling are clamped.
+  factory SearchFilters.fromSettings(
+    AppSettings settings, {
+    required int maxResultsCap,
+  }) {
+    return SearchFilters(
+      maxResults: settings.maxResults.clamp(25, maxResultsCap).toInt(),
+      dedupe: settings.dedupe,
+      skipSaved: settings.skipSaved,
+    );
+  }
 
   /// Require at least one email.
   final bool hasEmail;
@@ -147,6 +187,15 @@ class SearchFilters {
   /// Group results under city headers.
   final bool groupByCity;
 
+  /// Search radius around the location, in kilometres (1–100).
+  final int radiusKm;
+
+  /// Country context. `null` means "use the app's default country".
+  final String? country;
+
+  /// The country actually searched: the explicit one, or [defaultCountry].
+  String countryOr(String defaultCountry) => country ?? defaultCountry;
+
   /// How many filters differ from the defaults.
   ///
   /// Home's Filters button shows this number and the Filters screen uses it for
@@ -173,6 +222,9 @@ class SearchFilters {
     if (!skipSaved) count++;
     if (!removeInvalidPhones) count++;
     if (groupByCity) count++;
+    if (radiusKm != kDefaultRadiusKm) count++;
+    // A null country is the app default, so it is not an active filter.
+    if (country != null) count++;
     return count;
   }
 
@@ -200,6 +252,11 @@ class SearchFilters {
     bool? skipSaved,
     bool? removeInvalidPhones,
     bool? groupByCity,
+    int? radiusKm,
+    String? country,
+    bool clearCountry = false,
+    bool clearMinRating = false,
+    bool clearMinReviews = false,
   }) {
     return SearchFilters(
       hasEmail: hasEmail ?? this.hasEmail,
@@ -208,8 +265,8 @@ class SearchFilters {
       hasWhatsApp: hasWhatsApp ?? this.hasWhatsApp,
       hasSocial: hasSocial ?? this.hasSocial,
       noWebsite: noWebsite ?? this.noWebsite,
-      minRating: minRating ?? this.minRating,
-      minReviews: minReviews ?? this.minReviews,
+      minRating: clearMinRating ? null : (minRating ?? this.minRating),
+      minReviews: clearMinReviews ? null : (minReviews ?? this.minReviews),
       openStatus: openStatus ?? this.openStatus,
       mustInclude: mustInclude ?? this.mustInclude,
       exclude: exclude ?? this.exclude,
@@ -220,6 +277,8 @@ class SearchFilters {
       skipSaved: skipSaved ?? this.skipSaved,
       removeInvalidPhones: removeInvalidPhones ?? this.removeInvalidPhones,
       groupByCity: groupByCity ?? this.groupByCity,
+      radiusKm: radiusKm ?? this.radiusKm,
+      country: clearCountry ? null : (country ?? this.country),
     );
   }
 
@@ -244,7 +303,9 @@ class SearchFilters {
             other.dedupe == dedupe &&
             other.skipSaved == skipSaved &&
             other.removeInvalidPhones == removeInvalidPhones &&
-            other.groupByCity == groupByCity;
+            other.groupByCity == groupByCity &&
+            other.radiusKm == radiusKm &&
+            other.country == country;
   }
 
   @override
@@ -267,8 +328,12 @@ class SearchFilters {
     skipSaved,
     removeInvalidPhones,
     groupByCity,
+    radiusKm,
+    country,
   ]);
 
   @override
-  String toString() => 'SearchFilters(max: $maxResults, depth: ${depth.name})';
+  String toString() =>
+      'SearchFilters(max: $maxResults, depth: ${depth.name}, '
+      'radius: $radiusKm, country: $country)';
 }

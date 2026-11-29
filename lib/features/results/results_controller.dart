@@ -277,9 +277,13 @@ class ResultsController extends Notifier<ResultsState> {
     final LeadSearchEngine engine = ref.read(leadSearchEngineProvider);
     _engine = engine;
     _activeSearchId = searchId;
+    // The area group lives on the filters; the engine reads it from the query.
     final SearchRequest runRequest = SearchRequest(
       id: searchId,
-      query: request.query,
+      query: request.query.copyWith(
+        radiusKm: filters.radiusKm.toDouble(),
+        country: filters.countryOr(request.query.country),
+      ),
       filters: filters,
     );
     _searchSubscription = engine
@@ -510,7 +514,10 @@ class ResultsController extends Notifier<ResultsState> {
           LeadSession(
             request: SearchRequest(
               id: next.searchId,
-              query: request.query,
+              query: request.query.copyWith(
+                radiusKm: next.activeFilters.radiusKm.toDouble(),
+                country: next.activeFilters.countryOr(request.query.country),
+              ),
               filters: next.activeFilters,
             ),
             leads: next.leads,

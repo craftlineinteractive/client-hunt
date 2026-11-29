@@ -139,12 +139,9 @@ class HomeController extends Notifier<HomeState> {
       // A saved default the plan no longer allows falls back to Maps, so the form
       // can never start on a Pro-only source for a Free user.
       sources: allowed.isEmpty ? <LeadSource>{LeadSource.maps} : allowed,
-      filters: SearchFilters(
-        maxResults: settings.maxResults
-            .clamp(25, entitlements.maxResultsPerSearch)
-            .toInt(),
-        dedupe: settings.dedupe,
-        skipSaved: settings.skipSaved,
+      filters: SearchFilters.fromSettings(
+        settings,
+        maxResultsCap: entitlements.maxResultsPerSearch,
       ),
       defaultCountry: settings.defaultCountry,
       maxResultsCap: entitlements.maxResultsPerSearch,
@@ -261,7 +258,9 @@ class HomeController extends Notifier<HomeState> {
         niches: <String>[niche],
         locations: <String>[location],
         sources: state.sources,
-        country: state.defaultCountry,
+        // The filters carry the area group; the query is the engine payload.
+        radiusKm: state.filters.radiusKm.toDouble(),
+        country: state.filters.countryOr(state.defaultCountry),
       ),
       filters: state.filters.copyWith(maxResults: state.effectiveMaxResults),
     );
