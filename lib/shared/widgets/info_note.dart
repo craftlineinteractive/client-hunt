@@ -23,6 +23,7 @@ class InfoNote extends StatelessWidget {
     this.onAction,
     this.actionTooltip,
     this.padding = const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+    this.maxLines = 2,
     super.key,
   }) : assert(
          (actionLabel == null) == (onAction == null),
@@ -56,6 +57,10 @@ class InfoNote extends StatelessWidget {
   /// Outer padding.
   final EdgeInsetsGeometry padding;
 
+  /// Lines the text may use before it ellipsizes; longer limit copy passes
+  /// more so a limit explanation is never cut off mid-sentence.
+  final int maxLines;
+
   @override
   Widget build(BuildContext context) {
     final AppColors colors = AppColors.of(context);
@@ -70,7 +75,7 @@ class InfoNote extends StatelessWidget {
           Expanded(
             child: Text(
               text,
-              maxLines: 2,
+              maxLines: maxLines,
               overflow: TextOverflow.ellipsis,
               style: AppTypography.bodySm.copyWith(color: color),
             ),

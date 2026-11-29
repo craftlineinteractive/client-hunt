@@ -122,7 +122,7 @@ class SavedController extends Notifier<SavedState> {
       );
     });
 
-    _subscribeSaved();
+    _subscribeSaved(const SavedQuery());
     _listsSubscription = _repository.watchLists().listen((
       List<LeadList> lists,
     ) {
@@ -645,10 +645,10 @@ class SavedController extends Notifier<SavedState> {
   // Internals
   // ---------------------------------------------------------------------------
 
-  void _subscribeSaved() {
+  void _subscribeSaved(SavedQuery query) {
     _savedSubscription?.cancel();
     _savedSubscription = _repository
-        .watchSaved(state.query)
+        .watchSaved(query)
         .listen(
           _onSnapshot,
           onError: (Object error) =>
@@ -698,10 +698,13 @@ class SavedController extends Notifier<SavedState> {
     _set(state.copyWith(query: query));
     _debounce?.cancel();
     if (debounce && !immediate) {
-      _debounce = Timer(const Duration(milliseconds: 250), _subscribeSaved);
+      _debounce = Timer(
+        const Duration(milliseconds: 250),
+        () => _subscribeSaved(query),
+      );
       return;
     }
-    _subscribeSaved();
+    _subscribeSaved(query);
   }
 
   Future<void> _runBulk({

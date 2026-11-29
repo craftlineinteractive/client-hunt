@@ -512,6 +512,7 @@ abstract final class SavedStrings {
   // Sort.
   static const String sortTooltip = 'Sort saved leads';
   static const String sortRecentlySaved = 'Recently saved';
+  static String overdue(String date) => 'Overdue · $date';
   static const String sortName = 'Name A-Z';
   static const String sortFollowUp = 'Follow-up soonest';
   static const String sortStatus = 'Status';
