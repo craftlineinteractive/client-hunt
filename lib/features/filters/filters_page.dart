@@ -221,7 +221,7 @@ class _FiltersPageState extends ConsumerState<FiltersPage> {
                       ),
                       badge: state.noWebsiteLockReason == null
                           ? null
-                          : const _LockBadge(),
+                          : const LockBadge(),
                     ),
                   ),
                 ],
@@ -416,7 +416,7 @@ class _FiltersPageState extends ConsumerState<FiltersPage> {
                       isLocked: state.deepLockReason != null,
                       badge: state.deepLockReason == null
                           ? null
-                          : const _LockBadge(),
+                          : const LockBadge(),
                       onTap: () => _controller.setDepth(SearchDepth.deep),
                     ),
                   ),
@@ -719,24 +719,6 @@ class _SortRow extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-/// The padlock + Pro badge on a locked control.
-class _LockBadge extends StatelessWidget {
-  const _LockBadge();
-
-  @override
-  Widget build(BuildContext context) {
-    final AppColors colors = AppColors.of(context);
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        Icon(AppIcons.lock, size: 14, color: colors.textSecondary),
-        const SizedBox(width: AppSpacing.xs),
-        const ProBadge(),
-      ],
     );
   }
 }

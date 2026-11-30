@@ -228,7 +228,11 @@ class _SavedPageState extends ConsumerState<SavedPage> {
   PreferredSizeWidget _topBar(SavedState state, SavedController controller) {
     return AppTopBar.tab(
       title: SavedStrings.title,
-      trailing: _CountPill(count: state.snapshot.totalSaved),
+      trailing: CountPill(
+        count: state.snapshot.totalSaved,
+        height: 28,
+        minWidth: 32,
+      ),
       actions: <Widget>[
         AppIconButton(
           icon: AppIcons.search,
@@ -1057,33 +1061,6 @@ class _SavedPageState extends ConsumerState<SavedPage> {
     SavedSort.status => SavedStrings.sortStatus,
     SavedSort.ratingHigh => SavedStrings.sortRating,
   };
-}
-
-/// The total-saved pill beside the title.
-class _CountPill extends StatelessWidget {
-  const _CountPill({required this.count});
-
-  final int count;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppColors colors = AppColors.of(context);
-    return Container(
-      constraints: const BoxConstraints(minWidth: 32),
-      height: 28,
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.pill),
-        border: Border.all(color: colors.border),
-      ),
-      child: Text(
-        '$count',
-        style: AppTypography.monoSm.copyWith(color: colors.textPrimary),
-      ),
-    );
-  }
 }
 
 /// Filter icon with an active-filter count badge.

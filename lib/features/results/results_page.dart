@@ -9,7 +9,6 @@ import '../../core/constants/app_icons.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/router/app_routes.dart';
 import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import '../../domain/ads/ad_coordinator.dart';
@@ -27,10 +26,10 @@ import '../../shared/widgets/app_dialog.dart';
 import '../../shared/widgets/app_icon_button.dart';
 import '../../shared/widgets/app_top_bar.dart';
 import '../../shared/widgets/bottom_action_bar.dart';
+import '../../shared/widgets/count_pill.dart';
 import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/info_note.dart';
 import '../../shared/widgets/lead_card.dart';
-import '../../shared/widgets/mono_text.dart';
 import '../../shared/widgets/stats_strip.dart';
 import 'results_controller.dart';
 import 'results_state.dart';
@@ -315,9 +314,7 @@ class _ResultsPageState extends ConsumerState<ResultsPage> {
 
   void _exportLeads() {
     final ResultsState state = _state;
-    final List<Lead> leads = state.hasSelection
-        ? state.selectedLeads
-        : state.visibleLeads;
+    final List<Lead> leads = state.visibleLeads;
     if (leads.isEmpty) {
       return;
     }
@@ -326,9 +323,10 @@ class _ResultsPageState extends ConsumerState<ResultsPage> {
       args: ExportArgs(
         title: state.request.query.displayTitle,
         leadIds: <String>[for (final Lead lead in leads) lead.id],
-        scope: state.hasSelection
-            ? ExportScope.selectedOnly
-            : ExportScope.allLeads,
+        selectedIds: <String>[
+          for (final Lead lead in leads)
+            if (state.selectedIds.contains(lead.id)) lead.id,
+        ],
         resultCount: state.totalCount,
         withEmail: state.withEmailCount,
         withPhone: state.withPhoneCount,
@@ -887,7 +885,7 @@ class _ResultsPageState extends ConsumerState<ResultsPage> {
       onSecondary: isEnabled && count > 0
           ? () => unawaited(_showCopySheet())
           : null,
-      trailing: _CountPill(count: count),
+      trailing: CountPill(key: const Key('results-export-count'), count: count),
     );
   }
 }
@@ -899,30 +897,6 @@ class _ResultsPageState extends ConsumerState<ResultsPage> {
 enum _MoreAction { sort, selectAll, export, searchAgain }
 
 enum _CopyKind { emails, phones }
-
-class _CountPill extends StatelessWidget {
-  const _CountPill({required this.count});
-
-  final int count;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppColors colors = AppColors.of(context);
-    return Container(
-      key: const Key('results-export-count'),
-      height: 32,
-      constraints: const BoxConstraints(minWidth: 36),
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-      decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: AppRadius.pillAll,
-        border: Border.all(color: colors.border),
-      ),
-      alignment: Alignment.center,
-      child: MonoText('$count', style: AppTypography.monoSm),
-    );
-  }
-}
 
 /// The sheet shell used by sort, more and copy: a title and 52 px rows.
 class _Sheet extends StatelessWidget {

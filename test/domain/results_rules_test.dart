@@ -294,41 +294,45 @@ void main() {
     const ExportArgs args = ExportArgs(
       title: 'Dentists in Ahmedabad',
       leadIds: <String>['a', 'b'],
-      scope: ExportScope.selectedOnly,
+      selectedIds: <String>['b'],
       resultCount: 42,
       withEmail: 31,
       withPhone: 40,
     );
 
-    test('describes the hand-off', () {
-      expect(args.leadCount, 2);
-      expect(args.isSelection, isTrue);
-      expect(args.toString(), contains('selectedOnly'));
+    test('describes the pool and the selection separately', () {
+      expect(args.poolCount, 2);
+      expect(args.selectionCount, 1);
+      expect(args.hasSelection, isTrue);
+      expect(args.defaultScope, ExportScope.selectedOnly);
+      expect(args.toString(), contains('1 selected'));
     });
 
-    test('has value equality, including the id list', () {
+    test('has value equality, including both id lists', () {
       expect(
         args,
         const ExportArgs(
           title: 'Dentists in Ahmedabad',
           leadIds: <String>['a', 'b'],
-          scope: ExportScope.selectedOnly,
+          selectedIds: <String>['b'],
           resultCount: 42,
           withEmail: 31,
           withPhone: 40,
         ),
       );
       expect(args, isNot(args.copyWith(leadIds: <String>['a'])));
-      expect(args.copyWith(leadIds: <String>['a']).leadCount, 1);
+      expect(args, isNot(args.copyWith(selectedIds: <String>['a', 'b'])));
+      expect(args.copyWith(leadIds: <String>['a']).poolCount, 1);
     });
 
-    test('defaults to exporting every visible lead', () {
+    test('defaults to exporting every visible lead with nothing selected', () {
       const ExportArgs all = ExportArgs(
         title: 'Dentists',
         leadIds: <String>['a'],
       );
-      expect(all.scope, ExportScope.allLeads);
-      expect(all.isSelection, isFalse);
+      expect(all.hasSelection, isFalse);
+      expect(all.defaultScope, ExportScope.allLeads);
+      expect(all.selectedIds, isEmpty);
     });
   });
 

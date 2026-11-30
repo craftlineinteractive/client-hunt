@@ -525,32 +525,33 @@ class SavedController extends Notifier<SavedState> {
     if (state.leads.isEmpty) {
       return;
     }
-    _emit(
-      SavedOpenExport(_exportArgs(state.leads, scope: ExportScope.allLeads)),
-    );
+    _emit(SavedOpenExport(_exportArgs()));
   }
 
   /// Exports the selection in the order it appears on screen.
   void exportSelected() {
-    final List<Lead> selected = state.leads
-        .where((Lead lead) => state.selectedIds.contains(lead.id))
-        .toList();
-    if (selected.isEmpty) {
+    if (state.selectedIds.isEmpty) {
       return;
     }
-    _emit(
-      SavedOpenExport(_exportArgs(selected, scope: ExportScope.selectedOnly)),
-    );
+    _emit(SavedOpenExport(_exportArgs(selectedOnly: true)));
   }
 
-  ExportArgs _exportArgs(List<Lead> leads, {required ExportScope scope}) {
+  /// The pool is always the whole visible list, so the Export screen can switch
+  /// between "All leads" and "Selected only" without going back.
+  ExportArgs _exportArgs({bool selectedOnly = false}) {
+    final List<Lead> visible = state.leads;
     return ExportArgs(
       title: state.scopeName,
-      leadIds: <String>[for (final Lead lead in leads) lead.id],
-      scope: scope,
+      leadIds: <String>[for (final Lead lead in visible) lead.id],
+      selectedIds: selectedOnly
+          ? <String>[
+              for (final Lead lead in visible)
+                if (state.selectedIds.contains(lead.id)) lead.id,
+            ]
+          : const <String>[],
       resultCount: state.snapshot.totalSaved,
-      withEmail: leads.where((Lead lead) => lead.hasEmail).length,
-      withPhone: leads.where((Lead lead) => lead.hasPhone).length,
+      withEmail: visible.where((Lead lead) => lead.hasEmail).length,
+      withPhone: visible.where((Lead lead) => lead.hasPhone).length,
     );
   }
 
