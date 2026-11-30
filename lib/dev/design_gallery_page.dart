@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -66,6 +68,45 @@ class _DesignGalleryPageState extends ConsumerState<DesignGalleryPage> {
       context,
       initial: initial,
       sources: sources,
+    );
+  }
+
+  /// Opens Export with [leads] as the pool.
+  ///
+  /// The leads are published as the current search session so the export screen
+  /// resolves them exactly as Results would; the saved store is untouched.
+  void _openExportPreset({
+    required String title,
+    required List<Lead> leads,
+    List<String> selectedIds = const <String>[],
+  }) {
+    ref
+        .read(leadSessionProvider.notifier)
+        .set(
+          LeadSession(
+            request: SearchRequest(
+              id: 'debug-export-${DateTime.now().microsecondsSinceEpoch}',
+              query: SearchQuery(
+                niches: <String>[title],
+                locations: const <String>['Ahmedabad'],
+              ),
+            ),
+            leads: leads,
+            status: LeadSessionStatus.completed,
+          ),
+        );
+    unawaited(
+      AppNavigator.openExport(
+        context,
+        args: ExportArgs(
+          title: title,
+          leadIds: <String>[for (final Lead lead in leads) lead.id],
+          selectedIds: selectedIds,
+          resultCount: leads.length,
+          withEmail: leads.where((Lead lead) => lead.hasEmail).length,
+          withPhone: leads.where((Lead lead) => lead.hasPhone).length,
+        ),
+      ),
     );
   }
 
@@ -321,6 +362,138 @@ class _DesignGalleryPageState extends ConsumerState<DesignGalleryPage> {
                       LeadSource.instagram,
                     },
                   ),
+                ),
+              ],
+            ),
+          ),
+          _Section(
+            title: 'Export presets (B6)',
+            subtitle:
+                'Debug only: opens Export with a preset pool. The Pro toggle '
+                'decides the Social links column, and the switches below force '
+                'the slow, failed and share-unavailable states.',
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
+                  children: <Widget>[
+                    AppChip(
+                      label: '42 results',
+                      leadingIcon: AppIcons.download,
+                      onTap: () => _openExportPreset(
+                        title: 'Dentists in Ahmedabad',
+                        leads: ref.read(dummyDataSetProvider).dentistResults,
+                      ),
+                    ),
+                    AppChip(
+                      label: '5 selected',
+                      leadingIcon: AppIcons.check,
+                      onTap: () {
+                        final List<Lead> leads = ref
+                            .read(dummyDataSetProvider)
+                            .dentistResults;
+                        _openExportPreset(
+                          title: 'Dentists in Ahmedabad',
+                          leads: leads,
+                          selectedIds: <String>[
+                            for (final Lead lead in leads.take(5)) lead.id,
+                          ],
+                        );
+                      },
+                    ),
+                    AppChip(
+                      label: 'Saved 128',
+                      leadingIcon: AppIcons.saved,
+                      onTap: () => _openExportPreset(
+                        title: 'Saved leads',
+                        leads: ref.read(dummyDataSetProvider).savedLeads,
+                      ),
+                    ),
+                    AppChip(
+                      label: '1000 leads',
+                      leadingIcon: AppIcons.table,
+                      onTap: () => _openExportPreset(
+                        title: 'Large saved list',
+                        leads: DummyData.largeSaved(),
+                      ),
+                    ),
+                    AppChip(
+                      label: 'No emails',
+                      leadingIcon: AppIcons.email,
+                      onTap: () => _openExportPreset(
+                        title: 'No email leads',
+                        leads: ref
+                            .read(dummyDataSetProvider)
+                            .dentistResults
+                            .where((Lead lead) => !lead.hasEmail)
+                            .toList(),
+                      ),
+                    ),
+                    AppChip(
+                      label: 'Social only',
+                      leadingIcon: AppIcons.instagram,
+                      onTap: () {
+                        final DummyDataSet data = ref.read(
+                          dummyDataSetProvider,
+                        );
+                        _openExportPreset(
+                          title: 'Social profiles',
+                          leads: <Lead>[
+                            ?data.leadById(DummyData.sampleSocialLeadId),
+                          ],
+                        );
+                      },
+                    ),
+                    AppChip(
+                      label: 'Missing ids',
+                      leadingIcon: AppIcons.searchOff,
+                      onTap: () => AppNavigator.openExport(
+                        context,
+                        args: const ExportArgs(
+                          title: 'Cold start',
+                          leadIds: <String>['missing-1', 'missing-2'],
+                        ),
+                      ),
+                    ),
+                    AppChip(
+                      label: 'Empty pool',
+                      leadingIcon: AppIcons.searchOff,
+                      onTap: () => AppNavigator.openExport(
+                        context,
+                        args: const ExportArgs(
+                          title: 'Empty',
+                          leadIds: <String>[],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.md),
+                ToggleRow(
+                  label: 'Slow export',
+                  icon: AppIcons.hourglass,
+                  value: ref.watch(fakeExportConfigProvider).isSlow,
+                  onChanged: (bool value) => ref
+                      .read(fakeExportConfigProvider.notifier)
+                      .set(isSlow: value),
+                ),
+                ToggleRow(
+                  label: 'Export fails (disk full)',
+                  icon: AppIcons.warning,
+                  value: ref.watch(fakeExportConfigProvider).fails,
+                  onChanged: (bool value) => ref
+                      .read(fakeExportConfigProvider.notifier)
+                      .set(fails: value),
+                ),
+                ToggleRow(
+                  label: 'Share unavailable',
+                  icon: AppIcons.share,
+                  value: ref.watch(fakeExportConfigProvider).shareUnavailable,
+                  onChanged: (bool value) => ref
+                      .read(fakeExportConfigProvider.notifier)
+                      .setShareUnavailable(value),
                 ),
               ],
             ),

@@ -30,7 +30,7 @@ void main() {
       expect(tester.takeException(), isNull);
 
       // Walk the whole page so every section is laid out at this width.
-      for (int step = 0; step < 24; step++) {
+      for (int step = 0; step < 32; step++) {
         await tester.drag(
           find.byType(ListView),
           const Offset(0, -400),
