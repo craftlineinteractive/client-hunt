@@ -6,6 +6,7 @@ import 'package:clienthunt/core/router/app_router.dart';
 import 'package:clienthunt/data/fake/fake.dart';
 import 'package:clienthunt/domain/entitlements/entitlements.dart';
 import 'package:clienthunt/domain/models/models.dart';
+import 'package:clienthunt/features/export/export_page.dart';
 import 'package:clienthunt/features/lead_detail/lead_detail_page.dart';
 import 'package:clienthunt/features/saved/saved_controller.dart';
 import 'package:clienthunt/features/saved/saved_page.dart';
@@ -295,8 +296,10 @@ void main() {
     await tester.tap(find.byIcon(AppIcons.exportAll));
     await tester.pumpAndSettle();
 
-    expect(find.text('Export leads'), findsWidgets);
-    expect(find.text(SavedStrings.title), findsWidgets);
+    expect(find.byType(ExportPage), findsOneWidget);
+    final ExportPage page = tester.widget<ExportPage>(find.byType(ExportPage));
+    expect(page.args?.title, SavedStrings.title);
+    expect(page.args?.selectedIds, hasLength(1));
   });
 
   testWidgets('no saved leads shows the first empty state', (

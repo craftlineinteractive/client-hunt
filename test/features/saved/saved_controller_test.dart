@@ -511,7 +511,8 @@ void main() {
           .args;
       expect(visible.title, 'Saved leads');
       expect(visible.leadIds, hasLength(128));
-      expect(visible.scope, ExportScope.allLeads);
+      expect(visible.selectedIds, isEmpty);
+      expect(visible.defaultScope, ExportScope.allLeads);
 
       controller().setList('list-hot');
       await settle();
@@ -524,8 +525,10 @@ void main() {
           .single
           .args;
       expect(selected.title, 'Hot leads');
-      expect(selected.leadIds, hasLength(1));
-      expect(selected.scope, ExportScope.selectedOnly);
+      // Saved always passes the visible pool; the selection is the subset.
+      expect(selected.leadIds, hasLength(14));
+      expect(selected.selectedIds, hasLength(1));
+      expect(selected.defaultScope, ExportScope.selectedOnly);
     },
   );
 

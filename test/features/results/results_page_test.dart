@@ -8,6 +8,7 @@ import 'package:clienthunt/data/fake/fake.dart';
 import 'package:clienthunt/domain/entitlements/entitlements.dart';
 import 'package:clienthunt/domain/models/models.dart';
 import 'package:clienthunt/domain/repositories/repositories.dart';
+import 'package:clienthunt/features/export/export_page.dart';
 import 'package:clienthunt/features/home/home_page.dart';
 import 'package:clienthunt/features/lead_detail/lead_detail_page.dart';
 import 'package:clienthunt/features/results/results_controller.dart';
@@ -311,9 +312,12 @@ void main() {
     await tester.tap(find.text(ResultsStrings.exportLeads));
     await tester.pumpAndSettle();
 
-    expect(find.text('Export leads'), findsWidgets);
-    expect(find.text('42 leads · Selected only'), findsOneWidget);
-    expect(find.text('Dentists in Ahmedabad'), findsWidgets);
+    expect(find.byType(ExportPage), findsOneWidget);
+    final ExportPage page = tester.widget<ExportPage>(find.byType(ExportPage));
+    expect(page.args?.leadIds, hasLength(42));
+    expect(page.args?.selectedIds, hasLength(42));
+    expect(find.text('Selected only'), findsOneWidget);
+    expect(find.text(ExportStrings.exportLabel('CSV')), findsOneWidget);
   });
 
   testWidgets('the copy menu writes the emails to the clipboard', (

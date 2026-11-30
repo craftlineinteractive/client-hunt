@@ -339,7 +339,8 @@ void main() {
         const ExportOptions(),
       );
 
-      expect(result.filePath, '/exports/leads.csv');
+      expect(result.filePath, '/fake/exports/leads.csv');
+      expect(result.fileName, 'leads.csv');
       expect(result.format, ExportFormat.csv);
       expect(result.leadCount, 42);
       expect(result.byteSize, greaterThan(0));

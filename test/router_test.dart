@@ -110,6 +110,10 @@ void main() {
     await expectPushed(
       'export',
       (BuildContext context) => AppNavigator.openExport(context),
+      // Export uses the close variant like Filters.
+      expectBackArrow: false,
+      whilePushed: () =>
+          expect(find.byTooltip(CommonStrings.closeTooltip), findsOneWidget),
     );
     await expectPushed(
       'pro',
