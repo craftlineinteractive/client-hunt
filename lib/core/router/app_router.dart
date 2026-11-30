@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../dev/design_gallery_page.dart';
 import '../../domain/models/export_args.dart';
 import '../../domain/repositories/lead_search_engine.dart';
+import '../../features/export/export_page.dart';
 import '../../features/filters/filters_page.dart';
 import '../../features/home/home_page.dart';
 import '../../features/lead_detail/lead_detail_page.dart';
@@ -111,26 +112,9 @@ final GoRouter appRouter = GoRouter(
       path: AppRoutes.exportLeads,
       name: AppRoutes.exportLeadsName,
       parentNavigatorKey: rootNavigatorKey,
-      // The placeholder renders the ExportArgs it received, so the Results →
-      // Export hand-off is checkable on a device before prompt B6 builds the real
-      // screen.
-      builder: (BuildContext context, GoRouterState state) {
-        final Object? extra = state.extra;
-        final ExportArgs? args = extra is ExportArgs ? extra : null;
-        return PlaceholderScreen(
-          title: 'Export leads',
-          subtitle: args?.title,
-          lines: args == null
-              ? null
-              : <String>[
-                  '${args.leadCount} leads · ${args.scope.displayName}',
-                  '${args.resultCount} results · ${args.withEmail} with email · '
-                      '${args.withPhone} with phone',
-                  if (args.leadIds.isNotEmpty)
-                    'Ids: ${args.leadIds.take(3).join(', ')}',
-                ],
-        );
-      },
+      builder: (BuildContext context, GoRouterState state) => ExportPage(
+        args: state.extra is ExportArgs ? state.extra! as ExportArgs : null,
+      ),
     ),
     GoRoute(
       path: AppRoutes.pro,

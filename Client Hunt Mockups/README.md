@@ -1337,6 +1337,21 @@ controller tests, 22 screen tests (320/360/390/411 dp at 1.3 text), Results spli
 goldens (`filters_default`, `filters_active`, `filters_free_locked` in light and dark). Not checked: a real
 device/emulator run and a visual review against the mockup images.
 
+**Decisions confirmed after B5.**
+
+1. **`sortBy` needs a new search.** Results cannot re-order a list the engine is about to replace, so a
+   sort change from Filters is treated as engine work: the note appears and the list is left alone until
+   the next run. It is listed in `FilterRules.requiresNewSearch`.
+2. **Defaults come from settings, not constants.** `SearchFilters.defaults` is still the one literal
+   default, but the effective defaults Filters compares against are derived through
+   `SearchFilters.fromSettings(AppSettings, maxResultsCap)` — the same call Home uses. When the Settings
+   screen lands (B8), a changed default must therefore reach Home, the Filters reset state and
+   `activeFilterCount` at once, with no second copy of the numbers.
+3. **`.` and `'` are literal keyword characters.** The engine (prompt D) must escape or quote them in its
+   query; they are not wildcards and not a prefix/suffix operator in this app.
+4. **One close guard.** The `PopScope` system-back path and the close icon both call the controller's
+   `requestClose()`, so the discard dialog, the discard action and the no-change pop cannot drift apart.
+
 ### 4.6 export_leads — Export (pushed, `/export`)
 
 **Purpose.** Configure and run a lead export: scope, format, columns, file name, cleanup, quick copy.
@@ -1381,8 +1396,10 @@ field, 3 cleanup switches, 2 quick-copy buttons, share, export.
 
 **Dummy data.** 42 / 0 / 31 / 40 scopes; 31 emails, 40 phones; file name; 12 KB estimate.
 
-**Pro-gated.** Unlimited exports and non-CSV formats (free tier is CSV up to a row cap — confirm in
-Section 9). The VCF format depends on phone extraction.
+**Pro-gated (confirmed in B6).** All four formats are available on Free and Pro. `Entitlements.exportFormats`
+contains all four on both plans and the screen asks `FeatureGate.canExport`, never comparing formats itself.
+The mockup's "non-CSV is Pro" and "unlimited exports" note was a placeholder; the only Pro gate on this
+screen is the **Social links** column. The VCF format depends on phone extraction.
 
 **Shared components.** `AppTopBar.pushed` (close), `AppCard`, `RadioTile`, `SelectableTile`, `AppChip`,
 `AppTextField`, `ToggleRow`, `AppButton`, `AppIconButton`, `InfoNote`, `BottomActionBar`.
@@ -1392,6 +1409,95 @@ reviews, source(s), social links, notes, tags, status. Scope depends on hasEmail
 
 **Flutter notes.** Format and column chips must wrap (`Wrap`, spacing 8) rather than scroll. Keep the
 total estimated size as a derived placeholder until the engine exists. File writing/sharing is prompt E.
+
+#### Implemented behavior (B6)
+
+Built as `features/export/export_page.dart` over `ExportController`
+(`NotifierProvider.autoDispose.family<ExportState, ExportArgs>`), with every rule in the pure
+`lib/domain/export/` library. Results and Saved still own their lists: they hand over ids, never lead
+objects — `leadIds` is the visible pool in display order and `selectedIds` the subset that is still visible.
+The screen resolves ids through `LeadResolver` (session first, saved store second), so an unsaved result
+exports exactly as its card showed, a saved lead still opens after a restart, and an id that exists in
+neither produces the empty state instead of an error.
+
+**One plan for every number.** `ExportPlanner.plan` applies scope, cleanup, columns and escaping once and
+returns an `ExportPlan` holding the included leads, the rows, the unique contact lists and the estimate.
+The scope counts, Quick copy counts, summary and file that the service writes all come from that plan, so
+the screen cannot promise a different file from the one produced.
+
+**Scope.** All leads, Selected only, Only with email, Only with phone. Selected only is disabled at zero and
+the controller refuses it; the screen opens with Selected only when the caller passed a selection, otherwise
+All leads. Scope is never remembered between visits, because it follows the selection.
+
+**Cleanup order.** Remove duplicates (default on) runs first, keeping the first lead of each
+`LeadSignature` — primary phone's last ten digits, else the lowercased primary email, else website domain
+plus lowercased name. Then Skip leads without contact info (default off). Add header row (default on) is
+applied only to CSV and Excel; the toggle is disabled with the subtitle "CSV and Excel only" for PDF and
+VCF. The planner reports both dropped counts for tests, though the B6 screen does not surface them.
+
+**Columns.** Name, Phone, Email, Website, Address (default on), Category, Rating, Reviews, Source, Social
+links, Notes, Tags, Status. Multi-value cells join with `; `, Source joins names with `, `, and the last
+remaining column cannot be unchecked (a short message explains why). Social links is Pro only: on Free its
+chip carries a lock and opens `/pro` with `LockReason.socialProfilesRequirePro` without changing the
+selection. VCF ignores the chips, always writes name, phones, emails, website and address, shows
+"Contacts include name, phones, emails, website and address." and keeps the chip selection in memory for
+switching back.
+
+**Spreadsheet safety.** For CSV and Excel, a text cell beginning with `=`, `+`, `-`, `@`, tab or CR gets a
+leading apostrophe. A whole-cell phone number is exempt (it may start with `+`), and Rating/Reviews are
+exempt because they are numbers. PDF and VCF are not formula engines, so they keep the raw value.
+
+**File name.** Suggested from the query plus today's date through an injectable clock, e.g.
+`dentists-ahmedabad-leads-2026-11-29`; filler words ("in", "the", …) are dropped and an existing `-leads`
+is not doubled. The extension is drawn as a fixed muted suffix, typing a matching extension is stripped, and
+the base name is validated (trimmed 1–60 characters, no `/ \ : * ? " < > |` or control characters, no
+leading/trailing dot or space, no Windows device names). Errors use plain 13 px text with an info icon,
+never red, and Export stays disabled until the name is usable.
+
+**Summary and Quick copy.** "42 leads · 5 columns · CSV · about 12 KB" comes from the plan and the
+`ExportSizeEstimator`; VCF omits the columns segment. Sizes below 1 KB read "under 1 KB". Quick copy writes
+distinct emails or phones (one per line, deduplicated case-insensitively for emails and by digits for
+phones), is disabled at zero and confirms with "Copied". The legal caption reads "Exports contain contact
+details found on public pages. Use them in line with the laws that apply to you."
+
+**Running an export.** The primary button is labelled from the format ("Export as CSV"); it shows a spinner,
+disables both actions and keeps the screen open while `ExportService.export` runs. Success shows "Exported N
+leads as <file>" with a Share action; failure shows the failure copy with "Try again" and keeps every
+setting. The share icon writes the file and opens the share sheet immediately. Both a successful export and
+a success followed by sharing count as one completed user action, and both make leaving eligible for
+`AdTrigger.exportFinished` through `AdCoordinator` (Pro never sees it). Arriving and leaving without an
+export never shows an interstitial, and no ad ever runs during an export.
+
+**Session preferences.** Format, columns and the three cleanup switches live in `ExportPreferences` for the
+session; the file name is suggested fresh every visit and the scope follows the new selection.
+
+**Differences from the mockup (B6).**
+
+| Mockup | Implementation | Why |
+| --- | --- | --- |
+| Two Quick copy buttons side by side with separate count pills | Two full-width secondary buttons labelled "Copy emails (31)" and "Copy phones (40)" | At 320 dp with 1.3 text the pair cannot keep a 13 px label and a pill without truncating; the count stays visible in the label |
+| Add header row looks available for every format | Disabled for PDF and VCF with "CSV and Excel only" | The prompt scopes the header row to CSV and Excel |
+| Source column unspecified | Enum-order source names joined with `, ` | Deterministic and readable in one cell |
+| Format cards advertise a Free/Pro split elsewhere in the app | All four formats selectable on both plans | Confirmed entitlement set |
+
+**Decisions confirmed after B6.**
+
+1. **The dedupe signature moved to the domain.** `LeadSignature` is shared by the export planner and the
+   fake repository's `existsBySignature`; the planner keeps the first lead, the repository keeps its
+   "already saved" semantics unchanged.
+2. **A share counts as an export.** The share icon writes a file before opening the sheet, so it records one
+   user action and makes the exit interstitial eligible exactly like the primary button.
+3. **`leave()` returns a bool, not an ad event.** The page pops first and then asks the coordinator, so an
+   interstitial never covers the closing screen and the controller holds no navigator.
+4. **VCF leaves the column set untouched.** The plan substitutes the five contact fields, so switching back
+   to CSV/Excel restores the user's chips without a second piece of state.
+
+**Verification (B6).** `flutter analyze` reports no issues. `flutter test --exclude-tags golden` passes 531
+tests, including 23 domain export rules, 17 controller tests and 20 screen tests (320/360/390/411 dp at 1.3
+text); the whole golden suite passes 57 images, 10 of them Export (`export_default`, `export_selection`,
+`export_vcf`, `export_empty`, `export_exporting`, each in light and dark). Planning 1000 leads with the five
+default columns, de-duplication and cleanup took 10–11 ms in the domain test. Not checked: a real
+device/emulator run, or a side-by-side visual review against the mockup images beyond the generated goldens.
 
 ### 4.7 go_pro — ClientHunt Pro paywall (pushed, `/pro`)
 

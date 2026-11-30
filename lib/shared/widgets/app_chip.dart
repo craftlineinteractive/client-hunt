@@ -139,12 +139,15 @@ class AppChip extends StatelessWidget {
             ),
             SizedBox(width: iconGap),
           ],
-          Text(
-            label,
-            maxLines: 1,
-            style: AppTypography.labelLg.copyWith(
-              color: contentColor,
-              fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTypography.labelLg.copyWith(
+                color: contentColor,
+                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+              ),
             ),
           ),
           if (trailingCount != null) ...<Widget>[
