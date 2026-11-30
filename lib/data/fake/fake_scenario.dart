@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'fake_ad_service.dart';
@@ -133,4 +134,62 @@ final NotifierProvider<FakeLocationController, FakeLocationOutcome>
 fakeLocationOutcomeProvider =
     NotifierProvider<FakeLocationController, FakeLocationOutcome>(
       FakeLocationController.new,
+    );
+
+/// What the fake export and share services should do.
+///
+/// Debug-only switches, so the export screen's progress, failure and
+/// share-unavailable states can be seen without a device problem.
+@immutable
+class FakeExportConfig {
+  const FakeExportConfig({
+    this.isSlow = false,
+    this.fails = false,
+    this.shareUnavailable = false,
+  });
+
+  /// Makes an export take a few seconds.
+  final bool isSlow;
+
+  /// Makes every export fail as if the disk were full.
+  final bool fails;
+
+  /// Makes the share sheet report that no target is available.
+  final bool shareUnavailable;
+
+  /// Copy with selected fields replaced.
+  FakeExportConfig copyWith({
+    bool? isSlow,
+    bool? fails,
+    bool? shareUnavailable,
+  }) {
+    return FakeExportConfig(
+      isSlow: isSlow ?? this.isSlow,
+      fails: fails ?? this.fails,
+      shareUnavailable: shareUnavailable ?? this.shareUnavailable,
+    );
+  }
+}
+
+/// Holds the fake export switches.
+class FakeExportConfigController extends Notifier<FakeExportConfig> {
+  @override
+  FakeExportConfig build() => const FakeExportConfig();
+
+  /// Replaces the slow or failing switch.
+  void set({bool? isSlow, bool? fails}) {
+    state = state.copyWith(isSlow: isSlow, fails: fails);
+  }
+
+  /// Turns the share-unavailable outcome on or off.
+  void setShareUnavailable(bool value) {
+    state = state.copyWith(shareUnavailable: value);
+  }
+}
+
+/// Current fake export configuration.
+final NotifierProvider<FakeExportConfigController, FakeExportConfig>
+fakeExportConfigProvider =
+    NotifierProvider<FakeExportConfigController, FakeExportConfig>(
+      FakeExportConfigController.new,
     );

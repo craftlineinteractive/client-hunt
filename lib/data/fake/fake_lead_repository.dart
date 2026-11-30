@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import '../../domain/export/lead_signature.dart';
 import '../../domain/leads/crm_rules.dart';
 import '../../domain/models/models.dart';
 import '../../domain/repositories/lead_repository.dart';
@@ -352,8 +353,10 @@ class FakeLeadRepository implements LeadRepository {
 
   @override
   Future<bool> existsBySignature(Lead lead) async {
-    final String signature = _signature(lead);
-    return _saved.values.any((Lead saved) => _signature(saved) == signature);
+    final String signature = LeadSignature.of(lead);
+    return _saved.values.any(
+      (Lead saved) => LeadSignature.of(saved) == signature,
+    );
   }
 
   /// Releases the change stream. The app never needs this; tests do.
@@ -407,13 +410,6 @@ class FakeLeadRepository implements LeadRepository {
         _lists[id] = list.copyWith(count: count);
       }
     }
-  }
-
-  String _signature(Lead lead) {
-    final String phone =
-        lead.primaryPhone?.value.replaceAll(RegExp(r'\D'), '') ?? '';
-    final String domain = (lead.website ?? '').toLowerCase().trim();
-    return '${lead.name.toLowerCase().trim()}|$phone|$domain';
   }
 
   Future<void> _pause() async {

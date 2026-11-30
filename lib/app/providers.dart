@@ -77,9 +77,26 @@ final Provider<SubscriptionRepository> subscriptionRepositoryProvider =
     });
 
 /// Export file writing and clipboard helpers.
-final Provider<ExportService> exportServiceProvider = Provider<ExportService>(
-  (Ref ref) => const FakeExportService(),
-);
+///
+/// The debug switches are watched, so toggling "slow" or "fails" in the gallery
+/// rebuilds the fake for the next export without disturbing the screen.
+final Provider<ExportService> exportServiceProvider = Provider<ExportService>((
+  Ref ref,
+) {
+  final FakeExportConfig config = ref.watch(fakeExportConfigProvider);
+  return FakeExportService(
+    latency: config.isSlow
+        ? const Duration(milliseconds: 2500)
+        : const Duration(milliseconds: 250),
+    failure: config.fails ? ExportFailureKind.diskFull : null,
+  );
+});
+
+/// The clock the export screen uses to date its suggested file name.
+///
+/// A provider so tests can pin the date. The screen never remembers the name.
+final Provider<DateTime Function()> exportClockProvider =
+    Provider<DateTime Function()>((Ref ref) => DateTime.now);
 
 /// Opens the dialler, WhatsApp, the mail composer and the browser.
 ///
@@ -93,9 +110,16 @@ final Provider<ContactLauncher> contactLauncherProvider =
 ///
 /// A recorder in B3; prompt D supplies the real implementation behind the same
 /// interface (no `share_plus` dependency yet).
-final Provider<ShareService> shareServiceProvider = Provider<ShareService>(
-  (Ref ref) => FakeShareService(),
-);
+final Provider<ShareService> shareServiceProvider = Provider<ShareService>((
+  Ref ref,
+) {
+  final FakeExportConfig config = ref.watch(fakeExportConfigProvider);
+  return FakeShareService(
+    result: config.shareUnavailable
+        ? ContactLaunchResult.unavailable
+        : ContactLaunchResult.launched,
+  );
+});
 
 /// Live entitlements for the current (fake) subscription.
 ///

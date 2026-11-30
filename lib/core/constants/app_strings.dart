@@ -725,26 +725,88 @@ abstract final class ExportStrings {
   static const String columns = 'Columns';
   static const String selectAll = 'Select all';
   static const String fileName = 'File name';
+  static const String fileNameHint = 'Use letters, numbers and dashes.';
   static const String cleanup = 'Cleanup & formatting';
   static const String removeDuplicates = 'Remove duplicates';
   static const String skipNoContact = 'Skip leads without contact info';
   static const String headerRow = 'Add header row';
+  static const String headerRowHint = 'CSV and Excel only';
   static const String quickCopy = 'Quick copy';
   static const String copyEmails = 'Copy emails';
   static const String copyPhones = 'Copy phones';
   static const String copyCaption = 'Copies one per line, ready to paste.';
   static const String summarySeparator = ' · ';
   static const String shareTooltip = 'Share file';
+  static const String shareAction = 'Share';
   static const String exportPrefix = 'Export as';
   static const String emptyTitle = 'Nothing to export';
   static const String emptyBody = 'Save or find some leads first.';
   static const String emptyAction = 'Find leads';
-  static const String copiedEmailsToast = 'Emails copied to clipboard';
-  static const String copiedPhonesToast = 'Phones copied to clipboard';
-  static const String exportedToast = 'Export ready';
+  static const String copiedToast = 'Copied';
+  static const String nothingToCopy = 'There is no contact detail to copy.';
   static const String exportFailedTitle = 'Export failed';
   static const String exportFailedBody = 'The file could not be written.';
+  static const String shareUnavailable =
+      'Sharing is not available on this device.';
+  static const String shareFailed = 'Could not open the share sheet.';
   static const String selectedOnlyDisabled = 'Select leads first';
+  static const String lastColumnRequired = 'Keep at least one column selected.';
+  static const String formatUnavailable =
+      'That format is not available on this plan.';
+  static const String contactsInfo =
+      'Contacts include name, phones, emails, website and address.';
+  static const String legal =
+      'Exports contain contact details found on public pages. Use them in line '
+      'with the laws that apply to you.';
+  static const String sizeUnder1Kb = 'under 1 KB';
+  static const String sizeAboutPrefix = 'about ';
+  static const String progress = 'Preparing export';
+
+  // File-name validation. Errors are plain text with an info icon, never red.
+  static const String fileNameEmpty = 'Enter a file name.';
+  static const String fileNameTooLong = 'Use 60 characters or fewer.';
+  static const String fileNameInvalid = 'Remove / \\ : * ? " < > |';
+  static const String fileNameEdge = 'Do not start or end with a dot or space.';
+  static const String fileNameReserved =
+      'That name is reserved. Choose another.';
+
+  /// "Export as CSV" — the label follows the selected format.
+  static String exportLabel(String formatName) => '$exportPrefix $formatName';
+
+  /// "Copy emails (31)".
+  static String copyEmailsCount(int count) => '$copyEmails ($count)';
+
+  /// "Copy phones (40)".
+  static String copyPhonesCount(int count) => '$copyPhones ($count)';
+
+  /// "42 leads · 5 columns · CSV · about 12 KB". VCF passes no [columns].
+  static String summary({
+    required int leads,
+    int? columns,
+    required String format,
+    required String size,
+  }) {
+    return <String>[
+      leads == 1 ? '1 lead' : '$leads leads',
+      if (columns != null) columns == 1 ? '1 column' : '$columns columns',
+      format,
+      size,
+    ].join(summarySeparator);
+  }
+
+  /// "Exported 42 leads as dentists-ahmedabad-leads-2026-11-29.csv".
+  static String exportedToast(int count, String fileName) => count == 1
+      ? 'Exported 1 lead as $fileName'
+      : 'Exported $count leads as $fileName';
+
+  /// "about 12 KB".
+  static String aboutSize(String size) => '$sizeAboutPrefix$size';
+
+  /// "12 KB".
+  static String sizeKb(int kb) => '$kb KB';
+
+  /// "1.2 MB".
+  static String sizeMb(String mb) => '$mb MB';
 }
 
 /// ClientHunt Pro paywall (`/pro`).

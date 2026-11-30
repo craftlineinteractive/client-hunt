@@ -2,9 +2,21 @@ import 'package:flutter/foundation.dart';
 
 import 'model_equality.dart';
 
+/// Every column that starts selected, in display order.
+const Set<ExportColumn> kDefaultExportColumns = <ExportColumn>{
+  ExportColumn.name,
+  ExportColumn.phone,
+  ExportColumn.email,
+  ExportColumn.website,
+  ExportColumn.address,
+};
+
 /// File format for an export.
+///
+/// All four formats are available on Free and Pro; the entitlement set decides,
+/// and the screen reads it through the gate instead of comparing formats itself.
 enum ExportFormat {
-  /// Comma-separated values. The only format available on Free.
+  /// Comma-separated values, one row per lead.
   csv(displayName: 'CSV', fileExtension: '.csv'),
 
   /// Excel workbook.
@@ -24,8 +36,13 @@ enum ExportFormat {
   /// Extension appended to the file name.
   final String fileExtension;
 
-  /// Whether this format requires Pro.
-  bool get isPro => this != ExportFormat.csv;
+  /// True when the format is a spreadsheet that can carry a header row.
+  bool get supportsHeaderRow =>
+      this == ExportFormat.csv || this == ExportFormat.xlsx;
+
+  /// True for the vCard contact file, which always writes the contact fields
+  /// and ignores the column chips.
+  bool get isContacts => this == ExportFormat.vcf;
 }
 
 /// Which leads go into the export.
@@ -79,13 +96,7 @@ class ExportOptions {
   const ExportOptions({
     this.scope = ExportScope.allLeads,
     this.format = ExportFormat.csv,
-    this.columns = const <ExportColumn>{
-      ExportColumn.name,
-      ExportColumn.phone,
-      ExportColumn.email,
-      ExportColumn.website,
-      ExportColumn.address,
-    },
+    this.columns = kDefaultExportColumns,
     this.fileName = 'leads',
     this.removeDuplicates = true,
     this.skipNoContact = false,
