@@ -810,52 +810,113 @@ abstract final class ExportStrings {
 }
 
 /// ClientHunt Pro paywall (`/pro`).
+///
+/// Every paywall string lives here. Prices are **not** among them: the store's
+/// `PlanOffer.formattedPrice` is printed, and the derived labels take the
+/// numbers that offer carries.
 abstract final class ProStrings {
   static const String title = 'ClientHunt Pro';
   static const String subtitle = 'Find more leads, from more places.';
+
+  /// The paywall's reason-aware subtitles, one per [LockReason].
+  static const String reasonSocialSources =
+      'Search Instagram, LinkedIn, Facebook and X';
+  static const String reasonDeepSearch =
+      'Scan business websites for contact emails';
+  static const String reasonNoWebsite = 'Find businesses that have no website';
+  static const String reasonMoreResults = 'See more results from every search';
+  static const String reasonSavedLimit = 'Save as many leads as you like';
+  static const String reasonDailyLimit = 'Search as often as you like';
+  static const String reasonAdFree = 'Search without ads';
+  static const String reasonSocialProfiles =
+      'Unlock social profiles and their links';
+  static const String reasonListLimit = 'Create as many lists as you like';
+
+  // Plans.
+  static const String planYearly = 'Yearly';
+  static const String planMonthly = 'Monthly';
+  static const String planWeekly = 'Weekly';
+  static const String bestValue = 'Best value';
+  static const String billedEveryMonth = 'Billed every month';
+  static const String billedEveryWeek = 'Billed every week';
+
+  /// "Save 16%" — derived from the offer amounts, never written in a screen.
+  static String savePercent(int percent) => 'Save $percent%';
+
+  /// "About ₹250 / month" — the yearly amount spread over twelve months.
+  static String aboutPerMonth(String amount) => 'About $amount / month';
+
+  /// "₹2,999 / year" — a plan row's unit price.
+  static String perPeriod(String price, String period) => '$price / $period';
+
+  /// "₹2,999 billed yearly" — the sticky bar caption.
+  static String billedPrice(String price, String period) =>
+      '$price billed $period';
+
+  /// "₹2,999 billed yearly. Renews automatically until you cancel."
+  static String legalBilling(String price, String period) =>
+      '$price billed $period. Renews automatically until you cancel.';
+
+  // Actions and states.
+  static const String continueLabel = 'Continue';
+  static const String processing = 'Processing';
+  static const String restore = 'Restore';
+  static const String done = 'Done';
+  static const String manageSubscription = 'Manage subscription';
+  static const String loadingPlans = 'Loading plans…';
+  static const String offersUnavailable = 'Plans are unavailable right now';
+  static const String pendingNote =
+      'Your purchase is pending. Pro unlocks when it completes.';
+  static const String successTitle = "You're on Pro";
+  static const String successBody =
+      'Every Pro feature is unlocked on this device.';
+  static const String alreadyProBody = 'Your subscription is active.';
+  static const String renewedOnPrefix = 'Renews on';
+  static const String endsOnPrefix = 'Ends on';
+  static const String restoredNothing =
+      'No active subscription found for this Google account.';
+  static const String restoreFailed = 'Could not restore purchases. Try again.';
+  static const String purchaseFailed = 'Purchase could not be completed.';
+  static const String planUnavailable = 'That plan is no longer available.';
+  static const String tryAgain = 'Try again';
+
+  // Benefits and comparison.
   static const String includedHeader = 'Included in all plans';
   static const String comingSoon = 'Coming soon';
-  static const String restore = 'Restore';
-  static const String continueLabel = 'Continue';
   static const String comparisonTitle = 'Free vs Pro comparison';
   static const String comparisonFeatureHeader = 'Feature';
   static const String comparisonFreeHeader = 'Free';
   static const String comparisonProHeader = 'Pro';
 
-  // The eight included features.
-  static const String featureSocialSources =
-      'Search Instagram, LinkedIn, Facebook and X';
-  static const String featureDeepSearch =
+  static String benefitSources(String names) => 'Search $names';
+  static const String benefitDeepSearch =
       'Deep search that scans websites for emails';
-  static const String featureResults = 'Up to 200 results per search';
-  static const String featureSaved = 'Unlimited saved leads and lists';
-  static const String featureNoWebsite = 'Find businesses with no website';
-  static const String featureExport = 'Export to CSV, Excel, PDF and VCF';
-  static const String featureAds = 'Ad-free experience';
-  static const String featureSupport = 'Priority support';
+  static String benefitResults(int limit) => 'Up to $limit results per search';
+  static const String benefitSavedUnlimited = 'Unlimited saved leads and lists';
+  static String benefitSavedLimited(int leads, int lists) =>
+      'Up to $leads saved leads and $lists lists';
+  static String benefitSavedLimitedLists(int leads) =>
+      'Up to $leads saved leads and unlimited lists';
+  static const String benefitUnlimitedSearches = 'Search as often as you like';
+  static const String benefitNoWebsite = 'Find businesses with no website';
+  static const String benefitSocialProfiles =
+      'Social profiles and links in exports';
+  static const String benefitAdFree = 'Ad-free experience';
 
   /// The only approved use of "verify": a future capability, always badged
   /// "Coming soon". It describes the product, not our data.
   static const String aiVerifyFeature =
       'AI to organize, format and verify leads';
 
-  static const List<String> includedFeatures = <String>[
-    featureSocialSources,
-    featureDeepSearch,
-    featureResults,
-    featureSaved,
-    featureNoWebsite,
-    featureExport,
-    featureAds,
-    featureSupport,
-  ];
-
-  // Comparison table cells.
   static const String comparisonMaps = 'Maps leads';
   static const String comparisonSocial = 'Social sources';
   static const String comparisonDeep = 'Deep search';
   static const String comparisonResults = 'Results per search';
   static const String comparisonSaved = 'Saved leads';
+  static const String comparisonLists = 'Lists';
+  static const String comparisonSocialProfiles =
+      'Social profiles and links in exports';
+  static const String comparisonNoWebsite = 'No-website filter';
   static const String comparisonAds = 'Ads';
   static const String comparisonDash = '—';
   static const String comparisonUnlimited = 'Unlimited';
@@ -871,14 +932,11 @@ abstract final class ProStrings {
   static const String terms = 'Terms';
   static const String privacyPolicy = 'Privacy Policy';
   static const String restorePurchases = 'Restore purchases';
-  static const String legalNote =
-      'Subscription renews automatically until cancelled. Cancel anytime in '
-      'Google Play.';
-  static const String purchaseUnavailable =
-      'Purchases arrive in a later build.';
-  static const String restoredNothing = 'No previous purchase found.';
-  static const String bestValue = 'Best value';
-  static const String planSwitchFailed = 'Could not change plan. Try again.';
+  static const String legalRenewal =
+      'Subscription renews automatically until cancelled.';
+  static const String legalCancel =
+      'Cancel anytime in Google Play, in Subscriptions. Cancel before the '
+      'renewal date to avoid the next charge.';
 }
 
 /// Settings (`/settings`).

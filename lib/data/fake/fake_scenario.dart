@@ -58,23 +58,6 @@ fakeScenarioProvider = NotifierProvider<FakeScenarioController, FakeScenario>(
   FakeScenarioController.new,
 );
 
-/// Whether the fake data layer pretends the user has Pro.
-///
-/// Simulates a purchase so every locked/unlocked state can be checked without
-/// billing. It feeds `FakeSubscriptionRepository`, which is the only thing that
-/// decides entitlements — no screen reads this flag directly.
-class FakeProController extends Notifier<bool> {
-  @override
-  bool build() => false;
-
-  /// Turns the pretend subscription on or off.
-  void set(bool isPro) => state = isPro;
-}
-
-/// Debug Pro switch for the fake subscription.
-final NotifierProvider<FakeProController, bool> fakeProEnabledProvider =
-    NotifierProvider<FakeProController, bool>(FakeProController.new);
-
 /// Ad outcomes used by the fake ad service.
 ///
 /// Changing any of these rebuilds the fake service, which is exactly what the

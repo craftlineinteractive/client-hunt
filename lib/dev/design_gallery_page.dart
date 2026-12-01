@@ -15,9 +15,11 @@ import '../core/theme/app_typography.dart';
 import '../core/theme/theme_mode_provider.dart';
 import '../data/fake/fake.dart';
 import '../domain/ads/ad_policy.dart';
+import '../domain/entitlements/feature_gate.dart';
 import '../domain/models/models.dart';
 import '../domain/repositories/lead_repository.dart';
 import '../domain/repositories/lead_search_engine.dart';
+import '../domain/subscription/subscription_status.dart';
 import '../features/results/lead_session.dart';
 import '../shared/widgets/shared.dart';
 import 'test_ad_page.dart';
@@ -108,6 +110,45 @@ class _DesignGalleryPageState extends ConsumerState<DesignGalleryPage> {
         ),
       ),
     );
+  }
+
+  FakeSubscriptionRepository get _subscription =>
+      ref.read(fakeSubscriptionRepositoryProvider);
+
+  void _setOffers(FakeOffersOutcome outcome) {
+    _subscription.setOffersOutcome(outcome);
+    setState(() {});
+  }
+
+  void _setPurchase(FakePurchaseOutcome outcome) {
+    _subscription.setPurchaseOutcome(outcome);
+    setState(() {});
+  }
+
+  void _setRestore(FakeRestoreOutcome outcome) {
+    _subscription.setRestoreOutcome(outcome);
+    setState(() {});
+  }
+
+  void _setStatusPreset(FakeStatusPreset preset) {
+    _subscription.setStatusPreset(preset);
+    setState(() {});
+  }
+
+  /// Whether the live status is the shape a preset describes.
+  bool _matchesPreset(FakeStatusPreset preset) {
+    final SubscriptionStatus status = _subscription.status;
+    return switch (preset) {
+      FakeStatusPreset.free => !status.isPro,
+      FakeStatusPreset.proYearlyRenewing =>
+        status.isPro &&
+            status.plan?.period == BillingPeriod.yearly &&
+            status.autoRenewing,
+      FakeStatusPreset.proWeeklyNotRenewing =>
+        status.isPro &&
+            status.plan?.period == BillingPeriod.weekly &&
+            !status.autoRenewing,
+    };
   }
 
   /// Replaces the saved store with the selected debug scenario.
@@ -232,9 +273,15 @@ class _DesignGalleryPageState extends ConsumerState<DesignGalleryPage> {
                 ToggleRow(
                   label: 'Pretend Pro subscription',
                   icon: AppIcons.pro,
-                  value: ref.watch(fakeProEnabledProvider),
-                  onChanged: (bool value) =>
-                      ref.read(fakeProEnabledProvider.notifier).set(value),
+                  value:
+                      ref.watch(subscriptionStatusProvider).value?.isPro ??
+                      false,
+                  // Flips the real status (yearly, renewing), not a bypass: the
+                  // entitlements stream follows exactly as it does after a
+                  // purchase.
+                  onChanged: (bool value) => ref
+                      .read(fakeSubscriptionRepositoryProvider)
+                      .setPro(value),
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 MonoText(
@@ -245,6 +292,158 @@ class _DesignGalleryPageState extends ConsumerState<DesignGalleryPage> {
                   '${ref.watch(featureGateProvider).showsAds ? 'on' : 'off'}',
                   style: AppTypography.monoSm,
                   color: colors.textMuted,
+                ),
+              ],
+            ),
+          ),
+          _Section(
+            title: 'Subscription scenarios (B7)',
+            subtitle:
+                'Debug only: the paywall states. Pending never grants Pro; '
+                'the status presets are real status flips that entitlements '
+                'follow.',
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  'Status',
+                  style: AppTypography.labelMd.copyWith(
+                    color: colors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
+                  children: <Widget>[
+                    for (final FakeStatusPreset preset
+                        in FakeStatusPreset.values)
+                      AppChip(
+                        label: switch (preset) {
+                          FakeStatusPreset.free => 'Free',
+                          FakeStatusPreset.proYearlyRenewing =>
+                            'Pro yearly, renewing',
+                          FakeStatusPreset.proWeeklyNotRenewing =>
+                            'Pro weekly, ending',
+                        },
+                        isSelected: _matchesPreset(preset),
+                        onTap: () => _setStatusPreset(preset),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  'Offers',
+                  style: AppTypography.labelMd.copyWith(
+                    color: colors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
+                  children: <Widget>[
+                    for (final FakeOffersOutcome outcome
+                        in FakeOffersOutcome.values)
+                      AppChip(
+                        label: outcome.name,
+                        isSelected: _subscription.offersOutcome == outcome,
+                        onTap: () => _setOffers(outcome),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  'Purchase',
+                  style: AppTypography.labelMd.copyWith(
+                    color: colors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
+                  children: <Widget>[
+                    for (final FakePurchaseOutcome outcome
+                        in FakePurchaseOutcome.values)
+                      AppChip(
+                        label: outcome.name,
+                        isSelected: _subscription.purchaseOutcome == outcome,
+                        onTap: () => _setPurchase(outcome),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  'Restore',
+                  style: AppTypography.labelMd.copyWith(
+                    color: colors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
+                  children: <Widget>[
+                    for (final FakeRestoreOutcome outcome
+                        in FakeRestoreOutcome.values)
+                      AppChip(
+                        label: outcome.name,
+                        isSelected: _subscription.restoreOutcome == outcome,
+                        onTap: () => _setRestore(outcome),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  'Open the paywall',
+                  style: AppTypography.labelMd.copyWith(
+                    color: colors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
+                  children: <Widget>[
+                    AppChip(
+                      label: 'No reason',
+                      leadingIcon: AppIcons.pro,
+                      onTap: () => AppNavigator.openPro(context),
+                    ),
+                    AppChip(
+                      label: 'Social source',
+                      leadingIcon: AppIcons.lock,
+                      onTap: () => AppNavigator.openPro(
+                        context,
+                        reason: LockReason.sourceRequiresPro,
+                      ),
+                    ),
+                    AppChip(
+                      label: 'Saved limit',
+                      leadingIcon: AppIcons.lock,
+                      onTap: () => AppNavigator.openPro(
+                        context,
+                        reason: LockReason.savedLeadLimitReached,
+                      ),
+                    ),
+                    AppChip(
+                      label: 'Export social',
+                      leadingIcon: AppIcons.lock,
+                      onTap: () => AppNavigator.openPro(
+                        context,
+                        reason: LockReason.socialProfilesRequirePro,
+                      ),
+                    ),
+                    AppChip(
+                      label: 'Daily limit',
+                      leadingIcon: AppIcons.lock,
+                      onTap: () => AppNavigator.openPro(
+                        context,
+                        reason: LockReason.dailySearchLimitReached,
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),

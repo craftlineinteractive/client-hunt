@@ -10,6 +10,7 @@ import '../domain/models/models.dart';
 import '../domain/repositories/ad_service.dart';
 import '../domain/repositories/location_service.dart';
 import '../domain/repositories/repositories.dart';
+import '../domain/subscription/subscription_status.dart';
 
 /// **The provider graph — the seam between UI and data.**
 ///
@@ -68,12 +69,27 @@ final Provider<SettingsRepository> settingsRepositoryProvider =
 final Provider<QuotaRepository> quotaRepositoryProvider =
     Provider<QuotaRepository>((Ref ref) => FakeQuotaRepository());
 
-/// Whether the user has Pro. Controlled by the debug switch for now.
+/// The stateful development billing simulation.
+///
+/// A single instance for the app's lifetime, so a purchase or restore survives
+/// navigation and every listener sees the same status. The gallery talks to this
+/// object directly for its debug outcomes; screens only see
+/// [subscriptionRepositoryProvider].
+final Provider<FakeSubscriptionRepository> fakeSubscriptionRepositoryProvider =
+    Provider<FakeSubscriptionRepository>((Ref ref) {
+      return FakeSubscriptionRepository();
+    });
+
+/// The subscription source screens depend on.
 final Provider<SubscriptionRepository> subscriptionRepositoryProvider =
     Provider<SubscriptionRepository>((Ref ref) {
-      return FakeSubscriptionRepository(
-        isPro: ref.watch(fakeProEnabledProvider),
-      );
+      return ref.watch(fakeSubscriptionRepositoryProvider);
+    });
+
+/// The live status: Free or Pro, plan and renewal date.
+final StreamProvider<SubscriptionStatus> subscriptionStatusProvider =
+    StreamProvider<SubscriptionStatus>((Ref ref) {
+      return ref.watch(subscriptionRepositoryProvider).watchStatus();
     });
 
 /// Export file writing and clipboard helpers.
@@ -121,15 +137,18 @@ final Provider<ShareService> shareServiceProvider = Provider<ShareService>((
   );
 });
 
-/// Live entitlements for the current (fake) subscription.
+/// Live entitlements derived from [subscriptionStatusProvider].
 ///
-/// While the stream has not emitted yet, or if it errors, callers should fall
-/// back to [freeEntitlements] — never to Pro.
+/// This is the only bridge from a tier to limits. While the stream has not
+/// emitted yet, or if it errors, callers fall back to [freeEntitlements] — never
+/// to Pro.
 final StreamProvider<Entitlements> entitlementsProvider =
-    StreamProvider<Entitlements>(
-      (Ref ref) =>
-          ref.watch(subscriptionRepositoryProvider).watchEntitlements(),
-    );
+    StreamProvider<Entitlements>((Ref ref) {
+      return ref
+          .watch(subscriptionRepositoryProvider)
+          .watchStatus()
+          .map((SubscriptionStatus status) => status.entitlements);
+    });
 
 /// The gate screens use: `ref.watch(featureGateProvider).canUseSource(...)`.
 ///

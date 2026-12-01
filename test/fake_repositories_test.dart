@@ -3,6 +3,7 @@ import 'package:clienthunt/domain/entitlements/entitlements.dart';
 import 'package:clienthunt/domain/models/models.dart';
 import 'package:clienthunt/domain/repositories/repositories.dart';
 import 'package:clienthunt/domain/saved/saved.dart';
+import 'package:clienthunt/domain/subscription/subscription_results.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -311,21 +312,24 @@ void main() {
   });
 
   group('SubscriptionRepository', () {
-    test('is Free by default and Pro when told so', () async {
+    test('is Free by default and Pro when the status is set', () async {
+      final FakeSubscriptionRepository repository = FakeSubscriptionRepository(
+        latency: Duration.zero,
+      );
       expect(
-        await const FakeSubscriptionRepository().watchEntitlements().first,
+        (await repository.watchStatus().first).entitlements,
         freeEntitlements,
       );
+
+      repository.setPro(true);
       expect(
-        await const FakeSubscriptionRepository(
-          isPro: true,
-        ).watchEntitlements().first,
+        (await repository.watchStatus().first).entitlements,
         proEntitlements,
       );
-      expect(
-        await const FakeSubscriptionRepository().availablePlans(),
-        ProPlan.all,
-      );
+
+      final OffersResult offers = await repository.loadOffers();
+      expect(offers, isA<OffersSuccess>());
+      expect((offers as OffersSuccess).offers, hasLength(3));
     });
   });
 
