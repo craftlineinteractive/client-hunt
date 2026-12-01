@@ -67,6 +67,14 @@ class LeadSession {
     return null;
   }
 
+  /// The same leads indexed by id, built once per call.
+  ///
+  /// Callers that resolve many ids (Export, with up to a thousand) ask for this
+  /// instead of calling [leadById] per id, which would be quadratic.
+  Map<String, Lead> get leadsById => <String, Lead>{
+    for (final Lead lead in leads) lead.id: lead,
+  };
+
   /// Copy with selected fields replaced.
   LeadSession copyWith({
     SearchRequest? request,

@@ -23,20 +23,23 @@ class LeadResolver {
   final LeadRepository repository;
 
   /// Every lead that could be resolved, in [ids] order.
+  ///
+  /// The session is indexed once for the whole call. A 1000-lead export
+  /// therefore costs one map build plus up to 1000 repository lookups, instead
+  /// of a linear scan of the session per id (which was O(n²) and visibly slow
+  /// at the top of the range).
   Future<List<Lead>> resolve(List<String> ids) async {
     if (ids.isEmpty) {
       return const <Lead>[];
     }
-    final List<Lead?> resolved = await Future.wait<Lead?>(ids.map(_one));
+    final Map<String, Lead> sessionLeads =
+        session?.leadsById ?? const <String, Lead>{};
+    final List<Lead?> resolved = await Future.wait<Lead?>(
+      ids.map(
+        (String id) async => sessionLeads[id] ?? await repository.getLead(id),
+      ),
+    );
     return <Lead>[for (final Lead? lead in resolved) ?lead];
-  }
-
-  Future<Lead?> _one(String id) async {
-    final Lead? fromSession = session?.leadById(id);
-    if (fromSession != null) {
-      return fromSession;
-    }
-    return repository.getLead(id);
   }
 }
 
