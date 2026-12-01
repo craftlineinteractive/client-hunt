@@ -1499,6 +1499,33 @@ text); the whole golden suite passes 57 images, 10 of them Export (`export_defau
 default columns, de-duplication and cleanup took 10–11 ms in the domain test. Not checked: a real
 device/emulator run, or a side-by-side visual review against the mockup images beyond the generated goldens.
 
+**Decisions recorded after B6**
+
+1. **All four formats on both plans.** CSV, Excel, PDF and VCF are free; the only
+   Pro-gated export column is **Social profiles and social links**. The mockup's
+   "non-CSV formats are Pro" and "without limits" claims are retired.
+2. **The header row is a CSV/Excel option only.** PDF and VCF never write one,
+   and the switch is disabled with an explanation on those formats.
+3. **The de-duplication signature is shared.** `LeadSignature` is used by the
+   Export planner and by `FakeLeadRepository.existsBySignature`, so "skip leads I
+   already saved" cannot disagree with Export's "Remove duplicates". Prompt D's
+   engine owns the real merge, including switchboard numbers; the app-level
+   signature is a UI/export rule, not a claim that two businesses are one.
+4. **Sharing counts as an export.** A successful share increments the completed
+   action counter and makes leaving the screen eligible for the normal exit
+   interstitial (the policy still decides). Supplying a file is the action.
+5. **Quick copy follows the plan.** The unique email and phone lists are built
+   from the leads the current scope, de-duplication and cleanup keep — not from
+   the raw pool.
+
+**HARD REQUIREMENT for the export writers (prompt E).** In addition to the
+formula protection (`'` prefix for cells starting `= + - @`, tab or CR), every
+writer must apply **RFC 4180 CSV quoting**: a field containing a comma, a double
+quote or a line break is wrapped in double quotes, and an embedded double quote
+is doubled. Excel/PDF/VCF writers consume the same `ExportTable`; none may
+re-implement row building. Without RFC 4180 quoting, notes or tags containing
+commas silently shift columns.
+
 ### 4.7 go_pro — ClientHunt Pro paywall (pushed, `/pro`)
 
 **Purpose.** Convert to Pro: three plans, what is included, Free vs Pro, social proof.
