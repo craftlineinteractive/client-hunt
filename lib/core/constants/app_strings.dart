@@ -877,6 +877,7 @@ abstract final class ProStrings {
       'No active subscription found for this Google account.';
   static const String restoreFailed = 'Could not restore purchases. Try again.';
   static const String purchaseFailed = 'Purchase could not be completed.';
+  static const String purchaseCancelled = 'Purchase cancelled.';
   static const String planUnavailable = 'That plan is no longer available.';
   static const String tryAgain = 'Try again';
 

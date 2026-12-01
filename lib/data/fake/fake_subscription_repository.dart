@@ -70,6 +70,10 @@ class FakeSubscriptionRepository implements SubscriptionRepository {
   FakePurchaseOutcome _purchaseOutcome;
   FakeRestoreOutcome _restoreOutcome;
   SubscriptionStatus _status;
+  int _purchaseAttempts = 0;
+
+  /// How many purchase calls reached the repository (a double-tap guard test).
+  int get purchaseAttempts => _purchaseAttempts;
 
   /// The current status without subscribing.
   SubscriptionStatus get status => _status;
@@ -129,6 +133,7 @@ class FakeSubscriptionRepository implements SubscriptionRepository {
 
   @override
   Future<PurchaseResult> purchase(String planId) async {
+    _purchaseAttempts++;
     await _pause(latency);
     switch (_purchaseOutcome) {
       case FakePurchaseOutcome.cancelled:
