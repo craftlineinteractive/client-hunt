@@ -370,7 +370,7 @@ void main() {
       expect(events.whereType<ResultsOpenPro>(), hasLength(1));
       expect(
         events.whereType<ResultsOpenPro>().single.reason,
-        LockReason.savedLeadLimitReached.name,
+        LockReason.savedLeadLimitReached,
       );
     },
   );

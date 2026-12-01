@@ -64,7 +64,7 @@ class _SavedPageState extends ConsumerState<SavedPage> {
       case SavedMessage(:final String text):
         _snack(text);
       case SavedOpenPro(:final LockReason reason):
-        await AppNavigator.openPro(context, reason: reason.name);
+        await AppNavigator.openPro(context, reason: reason);
       case SavedConfirmDeleteLeads(:final int count):
         await _confirmDeleteLeads(count);
       case SavedConfirmDeleteList(:final String listId):
@@ -418,7 +418,7 @@ class _SavedPageState extends ConsumerState<SavedPage> {
         actionLabel: SavedStrings.buyPro,
         onAction: () => AppNavigator.openPro(
           context,
-          reason: LockReason.savedLeadLimitReached.name,
+          reason: LockReason.savedLeadLimitReached,
         ),
         onDismiss: state.limitState == SavedLimitState.nearLimit
             ? controller.dismissLimitNote
@@ -804,7 +804,7 @@ class _SavedPageState extends ConsumerState<SavedPage> {
     if (!ref.read(featureGateProvider).canCreateList(state.lists.length)) {
       await AppNavigator.openPro(
         context,
-        reason: LockReason.listLimitReached.name,
+        reason: LockReason.listLimitReached,
       );
       return;
     }

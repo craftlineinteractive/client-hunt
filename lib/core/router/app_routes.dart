@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../domain/entitlements/feature_gate.dart';
+import '../../domain/entitlements/pro_args.dart';
 import '../../domain/models/export_args.dart';
 import '../../domain/models/lead_source.dart';
 import '../../domain/models/search_filters.dart';
@@ -119,10 +121,22 @@ abstract final class AppNavigator {
     return context.push<void>(AppRoutes.exportLeads, extra: args);
   }
 
-  /// Pushes the paywall. The optional [reason] lets the paywall open scrolled to
-  /// the feature that triggered it; it is carried as `extra`.
-  static Future<void> openPro(BuildContext context, {String? reason}) {
-    return context.push<void>(AppRoutes.pro, extra: reason);
+  /// Pushes the paywall and resolves with whether the user is Pro after it
+  /// closes.
+  ///
+  /// The optional [reason] travels as a typed [ProArgs], so the paywall can lead
+  /// with the feature that triggered it. Callers that only need to open the
+  /// screen may ignore the result; callers that act on a purchase (retry a save,
+  /// reopen the export) await it.
+  static Future<bool> openPro(
+    BuildContext context, {
+    LockReason? reason,
+  }) async {
+    final bool? isPro = await context.push<bool>(
+      AppRoutes.pro,
+      extra: ProArgs(reason: reason),
+    );
+    return isPro ?? false;
   }
 
   /// Opens the debug component gallery (debug builds only).

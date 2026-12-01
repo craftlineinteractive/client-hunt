@@ -81,7 +81,7 @@ class _ExportPageState extends ConsumerState<ExportPage> {
       case ExportMessage(:final String text):
         _showMessage(text);
       case ExportOpenPro(:final reason):
-        await AppNavigator.openPro(context, reason: reason.name);
+        await AppNavigator.openPro(context, reason: reason);
       case ExportSucceeded(:final result):
         _showMessage(
           ExportStrings.exportedToast(result.leadCount, result.fileName),

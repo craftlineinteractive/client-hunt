@@ -12,6 +12,7 @@ import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import '../../domain/ads/ad_policy.dart';
+import '../../domain/entitlements/feature_gate.dart';
 import '../../domain/leads/crm_rules.dart';
 import '../../domain/models/models.dart';
 import '../../shared/widgets/shared.dart';
@@ -121,7 +122,7 @@ class _LeadDetailPageState extends ConsumerState<LeadDetailPage>
     switch (event) {
       case LeadDetailMessage(:final String text):
         _showSnack(text);
-      case LeadDetailOpenPro(:final String reason):
+      case LeadDetailOpenPro(:final LockReason reason):
         _openPro(reason);
       case LeadDetailConfirmUnsave():
         unawaited(_confirmUnsave());
@@ -202,7 +203,7 @@ class _LeadDetailPageState extends ConsumerState<LeadDetailPage>
     }
   }
 
-  void _openPro(String reason) {
+  void _openPro(LockReason reason) {
     if (!mounted) {
       return;
     }

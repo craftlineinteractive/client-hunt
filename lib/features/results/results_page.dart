@@ -110,7 +110,7 @@ class _ResultsPageState extends ConsumerState<ResultsPage> {
     switch (event) {
       case ResultsMessage(:final String text):
         _showSnack(text);
-      case ResultsOpenPro(:final String reason):
+      case ResultsOpenPro(:final LockReason reason):
         AppNavigator.openPro(context, reason: reason);
       case ResultsAdBreak():
         _adBreakPending = true;
@@ -644,7 +644,7 @@ class _ResultsPageState extends ConsumerState<ResultsPage> {
                   actionLabel: ResultsStrings.goPro,
                   onAction: () => AppNavigator.openPro(
                     context,
-                    reason: LockReason.maxResultsRequiresPro.name,
+                    reason: LockReason.maxResultsRequiresPro,
                   ),
                 ),
               if (state.hasSourceProblem)

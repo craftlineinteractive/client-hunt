@@ -63,7 +63,7 @@ class _FiltersPageState extends ConsumerState<FiltersPage> {
           ..removeCurrentSnackBar()
           ..showSnackBar(SnackBar(content: Text(text)));
       case FiltersOpenPro(:final reason):
-        await AppNavigator.openPro(context, reason: reason.name);
+        await AppNavigator.openPro(context, reason: reason);
       case FiltersConfirmDiscard():
         await _confirmDiscard();
       case FiltersPop(:final SearchFilters? result):

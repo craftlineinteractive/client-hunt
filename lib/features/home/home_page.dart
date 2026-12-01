@@ -268,7 +268,7 @@ class _HomePageState extends ConsumerState<HomePage> {
         ref.read(homeControllerProvider.notifier).cancelSubmission();
         await AppNavigator.openPro(
           context,
-          reason: LockReason.dailySearchLimitReached.name,
+          reason: LockReason.dailySearchLimitReached,
         );
       case HomeSubmitStage.needsRewardedPrompt:
         await _showRewardedDialog();
@@ -321,7 +321,7 @@ class _HomePageState extends ConsumerState<HomePage> {
         controller.cancelSubmission();
         await AppNavigator.openPro(
           context,
-          reason: LockReason.adFreeRequiresPro.name,
+          reason: LockReason.adFreeRequiresPro,
         );
       default:
         controller.cancelSubmission();
@@ -355,7 +355,7 @@ class _HomePageState extends ConsumerState<HomePage> {
       case SourceToggleResult.locked:
         await AppNavigator.openPro(
           context,
-          reason: LockReason.sourceRequiresPro.name,
+          reason: LockReason.sourceRequiresPro,
         );
       case SourceToggleResult.lastSelected:
         _showSnack(HomeStrings.lastSourceRequired);
@@ -511,7 +511,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                 onPressed: exhausted
                     ? () => AppNavigator.openPro(
                         context,
-                        reason: LockReason.dailySearchLimitReached.name,
+                        reason: LockReason.dailySearchLimitReached,
                       )
                     : (!state.canSearch || state.isSubmitting
                           ? null
@@ -552,7 +552,7 @@ class _HomePageState extends ConsumerState<HomePage> {
           remaining: remaining,
           onExhaustedTap: () => AppNavigator.openPro(
             context,
-            reason: LockReason.dailySearchLimitReached.name,
+            reason: LockReason.dailySearchLimitReached,
           ),
         ),
       ],

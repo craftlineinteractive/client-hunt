@@ -34,11 +34,11 @@ final class LeadDetailMessage extends LeadDetailUiEvent {
   final String text;
 }
 
-/// Open the paywall with [reason] (a `LockReason` name).
+/// Open the paywall with a typed [LockReason].
 final class LeadDetailOpenPro extends LeadDetailUiEvent {
   const LeadDetailOpenPro(this.reason);
 
-  final String reason;
+  final LockReason reason;
 }
 
 /// Ask before unsaving, because the lead carries private CRM data.
@@ -184,7 +184,7 @@ class LeadDetailController extends Notifier<LeadDetailState> {
 
     final LeadSaveOutcome outcome = await _saver.ensureSaved(lead);
     if (outcome == LeadSaveOutcome.limitReached) {
-      _emit(LeadDetailOpenPro(LockReason.savedLeadLimitReached.name));
+      _emit(const LeadDetailOpenPro(LockReason.savedLeadLimitReached));
       return;
     }
     _markActivity();
@@ -437,7 +437,7 @@ class LeadDetailController extends Notifier<LeadDetailState> {
   /// paywall instead, with the same reason the locked row announces.
   Future<void> openSocial(LeadSource source) async {
     if (!state.canViewSocial) {
-      _emit(LeadDetailOpenPro(LockReason.socialProfilesRequirePro.name));
+      _emit(const LeadDetailOpenPro(LockReason.socialProfilesRequirePro));
       return;
     }
     final String? url = state.socials[source];
@@ -623,7 +623,7 @@ class LeadDetailController extends Notifier<LeadDetailState> {
         if (outcome == LeadSaveOutcome.limitReached) {
           if (!_disposed) {
             _set(state.copyWith(pendingSave: false));
-            _emit(LeadDetailOpenPro(LockReason.savedLeadLimitReached.name));
+            _emit(const LeadDetailOpenPro(LockReason.savedLeadLimitReached));
           }
           return false;
         }

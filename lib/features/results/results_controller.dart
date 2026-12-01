@@ -32,11 +32,11 @@ final class ResultsMessage extends ResultsUiEvent {
   final String text;
 }
 
-/// Open the paywall with [reason] (a `LockReason` name).
+/// Open the paywall with a typed [LockReason].
 final class ResultsOpenPro extends ResultsUiEvent {
   const ResultsOpenPro(this.reason);
 
-  final String reason;
+  final LockReason reason;
 }
 
 /// The user left the screen at a natural break; the page shows the interstitial.
@@ -272,7 +272,7 @@ class ResultsController extends Notifier<ResultsState> {
       case LeadSaveOutcome.unsaved:
         _emit(const ResultsMessage(ResultsStrings.unsavedToast));
       case LeadSaveOutcome.limitReached:
-        _emit(ResultsOpenPro(LockReason.savedLeadLimitReached.name));
+        _emit(const ResultsOpenPro(LockReason.savedLeadLimitReached));
     }
   }
 

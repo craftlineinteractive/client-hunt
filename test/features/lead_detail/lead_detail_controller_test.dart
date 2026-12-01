@@ -187,7 +187,7 @@ void main() {
       expect(controller.current.isSaved, isFalse);
       expect(
         events.whereType<LeadDetailOpenPro>().single.reason,
-        LockReason.savedLeadLimitReached.name,
+        LockReason.savedLeadLimitReached,
       );
       final FakeLeadRepository repository =
           container.read(leadRepositoryProvider) as FakeLeadRepository;
@@ -431,7 +431,7 @@ void main() {
     expect(freeLauncher.calls, isEmpty);
     expect(
       events.whereType<LeadDetailOpenPro>().single.reason,
-      LockReason.socialProfilesRequirePro.name,
+      LockReason.socialProfilesRequirePro,
     );
 
     final FakeContactLauncher proLauncher = FakeContactLauncher();
