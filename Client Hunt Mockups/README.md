@@ -1586,10 +1586,96 @@ reviews loading/unavailable.
 
 **Lead fields.** None.
 
-**Flutter notes.** **The three reviews and the 4.7 rating are dummy data.** They live behind
-`AppStrings.sampleProReviews` and `kShowSampleProReviews = true` with a comment that they must be
-replaced before release. A horizontal `ListView` sized ~264 × ~150. Purchase actions are stubs that
-show a snackbar until prompt E.
+**Flutter notes.** **The three reviews and the 4.7 rating are dummy data.** They live in
+`kSampleProReviews` / `kSampleProRating` behind `showSampleProReviewsProvider`, which defaults to
+`kDebugMode`. A horizontal `ListView` sizes each card ~264 × ~150. The release build hides the whole
+section, including the rating. Purchases use the stateful fake described below; no billing SDK is
+linked yet.
+
+#### Implemented behavior (B7)
+
+Built as `features/pro/pro_page.dart` over `ProController`, with the rules in
+`lib/domain/subscription/` and `lib/domain/entitlements/`. `/pro` carries a typed `ProArgs`; every
+entry point passes a `LockReason`, so the headline, subtitle and first benefit match the reason the
+user arrived. `AppNavigator.openPro` returns `Future<bool>` (whether the account is Pro when the
+screen closes) and the close/back button pops `false`.
+
+**One source of truth.** `SubscriptionStatus` owns the entitlements; `StatusPill`-style Pro badges,
+the Home Pro pill, Export's social column, Filters' max-results locks and every other gate read
+`entitlementsProvider`, which maps `SubscriptionRepository.watchStatus()`. The debug "pretend Pro"
+switch flips the fake repository's status, so the whole app follows without a second flag.
+
+**Plans.** Prices come from `SubscriptionRepository.loadOffers()` and are never written on the screen.
+The fake returns Yearly ₹2,999, Monthly ₹299 and Weekly ₹99, all with `trialDays: null`; a trial line is
+rendered only if a future store offer provides one. "Save 16%" is
+`PlanMath.savingPercent(yearly, monthly)` and "About ₹250 / month" is
+`PlanMath.perMonthRupees(yearly)`, so changing an offer amount changes both labels. The yearly row is
+selected by default, a session-only preference remembers the last choice, and the sticky bar repeats
+the selected plan's price and period.
+
+**Benefits and comparison are generated.** `ProBenefits` builds the seven rows from
+`proEntitlements`; `ProComparison.rows` pairs each Free value with the Pro value. The reason's benefit
+is moved to the top and given the primary icon weight; color never carries the meaning. The retired
+claims are gone: all four export formats are free on both plans, "Priority support" is not offered,
+and the only export lock is the social column. The AI row stays as "Coming soon" with a lock.
+
+**Purchase and restore.** `FakeSubscriptionRepository` returns a sealed result for purchase
+(`success`, `cancelled`, `pending`, `failed`, `alreadyOwned`) and restore (`found`, `nothing`,
+`failed`). A `pending` result never grants Pro. Success sets the plan, `renewsAt = now + period` and
+`autoRenewing = true`; the fake can also return an already-owned plan whose date is shown as "Renews
+on" or "Ends on". Restore lives in the app bar and in the footer; found shows the success view, while
+nothing and failure show snackbars without changing the plan.
+
+**States.**
+
+| Phase | What the screen shows | What is enabled |
+| --- | --- | --- |
+| `loadingOffers` | Skeleton plan cards; motion reduced when the OS asks | Close and Restore; Continue disabled |
+| `offersFailed` | "Plans are unavailable right now" + Try again | Try again and Close; Continue disabled |
+| `ready` | Three plans, included list, comparison, footer legal | Plans, Continue, Restore, links, Close |
+| `purchasing` | Continue label becomes Processing | Nothing, including Close and back |
+| `pending` | Info note explaining the store has not confirmed | Close; Continue disabled; Pro not granted |
+| `success` | Check, "You're on Pro", plan, renewal date, Done | Done pops `true` |
+| `alreadyPro` | Plan and "Renews on" / "Ends on" date, Manage subscription | Manage opens the Play subscriptions page; Done pops `true` |
+
+**Legal and links.** Under the button: the selected price and period, "Renews automatically until you
+cancel.", and "Cancel anytime in Google Play, in Subscriptions. Cancel before the renewal date to avoid
+the next charge." Terms and Privacy Policy are the documented `AppLinks` TODO placeholders; Restore
+purchases and Manage subscription call the real Play URLs.
+
+**No ads.** The page never reads the ad service, and closing it never asks `AdCoordinator` for an
+interstitial. This is asserted with a recording fake in the screen tests.
+
+**Differences from the mockup (B7).**
+
+| Mockup | Implementation | Why |
+| --- | --- | --- |
+| Eight benefits, including "Priority support" and "Export … without limits" | Seven generated benefits; priority support removed; export limits retired | The approved entitlement set has no priority support and all formats are free |
+| Plan prices and "Save 16%" hardcoded in the layout | Store offer amounts; labels derived in `PlanMath` | The store is the only price authority |
+| Reviews and "4.7 Play store" always visible | Debug-only section behind an injectable flag, with "Sample reviews for design only" | Invented social proof must not ship |
+| Footer says the subscription renews and can be cancelled in Google Play | Exact billing and cancellation lines, including the pre-renewal warning | Prompt requirement; the mockup copy was shorter |
+| Restore only in the footer | Restore in the app bar and in the footer | The mockup's top action was present but the prompt requires a visible restore control |
+| Purchase buttons show a snackbar | Full fake flow: pending, success, cancel, failure, already owned and restore | B7's subscription layer; real Play Billing belongs to prompt E |
+| Price sits on the right of the plan row at every width | At 320 dp or large text the price drops to its own right-aligned line | Keeps the price at 13 px or larger without truncation |
+
+**Decisions to confirm (B7).**
+
+1. **No billing package.** The repository interface is the seam; prompt E adds Play Billing behind it.
+   No package seems necessary for B7.
+2. **No subscription storage.** The fake keeps status in memory; Settings remains its placeholder
+   screen. Prompt C owns persistence, so a cold start currently returns to Free.
+3. **The paywall never starts an ad.** Closing it is not an `AdTrigger`; a Free user sees no
+   interstitial on the way out.
+4. **The fake shares one latency for offers and purchase.** Tests that need a fast offer load and a
+   slow purchase set the outcome explicitly instead of relying on two delays.
+
+**Verification (B7).** `flutter analyze` reports no issues. `flutter test --exclude-tags golden` passes
+579 tests, including 13 controller tests, 16 screen tests (derived labels, both review modes, every
+terminal state, links, 320/360/390/411 dp at 1.3 text, no ad on close) and the typed-reason assertions
+for every gate. The golden suite passes 69 images, 12 of them new (`pro_ready`, `pro_weekly`,
+`pro_failed`, `pro_success`, `pro_already`, `pro_reviews`, each in light and dark at 390 × 844). Not
+checked in this run: a real device/emulator pass, or a side-by-side comparison with the mockup beyond
+the generated goldens.
 
 ### 4.8 settings — Settings (tab, `/settings`)
 
