@@ -5,9 +5,11 @@ import 'package:clienthunt/core/constants/app_strings.dart';
 import 'package:clienthunt/core/router/app_router.dart';
 import 'package:clienthunt/data/fake/fake.dart';
 import 'package:clienthunt/domain/entitlements/entitlements.dart';
+import 'package:clienthunt/domain/entitlements/feature_gate.dart';
 import 'package:clienthunt/domain/models/models.dart';
 import 'package:clienthunt/features/export/export_page.dart';
 import 'package:clienthunt/features/lead_detail/lead_detail_page.dart';
+import 'package:clienthunt/features/pro/pro_page.dart';
 import 'package:clienthunt/features/saved/saved_controller.dart';
 import 'package:clienthunt/features/saved/saved_page.dart';
 import 'package:clienthunt/features/saved/saved_state.dart';
@@ -328,11 +330,23 @@ void main() {
     await pumpSaved(tester, savedPreset: 45, listPreset: 0);
     expect(find.text('45 of 50 saved leads used'), findsOneWidget);
 
+    await tester.tap(find.text(SavedStrings.buyPro));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<ProPage>(find.byType(ProPage)).args.reason,
+      LockReason.savedLeadLimitReached,
+    );
+
+    // Let the paywall's offer load finish before replacing the tree.
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pumpAndSettle();
+
     await pumpSaved(tester, savedPreset: 50, listPreset: 0);
     expect(
       find.textContaining('Free plan limit reached (50 saved leads)'),
       findsOneWidget,
     );
+    await tester.pump(const Duration(seconds: 1));
   });
 
   testWidgets('over the Free cap every lead is kept and the note explains it', (

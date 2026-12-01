@@ -4,7 +4,9 @@ import 'package:clienthunt/core/constants/app_strings.dart';
 import 'package:clienthunt/core/router/app_router.dart';
 import 'package:clienthunt/data/fake/fake.dart';
 import 'package:clienthunt/domain/entitlements/entitlements.dart';
+import 'package:clienthunt/domain/entitlements/feature_gate.dart';
 import 'package:clienthunt/domain/models/models.dart';
+import 'package:clienthunt/features/pro/pro_page.dart';
 import 'package:clienthunt/shared/widgets/app_bottom_nav.dart';
 import 'package:clienthunt/shared/widgets/toggle_row.dart';
 import 'package:flutter/material.dart';
@@ -170,6 +172,10 @@ void main() {
     // The placeholder shows its title in the app bar and in the body.
     expect(find.text('ClientHunt Pro'), findsWidgets);
     expect(find.text(HomeStrings.question), findsNothing);
+    expect(
+      tester.widget<ProPage>(find.byType(ProPage)).args.reason,
+      LockReason.sourceRequiresPro,
+    );
   });
 
   testWidgets('an exhausted quota blocks the CTA and opens the paywall', (
@@ -187,6 +193,28 @@ void main() {
 
     await tapFindLeads(tester);
     expect(find.text('ClientHunt Pro'), findsWidgets);
+    expect(
+      tester.widget<ProPage>(find.byType(ProPage)).args.reason,
+      LockReason.dailySearchLimitReached,
+    );
+  });
+
+  testWidgets('the opt-in dialog Go Pro opens with the ad-free reason', (
+    WidgetTester tester,
+  ) async {
+    await pumpHome(tester);
+    await fillForm(tester);
+    await tapFindLeads(tester);
+
+    await tester.tap(find.text(AdsStrings.rewardedGoPro));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<ProPage>(find.byType(ProPage)).args.reason,
+      LockReason.adFreeRequiresPro,
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('Free sees the opt-in dialog and Cancel stays on Home', (

@@ -6,11 +6,13 @@ import 'package:clienthunt/core/constants/app_strings.dart';
 import 'package:clienthunt/core/router/app_router.dart';
 import 'package:clienthunt/data/fake/fake.dart';
 import 'package:clienthunt/domain/entitlements/entitlements.dart';
+import 'package:clienthunt/domain/entitlements/feature_gate.dart';
 import 'package:clienthunt/domain/models/models.dart';
 import 'package:clienthunt/domain/repositories/repositories.dart';
 import 'package:clienthunt/features/export/export_page.dart';
 import 'package:clienthunt/features/home/home_page.dart';
 import 'package:clienthunt/features/lead_detail/lead_detail_page.dart';
+import 'package:clienthunt/features/pro/pro_page.dart';
 import 'package:clienthunt/features/results/results_controller.dart';
 import 'package:clienthunt/features/results/results_page.dart';
 import 'package:clienthunt/features/results/results_state.dart';
@@ -519,6 +521,15 @@ void main() {
 
     expect(find.byKey(const Key('results-cap-note')), findsOneWidget);
     expect(find.text(ResultsStrings.capNote(50, 200)), findsOneWidget);
+
+    final Finder note = find.byKey(const Key('results-cap-note'));
+    await tester.ensureVisible(note);
+    await tester.tap(find.text(ResultsStrings.goPro));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<ProPage>(find.byType(ProPage)).args.reason,
+      LockReason.maxResultsRequiresPro,
+    );
   });
 
   testWidgets('Pro never sees the cap note', (WidgetTester tester) async {

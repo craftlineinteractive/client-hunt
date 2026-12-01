@@ -6,12 +6,14 @@ import 'package:clienthunt/core/constants/app_strings.dart';
 import 'package:clienthunt/core/router/app_router.dart';
 import 'package:clienthunt/data/fake/fake.dart';
 import 'package:clienthunt/domain/entitlements/entitlements.dart';
+import 'package:clienthunt/domain/entitlements/feature_gate.dart';
 import 'package:clienthunt/domain/models/models.dart';
 import 'package:clienthunt/domain/repositories/export_service.dart';
 import 'package:clienthunt/domain/repositories/lead_search_engine.dart';
 import 'package:clienthunt/features/export/export_controller.dart';
 import 'package:clienthunt/features/export/export_page.dart';
 import 'package:clienthunt/features/export/export_state.dart';
+import 'package:clienthunt/features/pro/pro_page.dart';
 import 'package:clienthunt/features/results/lead_session.dart';
 import 'package:clienthunt/shared/widgets/app_bottom_nav.dart';
 import 'package:clienthunt/shared/widgets/app_button.dart';
@@ -241,6 +243,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(ProStrings.title), findsWidgets);
+    expect(
+      tester.widget<ProPage>(find.byType(ProPage)).args.reason,
+      LockReason.socialProfilesRequirePro,
+    );
     appRouter.pop();
     await tester.pumpAndSettle();
     expect(stateOf(tester).columns.contains(ExportColumn.socialLinks), isFalse);

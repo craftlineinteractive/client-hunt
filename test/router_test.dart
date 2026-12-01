@@ -118,6 +118,10 @@ void main() {
     await expectPushed(
       'pro',
       (BuildContext context) => AppNavigator.openPro(context),
+      // The paywall uses the close variant, not a back arrow.
+      expectBackArrow: false,
+      whilePushed: () =>
+          expect(find.byTooltip(CommonStrings.closeTooltip), findsOneWidget),
     );
     await expectPushed(
       'debug gallery',

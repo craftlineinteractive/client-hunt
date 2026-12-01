@@ -7,9 +7,11 @@ import 'package:clienthunt/core/constants/app_strings.dart';
 import 'package:clienthunt/core/router/app_router.dart';
 import 'package:clienthunt/data/fake/fake.dart';
 import 'package:clienthunt/domain/entitlements/entitlements.dart';
+import 'package:clienthunt/domain/entitlements/feature_gate.dart';
 import 'package:clienthunt/domain/models/models.dart';
 import 'package:clienthunt/domain/repositories/repositories.dart';
 import 'package:clienthunt/features/lead_detail/lead_detail_page.dart';
+import 'package:clienthunt/features/pro/pro_page.dart';
 import 'package:clienthunt/features/results/lead_session.dart';
 import 'package:clienthunt/shared/widgets/app_bottom_nav.dart';
 import 'package:flutter/material.dart';
@@ -177,6 +179,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('ClientHunt Pro'), findsWidgets);
+    expect(
+      tester.widget<ProPage>(find.byType(ProPage)).args.reason,
+      LockReason.socialProfilesRequirePro,
+    );
     expect(launcher.calls, isEmpty);
   });
 
