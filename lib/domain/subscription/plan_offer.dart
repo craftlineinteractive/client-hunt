@@ -33,7 +33,7 @@ class PlanOffer {
   /// Amount in whole rupees; used for derivations, not for display.
   final int amountRupees;
 
-  /// Store-formatted price, for example `₹2,999`.
+  /// Store-formatted price, for example a localized currency string.
   final String formattedPrice;
 
   /// Optional trial length. Null on every launch plan.

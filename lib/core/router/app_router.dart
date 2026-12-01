@@ -9,6 +9,7 @@ import '../../features/export/export_page.dart';
 import '../../features/filters/filters_page.dart';
 import '../../features/home/home_page.dart';
 import '../../features/lead_detail/lead_detail_page.dart';
+import '../../features/pro/pro_page.dart';
 import '../../features/results/results_page.dart';
 import '../../features/saved/saved_page.dart';
 import '../../shared/widgets/app_bottom_nav.dart';
@@ -121,7 +122,7 @@ final GoRouter appRouter = GoRouter(
       name: AppRoutes.proName,
       parentNavigatorKey: rootNavigatorKey,
       builder: (BuildContext context, GoRouterState state) =>
-          const PlaceholderScreen(title: 'ClientHunt Pro'),
+          ProPage(args: ProPage.argsFrom(state.extra)),
     ),
     // Debug-only: the component gallery never ships in a release build. It is
     // registered outside the shell so it has no bottom navigation.

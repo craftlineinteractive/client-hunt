@@ -26,6 +26,7 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
   }) : subtitle = null,
        leadingIcon = null,
        onLeading = null,
+       leadingEnabled = true,
        _isPushed = false;
 
   /// Pushed-screen variant.
@@ -35,6 +36,7 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
     this.actions,
     this.leadingIcon = AppIcons.back,
     this.onLeading,
+    this.leadingEnabled = true,
     super.key,
   }) : showWordmark = false,
        trailing = null,
@@ -60,6 +62,9 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
 
   /// Called when the leading button is tapped; defaults to popping the route.
   final VoidCallback? onLeading;
+
+  /// Disables the leading button while a blocking action is in flight.
+  final bool leadingEnabled;
 
   final bool _isPushed;
 
@@ -139,9 +144,15 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
       leadingWidth: _isPushed ? 56 : 0,
       leading: _isPushed
           ? IconButton(
-              icon: Icon(leadingIcon, size: 24),
+              icon: Icon(
+                leadingIcon,
+                size: 24,
+                color: leadingEnabled ? null : colors.disabledForeground,
+              ),
               tooltip: leadingIcon == AppIcons.close ? 'Close' : 'Go back',
-              onPressed: onLeading ?? () => Navigator.of(context).maybePop(),
+              onPressed: leadingEnabled
+                  ? (onLeading ?? () => Navigator.of(context).maybePop())
+                  : null,
             )
           : null,
       actions: actions == null

@@ -833,6 +833,8 @@ abstract final class ProStrings {
   static const String reasonListLimit = 'Create as many lists as you like';
 
   // Plans.
+  static const String planGroup = 'Choose a plan';
+  static String trialLine(int days) => '$days-day free trial';
   static const String planYearly = 'Yearly';
   static const String planMonthly = 'Monthly';
   static const String planWeekly = 'Weekly';
@@ -843,17 +845,17 @@ abstract final class ProStrings {
   /// "Save 16%" — derived from the offer amounts, never written in a screen.
   static String savePercent(int percent) => 'Save $percent%';
 
-  /// "About ₹250 / month" — the yearly amount spread over twelve months.
+  /// The yearly amount spread over twelve months, prefixed with "About".
   static String aboutPerMonth(String amount) => 'About $amount / month';
 
-  /// "₹2,999 / year" — a plan row's unit price.
+  /// A plan row's store price and its billing period.
   static String perPeriod(String price, String period) => '$price / $period';
 
-  /// "₹2,999 billed yearly" — the sticky bar caption.
+  /// The sticky bar caption: the store price and the billing period.
   static String billedPrice(String price, String period) =>
       '$price billed $period';
 
-  /// "₹2,999 billed yearly. Renews automatically until you cancel."
+  /// The price and period plus the renewal sentence.
   static String legalBilling(String price, String period) =>
       '$price billed $period. Renews automatically until you cancel.';
 
@@ -1014,6 +1016,10 @@ abstract final class SettingsStrings {
 /// shipping invented testimonials. Replace this flag *and* [kSampleProReviews]
 /// with real, fetched reviews before launch.
 const bool kShowSampleProReviews = kDebugMode;
+
+/// **SAMPLE DATA — do not ship.** The invented store rating shown beside the
+/// sample reviews. It is rendered only when [kShowSampleProReviews] is true.
+const String kSampleProRating = '4.7';
 
 /// **SAMPLE DATA — do not ship.** Invented review copy, names and roles from the
 /// paywall mockup. Replace with real reviews before release.

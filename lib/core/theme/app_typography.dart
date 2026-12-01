@@ -41,6 +41,9 @@ abstract final class AppTypography {
   }) {
     return TextStyle(
       fontFamily: family,
+      // JetBrains Mono has no rupee glyph; Inter supplies it in prices and
+      // derived amounts without changing any covered character.
+      fontFamilyFallback: const <String>['Inter', 'Plus Jakarta Sans'],
       fontSize: fontSize,
       fontWeight: weight,
       height: height,
