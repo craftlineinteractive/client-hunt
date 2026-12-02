@@ -1669,6 +1669,26 @@ interstitial. This is asserted with a recording fake in the screen tests.
 4. **The fake shares one latency for offers and purchase.** Tests that need a fast offer load and a
    slow purchase set the outcome explicitly instead of relying on two delays.
 
+**Recorded decisions (B7, carried into B8).**
+
+* **The rupee glyph is approved.** Prices render as `₹2,999`, not `Rs`. The bundled Inter subset has no
+  rupee glyph on every runner, so `AppTypography` declares `fontFamilyFallback: ['Inter', 'Plus Jakarta
+  Sans']`; the glyph is part of the approved copy and the fallback exists only to keep it visible.
+* **The extra benefit row is approved.** `ProBenefits` adds "Search as often as you like" so the daily
+  search limit has a matching benefit. The mockup's list is otherwise generated from the entitlement
+  sets; export-format differences and "Priority support" are not product promises and stay out.
+* **The plan choice is session-only.** Reopening the paywall selects the yearly plan again; it is not a
+  preference and prompt C does not need to persist it.
+* **Terms, Privacy and the support address are release blockers.** `AppLinks.terms`, `AppLinks.privacy`,
+  `AppLinks.help` and `AppLinks.supportEmail` are still `example.com` / `support@yourdomain`
+  placeholders. A hosted legal page and a real address must exist before launch.
+* **The fake subscription repository and the debug Pretend Pro toggle exist only until prompt E.** The
+  toggle is debug-only and never renders in a release build. Prompt E replaces the fake with Play
+  Billing behind the same `SubscriptionRepository` interface.
+* **A cold start can show locks before status loads.** With no persistence, the first frame is Free
+  until `watchStatus` emits. Prompt C must cache the last status and reconcile on launch, so a paying
+  user never sees a locked screen for a frame.
+
 **Verification (B7).** `flutter analyze` reports no issues. `flutter test --exclude-tags golden` passes
 579 tests, including 13 controller tests, 16 screen tests (derived labels, both review modes, every
 terminal state, links, 320/360/390/411 dp at 1.3 text, no ad on close) and the typed-reason assertions
@@ -1731,6 +1751,100 @@ screens/dialogs in B (they are stubs in A1). External-link rows open URLs (later
 **Flutter notes.** One `SingleChildScrollView` + `Column`; groups are `SettingsGroup(title, children)`
 with a rounded card that clips dividers. Theme segment writes to `themeModeProvider` (in memory in A1).
 Version string should come from `package_info_plus` in a later prompt — hardcode in A1.
+
+**Implemented behavior (B8).**
+
+* **Chrome.** Settings is the third shell tab (index 2). `AppTopBar.tab` with the plain title, no back
+  button, bottom nav visible. 16 px page padding, 20 px between groups. Groups and row order follow the
+  mockup with the prompt's fixes:
+  1. Pro card: Free shows `ProUpsellCard` ("ClientHunt Pro" / "Unlock social sources and unlimited
+     leads" / Go Pro, no reason); Pro shows the same inverse card with `Yearly`/`Monthly`/`Weekly` and
+     "Renews on …" or "Ends on …" from `autoRenewing`, plus a "Manage subscription" row **below** the
+     card. That row (Pro only) calls `ContactLauncher.openUrl(AppLinks.playSubscriptions)`.
+  2. Appearance: a 3-way Light/Dark/System segment and the non-interactive country row ("India"). The
+     segment writes `AppSettings.themeMode`; `themeModeProvider` derives from the settings store, so
+     Settings and the app theme have one source. Caption: "More countries coming soon".
+  3. Search defaults: Default sources (sheet), Max results (sheet), Remove duplicates, Skip leads I
+     already saved. The source sheet is multi-select for Pro, locks the four social sources on Free to
+     `sourceRequiresPro`, and never lets the last source be removed. The cap sheet lists
+     `FeatureGate.maxResultsValues`; 100 and 200 open `maxResultsRequiresPro` on Free.
+  4. Data and storage: "about N KB" from `StorageEstimator`; Export all saved leads (Export with every
+     saved lead as the pool, title "Saved leads", snackbar when empty); Clear search history; Clear all
+     saved leads; Reset settings to defaults. Every destructive action confirms first. Caption with a
+     lock icon: "Your leads are stored only on this device."
+  5. Privacy and ads (**Free only; hidden for Pro**): Ad personalization switch with
+     "Personalized ads use your advertising ID."; Reset advertising ID (`StoreActions`); Privacy
+     choices only when `AdPrivacyService.privacyOptionsRequired`.
+  6. Support: Rate (`StoreActions.rateApp`), Share (`ShareService.shareText` with the listing URL),
+     Send feedback and Contact support (`ContactLauncher.email`), Help and FAQ (`openUrl`). The support
+     address is shown in mono.
+  7. About and legal: Privacy Policy, Terms of Use, Open source licenses (Flutter's `LicensePage` with
+     the app name and version) and the version row (`1.0.0 (1)` from `AppInfoService`).
+  8. Centered footer "Made with care by Craftline Interactive".
+  9. Developer tools (**debug only**): one row that pushes `/dev/gallery`, so back returns to Settings.
+     The row is gated by the injectable `debugToolsEnabledProvider` (defaults to `kDebugMode`); a test
+     overrides it to false to prove the group is absent.
+* **Live values.** The controller streams settings, subscription status, saved count, list count and
+  history count; the storage estimate and every count update after a clear without a reload. Clearing
+  saved leads keeps the four lists and sets their counts to zero.
+* **Theme.** Theme changes apply immediately and survive tab switches because the settings value is the
+  only in-memory source; a restart returns to System until prompt C persists it.
+* **Copy.** All row labels, dialog copy and snackbars live in `SettingsStrings` (plus shared
+  `CommonStrings`/`HomeStrings` affixes). There is no inline copy in the screen.
+
+**Clear-data guarantees.**
+
+| Action | What changes | What must not change | Proof |
+|---|---|---|---|
+| Clear search history | `SearchHistoryRepository.clear()`; History count and Home's Recent block empty | Saved leads, lists, settings, subscription, quota | `settings_controller_test` (clear history asks, then clears only history), `DataMaintenance` unit test |
+| Clear all saved leads | `LeadRepository.deleteAllSaved()` removes every saved lead (notes, tags, follow-ups); lists stay with count 0 | History, settings, subscription, quota | `settings_services_test` (deleteAllSaved), `settings_controller_test` (count, list count, no subscription/quota change) |
+| Reset settings | `SettingsRepository.reset()` writes `AppSettings.defaults` | Saved leads, lists, history, subscription, quota | `settings_services_test` and `settings_controller_test` (reset asks, then resets settings only) |
+
+The controller cannot reach the subscription or quota stores: `DataMaintenance` is constructed with
+only `LeadRepository`, `SearchHistoryRepository` and `SettingsRepository`, so the guarantee is
+structural. The tests also read a Pro status and a 2-search quota before and after all three actions.
+
+**Effective defaults (the B5 follow-up).**
+
+* `effectiveDefaultFiltersProvider` is `SearchFilters.fromSettings(settings, maxResultsCap:
+  entitlements.maxResultsPerSearch)`. `effectiveDefaultSourcesProvider` is the saved source set
+  restricted to the plan, falling back to Maps.
+* `SearchFilters.deviationCount(defaults)` is the only comparison. Home's Filters badge, the Filters
+  caption, the Reset parity check and Results' local-filter check all use it; `activeFilterCount` and
+  `hasActiveChanges` no longer exist.
+* Home follows defaults only while the form is untouched: `filters == defaults` and `sources ==
+  defaultSources`. When the user has customized either, the values are kept but re-sanitized against
+  the plan (`FilterRules.sanitizeForPlan` plus source filtering), so a lapsed Pro plan clamps 200 to 50
+  and switches off Deep/No website without a dialog.
+* Filters resets to the same value Home starts from, so after Reset the draft equals the effective
+  defaults and the caption is hidden.
+
+**Fakes and later prompts.**
+
+| B8 fake | Replaced by |
+|---|---|
+| `FakeAppInfoService` ("ClientHunt", "1.0.0", "1") | Prompt D: `package_info_plus` behind `AppInfoService` |
+| `FakeStoreActions` (records rate/ads settings calls) | Prompt E: Play in-app review and the advertising-ID settings intent |
+| `FakeAdPrivacyService` (debug requirement switch) | Prompt E: the ad SDK's consent form and real requirement |
+| `FakeSettingsRepository`, `FakeLeadRepository`, `FakeSearchHistoryRepository` | Prompt C: SQLite behind the same interfaces |
+| `FakeSubscriptionRepository` and Pretend Pro | Prompt E: Play Billing |
+
+**AppLinks TODO (release blockers).** `terms`, `privacy`, `help` and `supportEmail` are placeholders;
+`playStoreListing` has the final package id but the app is not published yet. Confirm hosted pages and
+the real support address before launch. The Google Play subscriptions URL is real.
+
+**Differences from the settings mockup (and why).**
+
+| Mockup | B8 | Why |
+|---|---|---|
+| Only the top half is drawn | Every group from the prompt is implemented | The mockup image stops after Data and storage; the row list comes from the brief |
+| Pro card is a Go Pro card only | Free: Go Pro card; Pro: plan + renewal/end line + Manage row | One card cannot state both states; prompt rule |
+| "Manage subscription" shown for Free | Pro only | A Free user has nothing to manage |
+| Theme and value share one row | Theme label above the full-width segment | Three segments plus a label do not fit at 320 dp and 1.3 text |
+| Nav labels 11 px, dark frame off-palette | 13 px labels, canonical dark tokens, 52 px rows | Global design rules; the six off-palette dark frames are mockup noise |
+| No confirmation, loading or Pro state | Confirm dialogs, live counts, Free/Pro variants | Prompt rules; destructive actions need confirmation |
+| Storage "2.4 MB" | "about 85 KB" from the current counts | Honest estimate until prompt C measures the database |
+| No Privacy choices row | Row shown only when the ad SDK requires it | A required entry point must not be decorative |
 
 ---
 
