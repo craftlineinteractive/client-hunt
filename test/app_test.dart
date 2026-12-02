@@ -6,19 +6,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Forces a fixed theme mode for a test.
-class _FixedThemeMode extends ThemeModeNotifier {
-  _FixedThemeMode(this.mode);
-
-  final ThemeMode mode;
-
-  @override
-  ThemeMode build() => mode;
-}
-
 Widget _appWith(ThemeMode mode) {
   return ProviderScope(
-    overrides: [themeModeProvider.overrideWith(() => _FixedThemeMode(mode))],
+    overrides: [themeModeProvider.overrideWithValue(mode)],
     child: const ClientHuntApp(),
   );
 }
@@ -79,7 +69,7 @@ void main() {
 
     await tester.tap(navLabel('Settings'));
     await tester.pumpAndSettle();
-    expect(find.text('Theme, defaults, storage and legal.'), findsOneWidget);
+    expect(find.text('Search defaults'), findsOneWidget);
 
     await tester.tap(navLabel('Search'));
     await tester.pumpAndSettle();

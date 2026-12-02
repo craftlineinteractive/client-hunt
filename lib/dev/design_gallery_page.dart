@@ -173,13 +173,13 @@ class _DesignGalleryPageState extends ConsumerState<DesignGalleryPage> {
   ///
   /// Saved: the repository copy wins. Unsaved: the sample is published as the
   /// current search session, which is exactly how an unsaved result is opened.
-  Future<void> _openSample(String id) async {
+  Future<void> _openSample(String id, {bool? saved}) async {
     final Lead? lead = ref.read(dummyDataSetProvider).leadById(id);
     if (lead == null) {
       return;
     }
     final LeadRepository repository = ref.read(leadRepositoryProvider);
-    if (_sampleSaved) {
+    if (saved ?? _sampleSaved) {
       await repository.saveLead(lead);
     } else {
       await repository.deleteLeads(<String>[id]);
@@ -243,8 +243,14 @@ class _DesignGalleryPageState extends ConsumerState<DesignGalleryPage> {
                 ),
               ],
               selected: ref.watch(themeModeProvider),
-              onChanged: (ThemeMode mode) =>
-                  ref.read(themeModeProvider.notifier).set(mode),
+              // The settings store is the only theme writer: no second notifier
+              // can disagree with Settings.
+              onChanged: (ThemeMode mode) => ref
+                  .read(settingsRepositoryProvider)
+                  .update(
+                    (ref.read(settingsProvider).value ?? AppSettings.defaults)
+                        .copyWith(themeMode: mode),
+                  ),
             ),
           ),
           _Section(
@@ -367,7 +373,9 @@ class _DesignGalleryPageState extends ConsumerState<DesignGalleryPage> {
                     for (final FakePurchaseOutcome outcome
                         in FakePurchaseOutcome.values)
                       AppChip(
-                        label: outcome.name,
+                        label: outcome == FakePurchaseOutcome.slow
+                            ? 'slow (5 s)'
+                            : outcome.name,
                         isSelected: _subscription.purchaseOutcome == outcome,
                         onTap: () => _setPurchase(outcome),
                       ),
@@ -442,6 +450,73 @@ class _DesignGalleryPageState extends ConsumerState<DesignGalleryPage> {
                         context,
                         reason: LockReason.dailySearchLimitReached,
                       ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          _Section(
+            title: 'Settings presets (B8)',
+            subtitle:
+                'Debug only: the Settings variants. Status presets above flip '
+                'the Pro card; saved and list presets below drive the storage '
+                'estimate.',
+            child: ToggleRow(
+              label: 'Privacy choices required',
+              icon: AppIcons.shield,
+              value: ref.watch(fakeAdPrivacyRequiredProvider),
+              onChanged: (bool value) =>
+                  ref.read(fakeAdPrivacyRequiredProvider.notifier).set(value),
+            ),
+          ),
+          _Section(
+            title: 'Device-reachable shortcuts (B8)',
+            subtitle:
+                'Debug only: the states B7 could not reach on a device — the '
+                'Free result cap, an unsaved social lead, list presets and the '
+                'slow purchase.',
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
+                  children: <Widget>[
+                    AppChip(
+                      label: '200 leads on Free',
+                      leadingIcon: AppIcons.results,
+                      onTap: () {
+                        _subscription.setStatusPreset(FakeStatusPreset.free);
+                        ref
+                            .read(fakeScenarioProvider.notifier)
+                            .set(FakeScenario.large);
+                        setState(() {});
+                        _note(
+                          'Free plan, next search returns 200 leads: run a '
+                          'search to see the cap note.',
+                        );
+                      },
+                    ),
+                    AppChip(
+                      label: 'Social lead, unsaved',
+                      leadingIcon: AppIcons.instagram,
+                      onTap: () => _openSample(
+                        DummyData.sampleSocialLeadId,
+                        saved: false,
+                      ),
+                    ),
+                    AppChip(
+                      label: 'Slow purchase (5 s)',
+                      leadingIcon: AppIcons.hourglass,
+                      onTap: () {
+                        _subscription.setStatusPreset(FakeStatusPreset.free);
+                        _subscription.setPurchaseOutcome(
+                          FakePurchaseOutcome.slow,
+                        );
+                        setState(() {});
+                        unawaited(AppNavigator.openPro(context));
+                      },
                     ),
                   ],
                 ),

@@ -53,7 +53,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          themeModeProvider.overrideWith(() => _FixedThemeMode(mode)),
+          themeModeProvider.overrideWithValue(mode),
           entitlementsProvider.overrideWith(
             (Ref ref) => Stream<Entitlements>.value(freeEntitlements),
           ),
@@ -154,16 +154,6 @@ void main() {
       );
     });
   }
-}
-
-/// Forces a fixed theme mode for a golden.
-class _FixedThemeMode extends ThemeModeNotifier {
-  _FixedThemeMode(this.mode);
-
-  final ThemeMode mode;
-
-  @override
-  ThemeMode build() => mode;
 }
 
 /// Registers the bundled font families for the test renderer.

@@ -132,66 +132,72 @@ class SettingsRow extends StatelessWidget {
       SettingsTrailing.none => null,
     };
 
-    return Opacity(
-      opacity: isEnabled ? 1 : 0.5,
-      child: InkWell(
-        onTap: isEnabled ? onTap : null,
-        splashColor: colors.overlayPressed,
-        highlightColor: colors.overlayHover,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 52),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
-              vertical: AppSpacing.sm,
-            ),
-            child: Row(
-              children: <Widget>[
-                if (icon != null) ...<Widget>[
-                  Container(
-                    width: 28,
-                    height: 28,
-                    decoration: BoxDecoration(
-                      color: colors.surface,
-                      borderRadius: BorderRadius.circular(AppSpacing.sm),
+    return Semantics(
+      button: isEnabled && onTap != null,
+      enabled: isEnabled,
+      label: label,
+      value: value,
+      child: Opacity(
+        opacity: isEnabled ? 1 : 0.5,
+        child: InkWell(
+          onTap: isEnabled ? onTap : null,
+          splashColor: colors.overlayPressed,
+          highlightColor: colors.overlayHover,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 52),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: AppSpacing.sm,
+              ),
+              child: Row(
+                children: <Widget>[
+                  if (icon != null) ...<Widget>[
+                    Container(
+                      width: 28,
+                      height: 28,
+                      decoration: BoxDecoration(
+                        color: colors.surface,
+                        borderRadius: BorderRadius.circular(AppSpacing.sm),
+                      ),
+                      alignment: Alignment.center,
+                      child: Icon(icon, size: 16, color: colors.textPrimary),
                     ),
-                    alignment: Alignment.center,
-                    child: Icon(icon, size: 16, color: colors.textPrimary),
-                  ),
-                  const SizedBox(width: AppSpacing.md),
-                ],
-                Expanded(
-                  child: Text(
-                    label,
-                    style: AppTypography.bodyMd.copyWith(
-                      color: colors.textPrimary,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ),
-                if (trailingWidget != null)
-                  trailingWidget!
-                else ...<Widget>[
-                  if (value != null)
-                    Flexible(
-                      child: Text(
-                        value!,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.right,
-                        style:
-                            (isMonoValue
-                                    ? AppTypography.monoSm
-                                    : AppTypography.bodySm)
-                                .copyWith(color: colors.textMuted),
+                    const SizedBox(width: AppSpacing.md),
+                  ],
+                  Expanded(
+                    child: Text(
+                      label,
+                      style: AppTypography.bodyMd.copyWith(
+                        color: colors.textPrimary,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
-                  if (trailingIcon != null) ...<Widget>[
-                    const SizedBox(width: AppSpacing.xs),
-                    Icon(trailingIcon, size: 16, color: colors.textMuted),
+                  ),
+                  if (trailingWidget != null)
+                    trailingWidget!
+                  else ...<Widget>[
+                    if (value != null)
+                      Flexible(
+                        child: Text(
+                          value!,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.right,
+                          style:
+                              (isMonoValue
+                                      ? AppTypography.monoSm
+                                      : AppTypography.bodySm)
+                                  .copyWith(color: colors.textMuted),
+                        ),
+                      ),
+                    if (trailingIcon != null) ...<Widget>[
+                      const SizedBox(width: AppSpacing.xs),
+                      Icon(trailingIcon, size: 16, color: colors.textMuted),
+                    ],
                   ],
                 ],
-              ],
+              ),
             ),
           ),
         ),

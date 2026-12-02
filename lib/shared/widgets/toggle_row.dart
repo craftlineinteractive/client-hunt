@@ -45,67 +45,73 @@ class ToggleRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppColors colors = AppColors.of(context);
-    return Opacity(
-      opacity: isEnabled ? 1 : 0.5,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 52),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.sm,
-          ),
-          child: Row(
-            children: <Widget>[
-              if (icon != null) ...<Widget>[
-                Container(
-                  width: 28,
-                  height: 28,
-                  decoration: BoxDecoration(
-                    color: colors.surface,
-                    borderRadius: BorderRadius.circular(AppSpacing.sm),
+    return Semantics(
+      label: label,
+      value: subtitle,
+      toggled: value,
+      enabled: isEnabled,
+      child: Opacity(
+        opacity: isEnabled ? 1 : 0.5,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 52),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.sm,
+            ),
+            child: Row(
+              children: <Widget>[
+                if (icon != null) ...<Widget>[
+                  Container(
+                    width: 28,
+                    height: 28,
+                    decoration: BoxDecoration(
+                      color: colors.surface,
+                      borderRadius: BorderRadius.circular(AppSpacing.sm),
+                    ),
+                    alignment: Alignment.center,
+                    child: Icon(icon, size: 16, color: colors.textPrimary),
                   ),
-                  alignment: Alignment.center,
-                  child: Icon(icon, size: 16, color: colors.textPrimary),
-                ),
-                const SizedBox(width: AppSpacing.md),
-              ],
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    Row(
-                      children: <Widget>[
-                        Flexible(
+                  const SizedBox(width: AppSpacing.md),
+                ],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Row(
+                        children: <Widget>[
+                          Flexible(
+                            child: Text(
+                              label,
+                              style: AppTypography.bodyMd.copyWith(
+                                color: colors.textPrimary,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                          if (badge != null) ...<Widget>[
+                            const SizedBox(width: AppSpacing.sm),
+                            badge!,
+                          ],
+                        ],
+                      ),
+                      if (subtitle != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 2),
                           child: Text(
-                            label,
-                            style: AppTypography.bodyMd.copyWith(
-                              color: colors.textPrimary,
-                              fontWeight: FontWeight.w500,
+                            subtitle!,
+                            style: AppTypography.bodySm.copyWith(
+                              color: colors.textMuted,
                             ),
                           ),
                         ),
-                        if (badge != null) ...<Widget>[
-                          const SizedBox(width: AppSpacing.sm),
-                          badge!,
-                        ],
-                      ],
-                    ),
-                    if (subtitle != null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 2),
-                        child: Text(
-                          subtitle!,
-                          style: AppTypography.bodySm.copyWith(
-                            color: colors.textMuted,
-                          ),
-                        ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              Switch(value: value, onChanged: isEnabled ? onChanged : null),
-            ],
+                Switch(value: value, onChanged: isEnabled ? onChanged : null),
+              ],
+            ),
           ),
         ),
       ),

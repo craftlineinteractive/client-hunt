@@ -1,27 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Holds the user's theme preference for the session.
+import '../../app/providers.dart';
+import '../../domain/models/models.dart';
+
+/// The active [ThemeMode], derived from the settings store.
 ///
-/// In memory only in A1; persistence arrives in a later prompt. [ThemeMode.system]
-/// is the default, so the app follows the device setting.
-class ThemeModeNotifier extends Notifier<ThemeMode> {
-  @override
-  ThemeMode build() => ThemeMode.system;
-
-  /// Applies an explicit preference.
-  void set(ThemeMode mode) => state = mode;
-
-  /// Cycles light → dark → system, used by the design gallery.
-  void cycle() {
-    state = switch (state) {
-      ThemeMode.system => ThemeMode.light,
-      ThemeMode.light => ThemeMode.dark,
-      ThemeMode.dark => ThemeMode.system,
-    };
-  }
-}
-
-/// The single source of truth for the active [ThemeMode].
-final NotifierProvider<ThemeModeNotifier, ThemeMode> themeModeProvider =
-    NotifierProvider<ThemeModeNotifier, ThemeMode>(ThemeModeNotifier.new);
+/// Settings edits the one `AppSettings.themeMode` value and this provider reads
+/// it back, so the Settings segmented control and the app theme cannot disagree.
+/// Defaults to [ThemeMode.system] until the first settings value arrives.
+///
+/// Write through `SettingsRepository.update(settings.copyWith(themeMode: …))`,
+/// never through a second notifier.
+final Provider<ThemeMode> themeModeProvider = Provider<ThemeMode>((Ref ref) {
+  final AppSettings settings =
+      ref.watch(settingsProvider).value ?? AppSettings.defaults;
+  return settings.themeMode;
+});

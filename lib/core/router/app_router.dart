@@ -12,6 +12,7 @@ import '../../features/lead_detail/lead_detail_page.dart';
 import '../../features/pro/pro_page.dart';
 import '../../features/results/results_page.dart';
 import '../../features/saved/saved_page.dart';
+import '../../features/settings/settings_page.dart';
 import '../../shared/widgets/app_bottom_nav.dart';
 import '../constants/app_strings.dart';
 import '../theme/app_colors.dart';
@@ -76,10 +77,7 @@ final GoRouter appRouter = GoRouter(
               path: AppRoutes.settings,
               name: AppRoutes.settingsName,
               builder: (BuildContext context, GoRouterState state) =>
-                  const PlaceholderScreen(
-                    title: CommonStrings.settingsTab,
-                    subtitle: 'Theme, defaults, storage and legal.',
-                  ),
+                  const SettingsPage(),
             ),
           ],
         ),

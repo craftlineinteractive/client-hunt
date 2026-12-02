@@ -969,6 +969,7 @@ abstract final class SettingsStrings {
   static const String exportAllSaved = 'Export all saved leads';
   static const String clearSearchHistory = 'Clear search history';
   static const String clearSavedLeads = 'Clear all saved leads';
+  static const String resetSettings = 'Reset settings to defaults';
   static const String storedOnDevice =
       'Your leads are stored only on this device.';
 
@@ -990,20 +991,48 @@ abstract final class SettingsStrings {
   static const String licenses = 'Open source licenses';
   static const String appVersion = 'App version';
 
+  static const String moreCountries = 'More countries coming soon';
+  static const String storedOnDeviceCaption =
+      'Your leads are stored only on this device.';
+  static const String adPersonalizationNote =
+      'Personalized ads use your advertising ID.';
+  static const String shareMessage =
+      'I use ClientHunt to find local business leads. Get it on Google Play: ';
+  static const String developerTools = 'Developer tools';
+  static const String designGallery = 'Design gallery and scenarios';
+  static const String lastSourceRequired = 'Keep at least one source selected.';
+
+  /// Header under the Pro card: the plan and its renewal shape.
+  static String planRenews(String plan, String date) =>
+      '$plan · Renews on $date';
+  static String planEnds(String plan, String date) => '$plan · Ends on $date';
+
   // Confirmations.
   static const String clearHistoryTitle = 'Clear search history?';
-  static const String clearHistoryBody =
-      'Recent searches are removed from this device.';
-  static const String clearSavedTitle = 'Clear all saved leads?';
+  static const String clearHistoryBody = 'Your saved leads are not affected.';
+  static String clearSavedTitle(int count) => count == 1
+      ? 'Delete all 1 saved lead?'
+      : 'Delete all $count saved leads?';
   static const String clearSavedBody =
-      'Every saved lead, note, tag and reminder is removed from this device. '
-      'This cannot be undone.';
-  static const String clearSavedConfirm = 'Clear saved leads';
+      'Their notes and tags are deleted too. Your lists are kept but become '
+      "empty. This can't be undone.";
+  static const String clearSavedConfirm = 'Delete all';
+  static const String resetTitle = 'Reset settings?';
+  static const String resetBody =
+      'Your saved leads, history and subscription are not affected.';
+  static const String resetConfirm = 'Reset';
 
   // Toasts.
   static const String historyClearedToast = 'Search history cleared';
-  static const String leadsClearedToast = 'Saved leads cleared';
+  static String leadsClearedToast(int count) =>
+      count == 1 ? 'Deleted 1 saved lead.' : 'Deleted $count saved leads.';
+  static const String settingsResetToast = 'Settings reset to defaults';
+  static const String noSavedLeads = 'No saved leads to export.';
   static const String settingUpdatedToast = 'Setting updated';
+  static const String privacyOptionsUnavailable =
+      'Privacy choices are not available right now.';
+  static const String shareMessageFallback =
+      'I use ClientHunt to find local business leads.';
 }
 
 /// **SAMPLE DATA FLAG.**

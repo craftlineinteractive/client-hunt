@@ -11,7 +11,14 @@ import '../../domain/subscription/subscription_status.dart';
 enum FakeOffersOutcome { success, slow, fail }
 
 /// What `purchase` should do on the next call.
-enum FakePurchaseOutcome { success, cancelled, pending, failed, alreadyOwned }
+enum FakePurchaseOutcome {
+  success,
+  slow,
+  cancelled,
+  pending,
+  failed,
+  alreadyOwned,
+}
 
 /// What `restore` should do on the next call.
 enum FakeRestoreOutcome { found, nothing, failed }
@@ -134,7 +141,13 @@ class FakeSubscriptionRepository implements SubscriptionRepository {
   @override
   Future<PurchaseResult> purchase(String planId) async {
     _purchaseAttempts++;
-    await _pause(latency);
+    // The slow scenario holds the processing state for five seconds, long
+    // enough to see it on a device before the store confirms.
+    await _pause(
+      _purchaseOutcome == FakePurchaseOutcome.slow
+          ? const Duration(seconds: 5)
+          : latency,
+    );
     switch (_purchaseOutcome) {
       case FakePurchaseOutcome.cancelled:
         return const PurchaseCancelled();
@@ -149,7 +162,7 @@ class FakeSubscriptionRepository implements SubscriptionRepository {
             : _proStatus(ProPlan.yearly, autoRenewing: true);
         _setStatus(owned);
         return PurchaseAlreadyOwned(owned);
-      case FakePurchaseOutcome.success:
+      case FakePurchaseOutcome.success || FakePurchaseOutcome.slow:
         final PlanOffer? offer = _offerFor(planId);
         if (offer == null) {
           return const PurchaseFailed(ProStrings.planUnavailable);
