@@ -540,8 +540,9 @@ class _ProPageState extends ConsumerState<ProPage> {
     final PlanOffer? offer = state.selectedOffer;
     final String? caption = switch (state.phase) {
       ProPhase.loadingOffers => ProStrings.loadingPlans,
-      ProPhase.offersFailed =>
-        state.failureMessage ?? ProStrings.offersUnavailable,
+      // The failure message lives in the body; the bar shows only the disabled
+      // Continue button, with no price line to imply a plan can be bought.
+      ProPhase.offersFailed => null,
       _ =>
         offer == null
             ? null

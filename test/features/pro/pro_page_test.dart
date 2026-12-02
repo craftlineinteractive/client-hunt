@@ -12,6 +12,7 @@ import 'package:clienthunt/domain/subscription/subscription_status.dart';
 import 'package:clienthunt/features/pro/pro_page.dart';
 import 'package:clienthunt/features/pro/pro_reviews.dart';
 import 'package:clienthunt/shared/widgets/app_button.dart';
+import 'package:clienthunt/shared/widgets/bottom_action_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -238,6 +239,11 @@ void main() {
 
       expect(find.text(ProStrings.offersUnavailable), findsWidgets);
       expect(find.text(CommonStrings.retry), findsOneWidget);
+      // The bar has no price line while offers are missing.
+      final BottomActionBar bar = tester.widget<BottomActionBar>(
+        find.byType(BottomActionBar),
+      );
+      expect(bar.caption, isNull);
       expect(
         tester
             .widget<AppButton>(
