@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/router/app_router.dart';
@@ -10,6 +11,10 @@ import '../domain/models/models.dart';
 import '../domain/repositories/ad_service.dart';
 import '../domain/repositories/location_service.dart';
 import '../domain/repositories/repositories.dart';
+import '../domain/saved/saved_query.dart';
+import '../domain/settings/ad_privacy_service.dart';
+import '../domain/settings/app_info_service.dart';
+import '../domain/settings/store_actions.dart';
 import '../domain/subscription/subscription_status.dart';
 
 /// **The provider graph — the seam between UI and data.**
@@ -167,6 +172,101 @@ final StreamProvider<AppSettings> settingsProvider =
     StreamProvider<AppSettings>(
       (Ref ref) => ref.watch(settingsRepositoryProvider).watch(),
     );
+
+/// **The effective search defaults: settings, clamped to the current plan.**
+///
+/// The single value Home starts from, Filters resets to, and both the Home badge
+/// and the Filters caption count deviations against. A change to a default or to
+/// the plan updates every one of them at once.
+final Provider<SearchFilters> effectiveDefaultFiltersProvider =
+    Provider<SearchFilters>((Ref ref) {
+      final AppSettings settings =
+          ref.watch(settingsProvider).value ?? AppSettings.defaults;
+      final Entitlements entitlements =
+          ref.watch(entitlementsProvider).value ?? freeEntitlements;
+      return SearchFilters.fromSettings(
+        settings,
+        maxResultsCap: entitlements.maxResultsPerSearch,
+      );
+    });
+
+/// The effective default sources: the saved setting restricted to the plan.
+///
+/// A Free user whose saved default includes a social source falls back to the
+/// allowed subset, and then to Maps, so the form never starts on a locked source.
+final Provider<Set<LeadSource>> effectiveDefaultSourcesProvider =
+    Provider<Set<LeadSource>>((Ref ref) {
+      final AppSettings settings =
+          ref.watch(settingsProvider).value ?? AppSettings.defaults;
+      final Entitlements entitlements =
+          ref.watch(entitlementsProvider).value ?? freeEntitlements;
+      final Set<LeadSource> allowed = <LeadSource>{
+        for (final LeadSource source in settings.defaultSources)
+          if (source != LeadSource.web &&
+              entitlements.allowedSources.contains(source))
+            source,
+      };
+      return Set<LeadSource>.unmodifiable(
+        allowed.isEmpty ? <LeadSource>{LeadSource.maps} : allowed,
+      );
+    });
+
+/// Live saved-lead count for Settings' storage estimate and clear dialog.
+final StreamProvider<int> savedLeadCountProvider = StreamProvider<int>((
+  Ref ref,
+) {
+  return ref
+      .watch(leadRepositoryProvider)
+      .watchSaved(const SavedQuery())
+      .map((SavedSnapshot snapshot) => snapshot.totalSaved);
+});
+
+/// Live list count (lists survive clearing saved leads).
+final StreamProvider<int> savedListCountProvider = StreamProvider<int>((
+  Ref ref,
+) {
+  return ref
+      .watch(leadRepositoryProvider)
+      .watchLists()
+      .map((List<LeadList> lists) => lists.length);
+});
+
+/// Live search-history count.
+final StreamProvider<int> searchHistoryCountProvider = StreamProvider<int>((
+  Ref ref,
+) {
+  return ref
+      .watch(searchHistoryRepositoryProvider)
+      .watchRecent(limit: 1000)
+      .map((List<SearchHistoryEntry> entries) => entries.length);
+});
+
+/// Reads the app name and version. Fake until prompt D.
+final Provider<AppInfoService> appInfoServiceProvider =
+    Provider<AppInfoService>((Ref ref) => FakeAppInfoService());
+
+/// Play's rating flow and the advertising-ID settings screen. Recorder until
+/// prompt E.
+final Provider<StoreActions> storeActionsProvider = Provider<StoreActions>(
+  (Ref ref) => FakeStoreActions(),
+);
+
+/// The ad SDK's privacy options. Rebuilt when the debug requirement switch
+/// changes, so the Settings row appears and disappears live.
+final Provider<AdPrivacyService> adPrivacyServiceProvider =
+    Provider<AdPrivacyService>((Ref ref) {
+      return FakeAdPrivacyService(
+        privacyOptionsRequired: ref.watch(fakeAdPrivacyRequiredProvider),
+      );
+    });
+
+/// Whether the debug-only Developer tools group may render.
+///
+/// An injectable provider rather than a direct `kDebugMode` read, so a widget
+/// test can prove the group is absent in a release configuration.
+final Provider<bool> debugToolsEnabledProvider = Provider<bool>(
+  (Ref ref) => kDebugMode,
+);
 
 /// Searches left today, streamed. `null` until the first value arrives.
 final StreamProvider<int> remainingSearchesProvider = StreamProvider<int>(

@@ -38,6 +38,9 @@ class FakeSettingsRepository implements SettingsRepository {
     }
   }
 
+  @override
+  Future<void> reset() => update(AppSettings.defaults);
+
   /// The current value without subscribing; handy in debug pages and tests.
   AppSettings get value => _value;
 

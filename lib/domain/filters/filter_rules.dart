@@ -329,7 +329,10 @@ abstract final class FilterRules {
   ///
   /// Used by tests today and by Results later to explain what is in force. The
   /// wording is a request to the engine, never a claim about the data.
-  static List<String> filterSummaryLabels(SearchFilters filters) {
+  static List<String> filterSummaryLabels(
+    SearchFilters filters, {
+    SearchFilters defaults = SearchFilters.defaults,
+  }) {
     final List<String> labels = <String>[];
     if (!filters.hasEmail) {
       labels.add(FiltersStrings.noEmailLabel);
@@ -367,7 +370,7 @@ abstract final class FilterRules {
     if (filters.depth == SearchDepth.deep) {
       labels.add(FiltersStrings.deep);
     }
-    if (filters.maxResults != SearchFilters.defaults.maxResults) {
+    if (filters.maxResults != defaults.maxResults) {
       labels.add(FiltersStrings.maxResultsLabel(filters.maxResults));
     }
     if (filters.sortBy != SortOption.relevance) {

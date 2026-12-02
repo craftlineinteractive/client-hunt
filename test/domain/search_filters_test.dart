@@ -4,8 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   group('defaults', () {
     test('have no active filters', () {
-      expect(SearchFilters.defaults.activeFilterCount, 0);
-      expect(SearchFilters.defaults.hasActiveChanges, isFalse);
+      expect(SearchFilters.defaults.deviationCount(SearchFilters.defaults), 0);
+      expect(
+        SearchFilters.defaults.deviatesFrom(SearchFilters.defaults),
+        isFalse,
+      );
     });
 
     test('are email and phone on, everything else off', () {
@@ -38,7 +41,7 @@ void main() {
         maxResultsCap: 200,
       );
       expect(derived, SearchFilters.defaults);
-      expect(derived.activeFilterCount, 0);
+      expect(derived.deviationCount(SearchFilters.defaults), 0);
     });
 
     test('from settings clamps a plan-locked result count', () {
@@ -47,6 +50,32 @@ void main() {
         maxResultsCap: 50,
       );
       expect(derived.maxResults, 50);
+    });
+
+    test('a changed default makes the same form the new zero', () {
+      final SearchFilters defaults = SearchFilters.fromSettings(
+        const AppSettings(maxResults: 100),
+        maxResultsCap: 200,
+      );
+      expect(defaults.deviationCount(defaults), 0);
+      expect(defaults.deviatesFrom(SearchFilters.defaults), isTrue);
+      expect(SearchFilters.defaults.deviationCount(defaults), 1);
+    });
+
+    test('Reset parity: fromSettings output is the reset target', () {
+      const AppSettings settings = AppSettings(
+        maxResults: 100,
+        dedupe: false,
+        skipSaved: false,
+      );
+      final SearchFilters defaults = SearchFilters.fromSettings(
+        settings,
+        maxResultsCap: 200,
+      );
+      expect(defaults.maxResults, 100);
+      expect(defaults.dedupe, isFalse);
+      expect(defaults.skipSaved, isFalse);
+      expect(defaults.deviationCount(defaults), 0);
     });
   });
 
@@ -73,20 +102,24 @@ void main() {
         radiusKm: 60,
         country: 'India',
       );
-      expect(filters.activeFilterCount, 19);
+      expect(filters.deviationCount(SearchFilters.defaults), 19);
     });
 
     test('a null country is the app default and does not count', () {
-      expect(SearchFilters.defaults.activeFilterCount, 0);
+      expect(SearchFilters.defaults.deviationCount(SearchFilters.defaults), 0);
     });
 
     test('radius counts only when it differs from the default', () {
       expect(
-        SearchFilters.defaults.copyWith(radiusKm: 25).activeFilterCount,
+        SearchFilters.defaults
+            .copyWith(radiusKm: 25)
+            .deviationCount(SearchFilters.defaults),
         0,
       );
       expect(
-        SearchFilters.defaults.copyWith(radiusKm: 40).activeFilterCount,
+        SearchFilters.defaults
+            .copyWith(radiusKm: 40)
+            .deviationCount(SearchFilters.defaults),
         1,
       );
     });

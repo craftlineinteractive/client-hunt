@@ -62,13 +62,8 @@ class FiltersController extends Notifier<FiltersState> {
   FiltersState build() {
     ref.onDispose(_events.close);
 
-    final AppSettings settings =
-        ref.read(settingsProvider).value ?? const AppSettings();
     final FeatureGate gate = ref.read(featureGateProvider);
-    final SearchFilters defaults = SearchFilters.fromSettings(
-      settings,
-      maxResultsCap: gate.entitlements.maxResultsPerSearch,
-    );
+    final SearchFilters defaults = ref.read(effectiveDefaultFiltersProvider);
 
     // Watch the plan without rebuilding (a rebuild would throw the draft away):
     // locks and the sanitized draft update live when the debug plan changes.
@@ -82,7 +77,7 @@ class FiltersController extends Notifier<FiltersState> {
       }
       final FeatureGate updated = FeatureGate(entitlements);
       final SearchFilters defaults = SearchFilters.fromSettings(
-        settings,
+        ref.read(settingsProvider).value ?? AppSettings.defaults,
         maxResultsCap: entitlements.maxResultsPerSearch,
       );
       state = state.copyWith(

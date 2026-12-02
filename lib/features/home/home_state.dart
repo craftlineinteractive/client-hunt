@@ -62,6 +62,8 @@ class HomeState {
     required this.location,
     required this.sources,
     required this.filters,
+    required this.defaults,
+    required this.defaultSources,
     required this.defaultCountry,
     required this.maxResultsCap,
     this.preferredMaxResults = 50,
@@ -80,6 +82,16 @@ class HomeState {
 
   /// The advanced filters, including the three quick toggles.
   final SearchFilters filters;
+
+  /// The effective defaults last applied (settings clamped to the plan).
+  ///
+  /// [filters] equal to this means the user has not customized the form, so a
+  /// settings or plan change may move it. Once they differ, the form keeps the
+  /// user's values (sanitized against the new plan).
+  final SearchFilters defaults;
+
+  /// The effective default sources last applied.
+  final Set<LeadSource> defaultSources;
 
   /// Country context taken from settings (\"India\").
   final String defaultCountry;
@@ -107,8 +119,9 @@ class HomeState {
   bool get canSearch =>
       nicheIssue == null && locationIssue == null && sources.isNotEmpty;
 
-  /// Number of filters that differ from the defaults, including quick toggles.
-  int get activeFilterCount => filters.activeFilterCount;
+  /// Number of filters that differ from the effective defaults, including quick
+  /// toggles.
+  int get activeFilterCount => filters.deviationCount(defaults);
 
   /// The result cap actually sent: the filter value clamped to the plan.
   ///
@@ -123,6 +136,8 @@ class HomeState {
     String? location,
     Set<LeadSource>? sources,
     SearchFilters? filters,
+    SearchFilters? defaults,
+    Set<LeadSource>? defaultSources,
     String? defaultCountry,
     int? maxResultsCap,
     int? preferredMaxResults,
@@ -134,6 +149,8 @@ class HomeState {
       location: location ?? this.location,
       sources: sources ?? this.sources,
       filters: filters ?? this.filters,
+      defaults: defaults ?? this.defaults,
+      defaultSources: defaultSources ?? this.defaultSources,
       defaultCountry: defaultCountry ?? this.defaultCountry,
       maxResultsCap: maxResultsCap ?? this.maxResultsCap,
       preferredMaxResults: preferredMaxResults ?? this.preferredMaxResults,

@@ -21,6 +21,10 @@ class AppSettings {
     this.adPersonalization = true,
   }) : assert(maxResults > 0, 'Max results must be positive');
 
+  /// The reset target. One literal, so "Reset settings" and the first launch
+  /// agree and a test can compare against it.
+  static const AppSettings defaults = AppSettings();
+
   /// Light, dark or follow the device.
   final ThemeMode themeMode;
 

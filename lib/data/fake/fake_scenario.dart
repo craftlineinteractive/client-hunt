@@ -119,6 +119,25 @@ fakeLocationOutcomeProvider =
       FakeLocationController.new,
     );
 
+/// Debug switch for the ad SDK's privacy-options requirement.
+///
+/// The real value comes from the consent SDK in prompt E; here it lets the
+/// Settings privacy row be shown and hidden on a device.
+class FakeAdPrivacyRequiredController extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  /// Turns the privacy-options row requirement on or off.
+  void set(bool value) => state = value;
+}
+
+/// Whether "Privacy choices" is required, for the fake ad privacy service.
+final NotifierProvider<FakeAdPrivacyRequiredController, bool>
+fakeAdPrivacyRequiredProvider =
+    NotifierProvider<FakeAdPrivacyRequiredController, bool>(
+      FakeAdPrivacyRequiredController.new,
+    );
+
 /// What the fake export and share services should do.
 ///
 /// Debug-only switches, so the export screen's progress, failure and

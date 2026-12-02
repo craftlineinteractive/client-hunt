@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:clienthunt/app/providers.dart';
 import 'package:clienthunt/data/fake/fake.dart';
 import 'package:clienthunt/domain/entitlements/entitlements.dart';
@@ -451,6 +453,127 @@ void main() {
         expect(await controllerOf(container).useCurrentLocation(), expected);
         expect(stateOf(container).location, isEmpty);
       }
+    });
+  });
+
+  group('effective defaults', () {
+    Future<ProviderContainer> liveContainer({
+      required Stream<AppSettings> settingsStream,
+      required Stream<Entitlements> entitlementsStream,
+    }) async {
+      final ProviderContainer container = ProviderContainer.test(
+        overrides: [
+          entitlementsProvider.overrideWith((Ref ref) => entitlementsStream),
+          settingsProvider.overrideWith((Ref ref) => settingsStream),
+          quotaRepositoryProvider.overrideWithValue(_SpyQuota(3)),
+          searchHistoryRepositoryProvider.overrideWithValue(_SpyHistory()),
+          locationServiceProvider.overrideWithValue(
+            FakeLocationService(delay: Duration.zero),
+          ),
+          adServiceProvider.overrideWithValue(
+            FakeAdService(config: instantAds),
+          ),
+        ],
+      );
+      container
+        ..listen(settingsProvider, (_, _) {})
+        ..listen(entitlementsProvider, (_, _) {});
+      return container;
+    }
+
+    Future<void> settle() =>
+        Future<void>.delayed(const Duration(milliseconds: 3));
+
+    test('an untouched form follows a settings change', () async {
+      final StreamController<AppSettings> settings =
+          StreamController<AppSettings>.broadcast();
+      final StreamController<Entitlements> plans =
+          StreamController<Entitlements>.broadcast();
+      addTearDown(settings.close);
+      addTearDown(plans.close);
+      final ProviderContainer container = await liveContainer(
+        settingsStream: settings.stream,
+        entitlementsStream: plans.stream,
+      );
+      settings.add(const AppSettings());
+      plans.add(proEntitlements);
+      await container.read(settingsProvider.future);
+      await container.read(entitlementsProvider.future);
+      container.listen(homeControllerProvider, (_, _) {});
+      expect(stateOf(container).filters.maxResults, 50);
+
+      settings.add(const AppSettings(maxResults: 100));
+      await settle();
+
+      expect(stateOf(container).filters.maxResults, 100);
+      expect(stateOf(container).defaults.maxResults, 100);
+      expect(stateOf(container).activeFilterCount, 0);
+    });
+
+    test(
+      'a customized form keeps its values and is re-sanitized on downgrade',
+      () async {
+        final StreamController<AppSettings> settings =
+            StreamController<AppSettings>.broadcast();
+        final StreamController<Entitlements> plans =
+            StreamController<Entitlements>.broadcast();
+        addTearDown(settings.close);
+        addTearDown(plans.close);
+        final ProviderContainer container = await liveContainer(
+          settingsStream: settings.stream,
+          entitlementsStream: plans.stream,
+        );
+        settings.add(const AppSettings(maxResults: 200));
+        plans.add(proEntitlements);
+        await container.read(settingsProvider.future);
+        await container.read(entitlementsProvider.future);
+        container.listen(homeControllerProvider, (_, _) {});
+        expect(stateOf(container).filters.maxResults, 200);
+
+        controllerOf(container).toggleQuick(HomeQuickFilter.email);
+        expect(stateOf(container).filters.hasEmail, isFalse);
+
+        plans.add(freeEntitlements);
+        await settle();
+
+        expect(stateOf(container).filters.maxResults, 50);
+        expect(stateOf(container).filters.hasEmail, isFalse);
+        expect(stateOf(container).activeFilterCount, greaterThan(0));
+      },
+    );
+
+    test('sources follow the setting; Free falls back to Maps', () async {
+      final StreamController<AppSettings> settings =
+          StreamController<AppSettings>.broadcast();
+      final StreamController<Entitlements> plans =
+          StreamController<Entitlements>.broadcast();
+      addTearDown(settings.close);
+      addTearDown(plans.close);
+      final ProviderContainer container = await liveContainer(
+        settingsStream: settings.stream,
+        entitlementsStream: plans.stream,
+      );
+      settings.add(const AppSettings());
+      plans.add(proEntitlements);
+      await container.read(settingsProvider.future);
+      await container.read(entitlementsProvider.future);
+      container.listen(homeControllerProvider, (_, _) {});
+      expect(stateOf(container).sources, <LeadSource>{LeadSource.maps});
+
+      settings.add(
+        const AppSettings(
+          defaultSources: <LeadSource>{LeadSource.maps, LeadSource.instagram},
+        ),
+      );
+      await settle();
+      expect(stateOf(container).sources, <LeadSource>{
+        LeadSource.maps,
+        LeadSource.instagram,
+      });
+
+      plans.add(freeEntitlements);
+      await settle();
+      expect(stateOf(container).sources, <LeadSource>{LeadSource.maps});
     });
   });
 

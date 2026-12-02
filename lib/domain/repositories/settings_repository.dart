@@ -11,4 +11,10 @@ abstract interface class SettingsRepository {
 
   /// Persists a complete settings value.
   Future<void> update(AppSettings settings);
+
+  /// Returns every setting to [AppSettings.defaults].
+  ///
+  /// Only settings are touched: the subscription, quota, saved leads and search
+  /// history are separate stores and are never reached from here.
+  Future<void> reset();
 }

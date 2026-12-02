@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
@@ -6,6 +7,7 @@ import '../../domain/catalogs/city_catalog.dart';
 import '../../domain/catalogs/niche_catalog.dart';
 import '../../domain/entitlements/entitlements.dart';
 import '../../domain/entitlements/feature_gate.dart';
+import '../../domain/filters/filter_rules.dart';
 import '../../domain/models/models.dart';
 import '../../domain/repositories/lead_search_engine.dart';
 import '../../domain/repositories/location_service.dart';
@@ -93,60 +95,119 @@ enum SourceToggleResult {
 class HomeController extends Notifier<HomeState> {
   @override
   HomeState build() {
-    // Read once, not watched: a settings emission must never wipe a half-typed
-    // form. B1 does not change settings while Home is alive.
     final AppSettings settings =
-        ref.read(settingsProvider).value ?? const AppSettings();
+        ref.read(settingsProvider).value ?? AppSettings.defaults;
     final Entitlements entitlements = ref
         .read(featureGateProvider)
         .entitlements;
+    final SearchFilters defaults = ref.read(effectiveDefaultFiltersProvider);
+    final Set<LeadSource> defaultSources = ref.read(
+      effectiveDefaultSourcesProvider,
+    );
 
-    // Entitlements arrive from a stream. If Home builds before that first value
-    // (a cold start), the form starts on Free — the safe default — and this
-    // listener widens the cap once the real plan lands, without touching anything
-    // the user has already typed or chosen.
+    // Settings and the plan arrive from streams. Listen without rebuilding so a
+    // late value never wipes a half-typed form; instead the form follows new
+    // defaults only while it is still untouched (see [_followDefaults]).
+    ref.listen<AsyncValue<AppSettings>>(settingsProvider, (
+      AsyncValue<AppSettings>? previous,
+      AsyncValue<AppSettings> next,
+    ) {
+      final AppSettings? updated = next.value;
+      if (updated == null) {
+        return;
+      }
+      _followDefaults(updated, ref.read(featureGateProvider).entitlements);
+    });
     ref.listen<AsyncValue<Entitlements>>(entitlementsProvider, (
       AsyncValue<Entitlements>? previous,
       AsyncValue<Entitlements> next,
     ) {
-      final Entitlements? entitlements = next.value;
-      if (entitlements == null) {
+      final Entitlements? updated = next.value;
+      if (updated == null) {
         return;
       }
-      final int cap = entitlements.maxResultsPerSearch;
-      state = state.copyWith(
-        maxResultsCap: cap,
-        filters: state.filters.activeFilterCount == 0
-            ? state.filters.copyWith(
-                maxResults: state.preferredMaxResults.clamp(25, cap).toInt(),
-              )
-            : state.filters.copyWith(
-                maxResults: state.filters.maxResults.clamp(25, cap).toInt(),
-              ),
+      _followDefaults(
+        ref.read(settingsProvider).value ?? AppSettings.defaults,
+        updated,
       );
     });
 
+    return HomeState(
+      niche: '',
+      location: '',
+      sources: defaultSources,
+      filters: defaults,
+      defaults: defaults,
+      defaultSources: defaultSources,
+      defaultCountry: settings.defaultCountry,
+      maxResultsCap: entitlements.maxResultsPerSearch,
+      preferredMaxResults: settings.maxResults,
+    );
+  }
+
+  /// Applies new settings or a new plan to the form.
+  ///
+  /// * **Untouched filters** (equal to the previous effective defaults) follow
+  ///   the new defaults exactly — including a plan going Pro or lapsing.
+  /// * **Customized filters** keep the user's values but are re-sanitized: the
+  ///   cap clamps down and Pro-only options switch off.
+  /// * **Untouched sources** follow the new default sources; customized sources
+  ///   are filtered to the plan (and fall back to Maps).
+  ///
+  /// Nothing is shown or announced: the form simply reflects the new rules.
+  void _followDefaults(AppSettings settings, Entitlements entitlements) {
+    final SearchFilters nextDefaults = SearchFilters.fromSettings(
+      settings,
+      maxResultsCap: entitlements.maxResultsPerSearch,
+    );
+    final Set<LeadSource> nextDefaultSources = _sourcesFor(
+      settings,
+      entitlements,
+    );
+    final FeatureGate gate = FeatureGate(entitlements);
+    final bool filtersUntouched = state.filters == state.defaults;
+    final bool sourcesUntouched = setEquals(
+      state.sources,
+      state.defaultSources,
+    );
+    state = state.copyWith(
+      filters: filtersUntouched
+          ? nextDefaults
+          : FilterRules.sanitizeForPlan(state.filters, gate),
+      sources: sourcesUntouched
+          ? nextDefaultSources
+          : _sanitizeSources(state.sources, entitlements),
+      defaults: nextDefaults,
+      defaultSources: nextDefaultSources,
+      defaultCountry: settings.defaultCountry,
+      maxResultsCap: entitlements.maxResultsPerSearch,
+      preferredMaxResults: settings.maxResults,
+    );
+  }
+
+  /// The saved default sources restricted to the plan, falling back to Maps.
+  Set<LeadSource> _sourcesFor(AppSettings settings, Entitlements entitlements) {
     final Set<LeadSource> allowed = <LeadSource>{
       for (final LeadSource source in settings.defaultSources)
         if (source != LeadSource.web &&
             entitlements.allowedSources.contains(source))
           source,
     };
+    return allowed.isEmpty ? <LeadSource>{LeadSource.maps} : allowed;
+  }
 
-    return HomeState(
-      niche: '',
-      location: '',
-      // A saved default the plan no longer allows falls back to Maps, so the form
-      // can never start on a Pro-only source for a Free user.
-      sources: allowed.isEmpty ? <LeadSource>{LeadSource.maps} : allowed,
-      filters: SearchFilters.fromSettings(
-        settings,
-        maxResultsCap: entitlements.maxResultsPerSearch,
-      ),
-      defaultCountry: settings.defaultCountry,
-      maxResultsCap: entitlements.maxResultsPerSearch,
-      preferredMaxResults: settings.maxResults,
-    );
+  /// A user's chosen sources restricted to the plan.
+  Set<LeadSource> _sanitizeSources(
+    Set<LeadSource> sources,
+    Entitlements entitlements,
+  ) {
+    final Set<LeadSource> allowed = <LeadSource>{
+      for (final LeadSource source in sources)
+        if (source != LeadSource.web &&
+            entitlements.allowedSources.contains(source))
+          source,
+    };
+    return allowed.isEmpty ? <LeadSource>{LeadSource.maps} : allowed;
   }
 
   /// Updates the niche text.

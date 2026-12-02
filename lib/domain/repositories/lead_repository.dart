@@ -114,6 +114,13 @@ abstract interface class LeadRepository {
   /// Removes leads by id; unknown ids are ignored.
   Future<void> deleteLeads(Iterable<String> ids);
 
+  /// Removes every saved lead — notes, tags and follow-ups included — and
+  /// returns how many were deleted.
+  ///
+  /// Lists are kept; their membership empties, so each list remains with a zero
+  /// count. Search history is a different store and is untouched.
+  Future<int> deleteAllSaved();
+
   /// The user's lists with their live counts.
   Stream<List<LeadList>> watchLists();
 

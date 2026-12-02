@@ -154,6 +154,19 @@ class FakeLeadRepository implements LeadRepository {
   }
 
   @override
+  Future<int> deleteAllSaved() async {
+    await _pause();
+    final int removed = _saved.length;
+    _saved.clear();
+    // Lists stay; only their membership goes.
+    for (final String id in _lists.keys.toList()) {
+      _lists[id] = _lists[id]!.copyWith(count: 0);
+    }
+    _notify();
+    return removed;
+  }
+
+  @override
   Stream<List<LeadList>> watchLists() async* {
     yield _listSnapshot();
     await for (final Object? _ in _changes.stream) {

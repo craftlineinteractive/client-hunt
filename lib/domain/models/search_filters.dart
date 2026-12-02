@@ -196,41 +196,40 @@ class SearchFilters {
   /// The country actually searched: the explicit one, or [defaultCountry].
   String countryOr(String defaultCountry) => country ?? defaultCountry;
 
-  /// How many filters differ from the defaults.
+  /// How many fields differ from [defaults].
   ///
-  /// Home's Filters button shows this number and the Filters screen uses it for
-  /// its "n filters active" caption, so the two can never disagree. Quick toggles
+  /// The one comparison the app uses: Home's Filters badge, the Filters caption,
+  /// the Results local-filter check and Reset parity all call this against the
+  /// *effective* defaults from settings, never against a literal. Quick toggles
   /// count too: switching Email off is an active filter even though it is a
   /// one-tap control.
-  int get activeFilterCount {
+  int deviationCount(SearchFilters defaults) {
     int count = 0;
-    if (hasEmail != true) count++;
-    if (hasPhone != true) count++;
-    if (hasWebsite) count++;
-    if (hasWhatsApp) count++;
-    if (hasSocial) count++;
-    if (noWebsite) count++;
-    if (minRating != null) count++;
-    if (minReviews != null) count++;
-    if (openStatus != OpenStatus.any) count++;
-    if (mustInclude.isNotEmpty) count++;
-    if (exclude.isNotEmpty) count++;
-    if (depth != SearchDepth.fast) count++;
-    if (maxResults != 50) count++;
-    if (sortBy != SortOption.relevance) count++;
-    if (!dedupe) count++;
-    if (!skipSaved) count++;
-    if (!removeInvalidPhones) count++;
-    if (groupByCity) count++;
-    if (radiusKm != kDefaultRadiusKm) count++;
-    // A null country is the app default, so it is not an active filter.
-    if (country != null) count++;
+    if (hasEmail != defaults.hasEmail) count++;
+    if (hasPhone != defaults.hasPhone) count++;
+    if (hasWebsite != defaults.hasWebsite) count++;
+    if (hasWhatsApp != defaults.hasWhatsApp) count++;
+    if (hasSocial != defaults.hasSocial) count++;
+    if (noWebsite != defaults.noWebsite) count++;
+    if (minRating != defaults.minRating) count++;
+    if (minReviews != defaults.minReviews) count++;
+    if (openStatus != defaults.openStatus) count++;
+    if (!listsEqual<String>(mustInclude, defaults.mustInclude)) count++;
+    if (!listsEqual<String>(exclude, defaults.exclude)) count++;
+    if (depth != defaults.depth) count++;
+    if (maxResults != defaults.maxResults) count++;
+    if (sortBy != defaults.sortBy) count++;
+    if (dedupe != defaults.dedupe) count++;
+    if (skipSaved != defaults.skipSaved) count++;
+    if (removeInvalidPhones != defaults.removeInvalidPhones) count++;
+    if (groupByCity != defaults.groupByCity) count++;
+    if (radiusKm != defaults.radiusKm) count++;
+    if (country != defaults.country) count++;
     return count;
   }
 
-  /// True when any filter deviates from the defaults; drives the "5 filters
-  /// active" caption on the Filters screen.
-  bool get hasActiveChanges => activeFilterCount > 0;
+  /// True when anything differs from [defaults].
+  bool deviatesFrom(SearchFilters defaults) => deviationCount(defaults) > 0;
 
   /// Copy with selected fields replaced; null keeps the current value.
   SearchFilters copyWith({

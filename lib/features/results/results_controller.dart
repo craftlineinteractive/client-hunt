@@ -92,6 +92,7 @@ class ResultsController extends Notifier<ResultsState> {
       request: request,
       searchId: request.id,
       activeFilters: request.filters,
+      defaults: ref.read(effectiveDefaultFiltersProvider),
       sort: request.filters.sortBy,
     );
     _startSearch(initial.searchId, request.filters);

@@ -62,8 +62,9 @@ class FiltersState {
   /// True when the draft equals the defaults; Reset is disabled then.
   bool get isDefault => draft == defaults;
 
-  /// The single count shown in the bar caption and on Home.
-  int get activeCount => draft.activeFilterCount;
+  /// The single count shown in the bar caption and on Home: deviations from the
+  /// effective defaults, not from a literal.
+  int get activeCount => draft.deviationCount(defaults);
 
   /// True when the Maps-only quality note applies: Maps is absent, or another
   /// source is selected too.

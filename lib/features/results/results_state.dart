@@ -47,6 +47,7 @@ class ResultsState {
     this.sort = SortOption.relevance,
     this.filter = const ResultsFilter(),
     this.activeFilters = const SearchFilters(),
+    this.defaults = SearchFilters.defaults,
     this.isSearchMode = false,
     this.isNoteDismissed = false,
     this.savedIds = const <String>{},
@@ -97,6 +98,10 @@ class ResultsState {
   /// a new search, which is what [filtersChanged] reports.
   final SearchFilters activeFilters;
 
+  /// The effective defaults this run was started with. Local filtering counts
+  /// deviations from these, never from a literal.
+  final SearchFilters defaults;
+
   /// True while the inline search field replaces the title.
   final bool isSearchMode;
 
@@ -118,7 +123,7 @@ class ResultsState {
 
   /// Leads after local filters, the chip/text filter and the sort.
   List<Lead> get visibleLeads {
-    final Iterable<Lead> locally = activeFilters.hasActiveChanges
+    final Iterable<Lead> locally = activeFilters.deviatesFrom(defaults)
         ? leads.where((Lead lead) => matchesLocalFilters(lead, activeFilters))
         : leads;
     return ResultsSort.apply(filter.apply(locally, savedIds: savedIds), sort);
@@ -185,7 +190,7 @@ class ResultsState {
   /// them).
   bool get engineReturnedNothing => phase == ResultsPhase.empty;
 
-  bool get _hasLocalFilters => activeFilters.hasActiveChanges;
+  bool get _hasLocalFilters => activeFilters.deviatesFrom(defaults);
 
   /// Copy with selected fields replaced.
   ///
@@ -206,6 +211,7 @@ class ResultsState {
     SortOption? sort,
     ResultsFilter? filter,
     SearchFilters? activeFilters,
+    SearchFilters? defaults,
     bool? isSearchMode,
     bool? isNoteDismissed,
     Set<String>? savedIds,
@@ -226,6 +232,7 @@ class ResultsState {
       sort: sort ?? this.sort,
       filter: filter ?? this.filter,
       activeFilters: activeFilters ?? this.activeFilters,
+      defaults: defaults ?? this.defaults,
       isSearchMode: isSearchMode ?? this.isSearchMode,
       isNoteDismissed: isNoteDismissed ?? this.isNoteDismissed,
       savedIds: savedIds ?? this.savedIds,
