@@ -66,7 +66,7 @@ class FiltersController extends Notifier<FiltersState> {
     final SearchFilters defaults = ref.read(effectiveDefaultFiltersProvider);
 
     // Watch the plan without rebuilding (a rebuild would throw the draft away):
-    // locks and the sanitized draft update live when the debug plan changes.
+    // the gate and the sanitized draft update live when the debug plan changes.
     ref.listen<AsyncValue<Entitlements>>(entitlementsProvider, (
       AsyncValue<Entitlements>? previous,
       AsyncValue<Entitlements> next,
@@ -76,14 +76,32 @@ class FiltersController extends Notifier<FiltersState> {
         return;
       }
       final FeatureGate updated = FeatureGate(entitlements);
-      final SearchFilters defaults = SearchFilters.fromSettings(
-        ref.read(settingsProvider).value ?? AppSettings.defaults,
-        maxResultsCap: entitlements.maxResultsPerSearch,
-      );
       state = state.copyWith(
         gate: updated,
-        defaults: defaults,
         draft: FilterRules.sanitizeForPlan(state.draft, updated),
+      );
+    });
+
+    // Defaults have exactly one source. When it moves, the caption and Reset's
+    // target move with it, and the screen keeps counting the same number as
+    // Home; an untouched draft adopts the new defaults rather than becoming a
+    // deviation from them.
+    ref.listen<SearchFilters>(effectiveDefaultFiltersProvider, (
+      SearchFilters? previous,
+      SearchFilters next,
+    ) {
+      final FeatureGate currentGate = FeatureGate(
+        ref.read(entitlementsProvider).value ?? freeEntitlements,
+      );
+      state = state.copyWith(
+        gate: currentGate,
+        defaults: next,
+        draft: FilterRules.followDefaults(
+          current: state.draft,
+          defaults: state.defaults,
+          nextDefaults: next,
+          gate: currentGate,
+        ),
       );
     });
 

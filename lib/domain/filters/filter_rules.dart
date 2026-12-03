@@ -196,6 +196,22 @@ abstract final class FilterRules {
     return result;
   }
 
+  /// Applies a new defaults value to a screen's current filters.
+  ///
+  /// The one rule Home and Results share when settings or the plan moves the
+  /// effective defaults: a form that still equals its previous defaults adopts
+  /// the new ones exactly (so nothing starts counting as an active filter); a
+  /// customized form keeps the user's values and is only re-sanitized for the
+  /// plan. `defaults` must be the value the screen last applied.
+  static SearchFilters followDefaults({
+    required SearchFilters current,
+    required SearchFilters defaults,
+    required SearchFilters nextDefaults,
+    required FeatureGate gate,
+  }) => current == defaults
+      ? nextDefaults
+      : sanitizeForPlan(current, gate);
+
   /// Which parts of a Filters change Results can apply without searching again.
   ///
   /// `sortBy` is local because Results already re-sorts the leads it has;

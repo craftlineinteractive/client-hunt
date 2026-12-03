@@ -105,19 +105,26 @@ class HomeController extends Notifier<HomeState> {
       effectiveDefaultSourcesProvider,
     );
 
-    // Settings and the plan arrive from streams. Listen without rebuilding so a
-    // late value never wipes a half-typed form; instead the form follows new
-    // defaults only while it is still untouched (see [_followDefaults]).
-    ref.listen<AsyncValue<AppSettings>>(settingsProvider, (
-      AsyncValue<AppSettings>? previous,
-      AsyncValue<AppSettings> next,
+    // Listen without rebuilding, so a late value never wipes a half-typed form.
+    // Filters follow the *effective defaults provider itself*, not a second
+    // derivation read from a settings callback: reading the provider while the
+    // settings stream was still notifying returned the old value, which left the
+    // form on 50 while the Filters screen reset to 100 (badge 0, caption 1).
+    ref.listen<SearchFilters>(effectiveDefaultFiltersProvider, (
+      SearchFilters? previous,
+      SearchFilters next,
     ) {
-      final AppSettings? updated = next.value;
-      if (updated == null) {
-        return;
-      }
-      _followDefaults(updated, ref.read(featureGateProvider).entitlements);
+      _adoptFilters(next, _entitlements);
     });
+    ref.listen<Set<LeadSource>>(effectiveDefaultSourcesProvider, (
+      Set<LeadSource>? previous,
+      Set<LeadSource> next,
+    ) {
+      _adoptSources(next, _entitlements);
+    });
+
+    // The plan itself: the cap, and re-sanitizing a customized form. The
+    // defaults listener above follows any change the plan makes to the values.
     ref.listen<AsyncValue<Entitlements>>(entitlementsProvider, (
       AsyncValue<Entitlements>? previous,
       AsyncValue<Entitlements> next,
@@ -126,9 +133,31 @@ class HomeController extends Notifier<HomeState> {
       if (updated == null) {
         return;
       }
-      _followDefaults(
-        ref.read(settingsProvider).value ?? AppSettings.defaults,
-        updated,
+      final FeatureGate gate = FeatureGate(updated);
+      state = state.copyWith(
+        filters: state.filters == state.defaults
+            ? state.filters
+            : FilterRules.sanitizeForPlan(state.filters, gate),
+        sources: setEquals(state.sources, state.defaultSources)
+            ? state.sources
+            : _sanitizeSources(state.sources, updated),
+        maxResultsCap: updated.maxResultsPerSearch,
+      );
+    });
+
+    // Country and the preferred count are not filters; they only describe the
+    // form's context and the value Settings shows.
+    ref.listen<AsyncValue<AppSettings>>(settingsProvider, (
+      AsyncValue<AppSettings>? previous,
+      AsyncValue<AppSettings> next,
+    ) {
+      final AppSettings? updated = next.value;
+      if (updated == null) {
+        return;
+      }
+      state = state.copyWith(
+        defaultCountry: updated.defaultCountry,
+        preferredMaxResults: updated.maxResults,
       );
     });
 
@@ -145,55 +174,37 @@ class HomeController extends Notifier<HomeState> {
     );
   }
 
-  /// Applies new settings or a new plan to the form.
+  /// The live entitlements, for the listeners that need a gate.
+  Entitlements get _entitlements =>
+      ref.read(entitlementsProvider).value ?? freeEntitlements;
+
+  /// Takes a new effective defaults value.
   ///
-  /// * **Untouched filters** (equal to the previous effective defaults) follow
-  ///   the new defaults exactly — including a plan going Pro or lapsing.
-  /// * **Customized filters** keep the user's values but are re-sanitized: the
-  ///   cap clamps down and Pro-only options switch off.
-  /// * **Untouched sources** follow the new default sources; customized sources
-  ///   are filtered to the plan (and fall back to Maps).
-  ///
-  /// Nothing is shown or announced: the form simply reflects the new rules.
-  void _followDefaults(AppSettings settings, Entitlements entitlements) {
-    final SearchFilters nextDefaults = SearchFilters.fromSettings(
-      settings,
-      maxResultsCap: entitlements.maxResultsPerSearch,
-    );
-    final Set<LeadSource> nextDefaultSources = _sourcesFor(
-      settings,
-      entitlements,
-    );
+  /// An untouched form adopts it exactly, so a change in Settings never starts
+  /// counting as an active filter; a customized form keeps its values and is
+  /// only re-sanitized for the plan. Nothing is shown or announced.
+  void _adoptFilters(SearchFilters nextDefaults, Entitlements entitlements) {
     final FeatureGate gate = FeatureGate(entitlements);
-    final bool filtersUntouched = state.filters == state.defaults;
-    final bool sourcesUntouched = setEquals(
-      state.sources,
-      state.defaultSources,
-    );
     state = state.copyWith(
-      filters: filtersUntouched
-          ? nextDefaults
-          : FilterRules.sanitizeForPlan(state.filters, gate),
-      sources: sourcesUntouched
-          ? nextDefaultSources
-          : _sanitizeSources(state.sources, entitlements),
+      filters: FilterRules.followDefaults(
+        current: state.filters,
+        defaults: state.defaults,
+        nextDefaults: nextDefaults,
+        gate: gate,
+      ),
       defaults: nextDefaults,
-      defaultSources: nextDefaultSources,
-      defaultCountry: settings.defaultCountry,
-      maxResultsCap: entitlements.maxResultsPerSearch,
-      preferredMaxResults: settings.maxResults,
     );
   }
 
-  /// The saved default sources restricted to the plan, falling back to Maps.
-  Set<LeadSource> _sourcesFor(AppSettings settings, Entitlements entitlements) {
-    final Set<LeadSource> allowed = <LeadSource>{
-      for (final LeadSource source in settings.defaultSources)
-        if (source != LeadSource.web &&
-            entitlements.allowedSources.contains(source))
-          source,
-    };
-    return allowed.isEmpty ? <LeadSource>{LeadSource.maps} : allowed;
+  /// Takes a new effective default source set; a customized set is only
+  /// filtered to the plan (and falls back to Maps).
+  void _adoptSources(Set<LeadSource> nextDefaults, Entitlements entitlements) {
+    state = state.copyWith(
+      sources: setEquals(state.sources, state.defaultSources)
+          ? nextDefaults
+          : _sanitizeSources(state.sources, entitlements),
+      defaultSources: nextDefaults,
+    );
   }
 
   /// A user's chosen sources restricted to the plan.

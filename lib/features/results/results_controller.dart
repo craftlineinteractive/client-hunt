@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/providers.dart';
 import '../../core/constants/app_strings.dart';
 import '../../domain/ads/ad_policy.dart';
+import '../../domain/entitlements/entitlements.dart';
 import '../../domain/entitlements/feature_gate.dart';
 import '../../domain/filters/filter_rules.dart';
 import '../../domain/leads/lead_save_controller.dart';
@@ -87,6 +88,7 @@ class ResultsController extends Notifier<ResultsState> {
   ResultsState build() {
     ref.onDispose(_onDispose);
     _subscribeToSavedLeads();
+    _followEffectiveDefaults();
 
     final ResultsState initial = ResultsState(
       request: request,
@@ -120,6 +122,7 @@ class ResultsController extends Notifier<ResultsState> {
       request: request,
       searchId: searchId,
       activeFilters: state.activeFilters,
+      defaults: state.defaults,
       sort: state.sort,
       filter: state.filter,
       isNoteDismissed: state.isNoteDismissed,
@@ -478,6 +481,38 @@ class ResultsController extends Notifier<ResultsState> {
   // ---------------------------------------------------------------------------
   // Plumbing
   // ---------------------------------------------------------------------------
+
+  /// Keeps this run on the one defaults source.
+  ///
+  /// Home follows a Settings or plan change while its form is untouched; an
+  /// untouched run does the same here, so opening Filters from Results counts
+  /// exactly what Home's badge counts instead of comparing against the filters
+  /// the engine ran with minutes ago. A customized run keeps its filters and is
+  /// only re-sanitized.
+  void _followEffectiveDefaults() {
+    ref.listen<SearchFilters>(effectiveDefaultFiltersProvider, (
+      SearchFilters? previous,
+      SearchFilters next,
+    ) {
+      if (_disposed || next == state.defaults) {
+        return;
+      }
+      final FeatureGate gate = FeatureGate(
+        ref.read(entitlementsProvider).value ?? freeEntitlements,
+      );
+      _set(
+        state.copyWith(
+          defaults: next,
+          activeFilters: FilterRules.followDefaults(
+            current: state.activeFilters,
+            defaults: state.defaults,
+            nextDefaults: next,
+            gate: gate,
+          ),
+        ),
+      );
+    });
+  }
 
   void _subscribeToSavedLeads() {
     _savedSubscription = ref
