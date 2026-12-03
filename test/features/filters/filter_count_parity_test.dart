@@ -59,10 +59,10 @@ void main() {
     required Set<LeadSource> sources,
   }) {
     final FiltersArgs args = FiltersArgs(initial: initial, sources: sources);
-    harness.container.listen<FiltersState>(filtersControllerProvider(args), (
-      _,
-      _,
-    ) {});
+    harness.container.listen<FiltersState>(
+      filtersControllerProvider(args),
+      (_, _) {},
+    );
     return harness.container.read(filtersControllerProvider(args));
   }
 
@@ -118,7 +118,8 @@ void main() {
       expect(
         results.state.defaults,
         effectiveDefaults(harness),
-        reason: 'retry must not fall back to the literal SearchFilters.defaults',
+        reason:
+            'retry must not fall back to the literal SearchFilters.defaults',
       );
       expect(results.state.activeFilters, effectiveDefaults(harness));
     });
@@ -126,9 +127,7 @@ void main() {
     test(
       'Filters follows a settings change while its draft is untouched',
       () async {
-        final _Harness harness = await setUpHarness(
-          settings: const AppSettings(maxResults: 50),
-        );
+        final _Harness harness = await setUpHarness();
         final SearchFilters defaults = effectiveDefaults(harness);
         final FiltersState before = openFilters(
           harness,
@@ -137,7 +136,7 @@ void main() {
         );
         expect(before.activeCount, 0);
 
-        await harness.settings.update(const AppSettings(maxResults: 50));
+        await settle();
         harness.subscriptions.setPro(true);
         await settle();
         await harness.settings.update(const AppSettings(maxResults: 100));
@@ -161,10 +160,7 @@ void main() {
     test(
       'Results follows a defaults change, so its Filters caption is zero',
       () async {
-        final _Harness harness = await setUpHarness(
-          settings: const AppSettings(maxResults: 50),
-          isPro: true,
-        );
+        final _Harness harness = await setUpHarness(isPro: true);
         final ResultsController results = openResults(harness);
         await settle();
         expect(results.state.activeFilters, effectiveDefaults(harness));
@@ -230,10 +226,10 @@ void main() {
         ),
       );
       await settle();
-      expect(
-        home(harness).sources,
-        const <LeadSource>{LeadSource.maps, LeadSource.instagram},
-      );
+      expect(home(harness).sources, const <LeadSource>{
+        LeadSource.maps,
+        LeadSource.instagram,
+      });
       expect(counts(harness), (0, 0));
     });
   });
@@ -290,59 +286,55 @@ void main() {
       for (final bool isPro in <bool>[false, true]) {
         for (final int edit in <int>[0, 1, 2]) {
           caseIndex++;
-          test(
-            'case $caseIndex: ${settings.maxResults} results, '
-            'pro=$isPro, edit=$edit',
-            () async {
-              final _Harness harness = await setUpHarness(
-                settings: settings,
-                isPro: isPro,
-              );
-              final HomeController controller = harness.container.read(
-                homeControllerProvider.notifier,
-              );
-              switch (edit) {
-                case 0:
-                  break;
-                case 1:
-                  controller.toggleQuick(HomeQuickFilter.website);
-                case 2:
-                  controller.applyFilters(
-                    home(harness).filters.copyWith(radiusKm: 60, minRating: 4),
-                  );
-              }
-              await settle();
+          test('case $caseIndex: ${settings.maxResults} results, '
+              'pro=$isPro, edit=$edit', () async {
+            final _Harness harness = await setUpHarness(
+              settings: settings,
+              isPro: isPro,
+            );
+            final HomeController controller = harness.container.read(
+              homeControllerProvider.notifier,
+            );
+            switch (edit) {
+              case 0:
+                break;
+              case 1:
+                controller.toggleQuick(HomeQuickFilter.website);
+              case 2:
+                controller.applyFilters(
+                  home(harness).filters.copyWith(radiusKm: 60, minRating: 4),
+                );
+            }
+            await settle();
 
-              final HomeState form = home(harness);
-              final SearchFilters defaults = effectiveDefaults(harness);
-              final FiltersArgs args = FiltersArgs(
-                initial: form.filters,
-                sources: form.sources,
-              );
-              harness.container.listen<FiltersState>(
-                filtersControllerProvider(args),
-                (_, _) {},
-              );
-              final FiltersController filtersController = harness.container
-                  .read(filtersControllerProvider(args).notifier);
-              FiltersState filters = harness.container.read(
-                filtersControllerProvider(args),
-              );
-              final int direct = form.filters.deviationCount(defaults);
+            final HomeState form = home(harness);
+            final SearchFilters defaults = effectiveDefaults(harness);
+            final FiltersArgs args = FiltersArgs(
+              initial: form.filters,
+              sources: form.sources,
+            );
+            harness.container.listen<FiltersState>(
+              filtersControllerProvider(args),
+              (_, _) {},
+            );
+            final FiltersController filtersController = harness.container.read(
+              filtersControllerProvider(args).notifier,
+            );
+            FiltersState filters = harness.container.read(
+              filtersControllerProvider(args),
+            );
+            final int direct = form.filters.deviationCount(defaults);
 
-              expect(form.activeFilterCount, direct);
-              expect(filters.activeCount, direct);
-              expect(filters.defaults, defaults);
+            expect(form.activeFilterCount, direct);
+            expect(filters.activeCount, direct);
+            expect(filters.defaults, defaults);
 
-              filtersController.reset();
-              filters = harness.container.read(
-                filtersControllerProvider(args),
-              );
-              expect(filters.activeCount, 0);
-              expect(filters.draft, defaults);
-              expect(filters.isDefault, isTrue);
-            },
-          );
+            filtersController.reset();
+            filters = harness.container.read(filtersControllerProvider(args));
+            expect(filters.activeCount, 0);
+            expect(filters.draft, defaults);
+            expect(filters.isDefault, isTrue);
+          });
         }
       }
     }
