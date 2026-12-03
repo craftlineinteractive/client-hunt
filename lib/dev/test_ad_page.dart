@@ -53,7 +53,11 @@ class _TestAdPageState extends State<TestAdPage> {
   @override
   void initState() {
     super.initState();
-    if (_isRewarded && !widget.allowEarlyClose) {
+    // A zero countdown is already over: closing must be available at once and no
+    // periodic timer may keep the test binding (or an integration test) awake.
+    if (_isRewarded &&
+        !widget.allowEarlyClose &&
+        widget.countdown > Duration.zero) {
       _timer = Timer.periodic(const Duration(seconds: 1), (Timer timer) {
         if (!mounted) {
           timer.cancel();

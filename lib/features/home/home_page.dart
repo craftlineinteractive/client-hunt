@@ -158,6 +158,10 @@ class _HomePageState extends ConsumerState<HomePage> {
                     itemBuilder: (BuildContext context, int index) {
                       final _Suggestion item = items[index];
                       return InkWell(
+                        key: ValueKey<String>(
+                          'home-${isNiche ? 'niche' : 'city'}-suggestion-'
+                          '${item.label}',
+                        ),
                         onTap: () => _applySuggestion(item.label, isNiche),
                         child: SizedBox(
                           height: 52,

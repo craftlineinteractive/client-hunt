@@ -46,6 +46,7 @@ class FakeAdConfig {
     this.loadDelay = const Duration(milliseconds: 350),
     this.showDelay = const Duration(milliseconds: 250),
     this.useTestAdPage = true,
+    this.rewardedCountdown = const Duration(seconds: 5),
   });
 
   /// Rewarded outcome.
@@ -64,6 +65,12 @@ class FakeAdConfig {
   /// configured outcome directly.
   final bool useTestAdPage;
 
+  /// Length of the rewarded countdown on [TestAdPage].
+  ///
+  /// Five seconds in the debug app, so the gate is visible; the integration
+  /// suite sets it to zero to drive the same page without waiting.
+  final Duration rewardedCountdown;
+
   /// Copy with selected fields replaced.
   FakeAdConfig copyWith({
     FakeRewardedOutcome? rewarded,
@@ -71,6 +78,7 @@ class FakeAdConfig {
     Duration? loadDelay,
     Duration? showDelay,
     bool? useTestAdPage,
+    Duration? rewardedCountdown,
   }) {
     return FakeAdConfig(
       rewarded: rewarded ?? this.rewarded,
@@ -78,6 +86,7 @@ class FakeAdConfig {
       loadDelay: loadDelay ?? this.loadDelay,
       showDelay: showDelay ?? this.showDelay,
       useTestAdPage: useTestAdPage ?? this.useTestAdPage,
+      rewardedCountdown: rewardedCountdown ?? this.rewardedCountdown,
     );
   }
 
@@ -195,6 +204,7 @@ class FakeAdService implements AdService {
         builder: (BuildContext context) => TestAdPage(
           isRewarded: isRewarded,
           allowEarlyClose: allowEarlyClose,
+          countdown: config.rewardedCountdown,
         ),
       ),
     );
