@@ -802,10 +802,7 @@ class _SavedPageState extends ConsumerState<SavedPage> {
     SavedController controller,
   ) async {
     if (!ref.read(featureGateProvider).canCreateList(state.lists.length)) {
-      await AppNavigator.openPro(
-        context,
-        reason: LockReason.listLimitReached,
-      );
+      await AppNavigator.openPro(context, reason: LockReason.listLimitReached);
       return;
     }
     await _openNameSheet(
@@ -860,53 +857,57 @@ class _SavedPageState extends ConsumerState<SavedPage> {
     }
     await showModalBottomSheet<void>(
       context: context,
+      // The sheet lists every list plus "New list", which can be taller than the
+      // sheet's maximum height on a small screen: scroll instead of overflowing.
       builder: (BuildContext sheetContext) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Padding(
-              padding: const EdgeInsets.all(AppSpacing.lg),
-              child: Text(
-                SavedStrings.addToListTitle,
-                style: AppTypography.titleSm.copyWith(
-                  color: AppColors.of(sheetContext).textPrimary,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Padding(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                child: Text(
+                  SavedStrings.addToListTitle,
+                  style: AppTypography.titleSm.copyWith(
+                    color: AppColors.of(sheetContext).textPrimary,
+                  ),
                 ),
               ),
-            ),
-            if (state.query.listId != null)
+              if (state.query.listId != null)
+                ListTile(
+                  leading: const Icon(AppIcons.close),
+                  title: const Text(SavedStrings.removeFromListAction),
+                  onTap: () {
+                    Navigator.of(sheetContext).pop();
+                    unawaited(controller.removeSelectedFromList());
+                  },
+                ),
+              for (final LeadList list in state.lists)
+                ListTile(
+                  leading: const Icon(AppIcons.addToList),
+                  title: Text(list.name),
+                  subtitle: Text('${state.snapshot.countForList(list.id)}'),
+                  onTap: () {
+                    Navigator.of(sheetContext).pop();
+                    unawaited(controller.addSelectedToList(list.id));
+                  },
+                ),
               ListTile(
-                leading: const Icon(AppIcons.close),
-                title: const Text(SavedStrings.removeFromListAction),
+                leading: const Icon(AppIcons.add),
+                title: const Text(SavedStrings.newList),
                 onTap: () {
                   Navigator.of(sheetContext).pop();
-                  unawaited(controller.removeSelectedFromList());
+                  unawaited(_openNewListSheet(state, controller));
                 },
               ),
-            for (final LeadList list in state.lists)
-              ListTile(
-                leading: const Icon(AppIcons.addToList),
-                title: Text(list.name),
-                subtitle: Text('${state.snapshot.countForList(list.id)}'),
-                onTap: () {
-                  Navigator.of(sheetContext).pop();
-                  unawaited(controller.addSelectedToList(list.id));
-                },
-              ),
-            ListTile(
-              leading: const Icon(AppIcons.add),
-              title: const Text(SavedStrings.newList),
-              onTap: () {
-                Navigator.of(sheetContext).pop();
-                unawaited(_openNewListSheet(state, controller));
-              },
-            ),
-            if (state.lists.isEmpty)
-              const Padding(
-                padding: EdgeInsets.all(AppSpacing.lg),
-                child: Text(SavedStrings.addToListEmpty),
-              ),
-          ],
+              if (state.lists.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.all(AppSpacing.lg),
+                  child: Text(SavedStrings.addToListEmpty),
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -1347,71 +1348,71 @@ class _TagSheetState extends State<_TagSheet> {
     final AppColors colors = AppColors.of(context);
     final String value = CrmRules.normalizeTag(_text.text);
 
+    // The keyboard inset stays outside the scroll view, so a short viewport or a
+    // long suggestion list scrolls instead of overflowing the sheet.
     return Padding(
-      padding: EdgeInsets.only(
-        left: AppSpacing.lg,
-        right: AppSpacing.lg,
-        top: AppSpacing.lg,
-        bottom: MediaQuery.viewInsetsOf(context).bottom + AppSpacing.lg,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Text(
-            SavedStrings.tagSheetTitle,
-            style: AppTypography.titleSm.copyWith(color: colors.textPrimary),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          AppSegmentedControl<bool>(
-            options: const <AppSegmentOption<bool>>[
-              AppSegmentOption<bool>(
-                value: true,
-                label: SavedStrings.tagModeAdd,
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(
+              SavedStrings.tagSheetTitle,
+              style: AppTypography.titleSm.copyWith(color: colors.textPrimary),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            AppSegmentedControl<bool>(
+              options: const <AppSegmentOption<bool>>[
+                AppSegmentOption<bool>(
+                  value: true,
+                  label: SavedStrings.tagModeAdd,
+                ),
+                AppSegmentOption<bool>(
+                  value: false,
+                  label: SavedStrings.tagModeRemove,
+                ),
+              ],
+              selected: _isAdding,
+              onChanged: (bool value) => setState(() => _isAdding = value),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            AppTextField(
+              controller: _text,
+              hintText: SavedStrings.tagHint,
+              onChanged: (String _) => setState(() {}),
+              onSubmitted: _apply,
+            ),
+            if (widget.suggestions.isNotEmpty) ...<Widget>[
+              const SizedBox(height: AppSpacing.md),
+              Text(
+                SavedStrings.tagSuggestions,
+                style: AppTypography.labelMd.copyWith(
+                  color: colors.textSecondary,
+                ),
               ),
-              AppSegmentOption<bool>(
-                value: false,
-                label: SavedStrings.tagModeRemove,
+              const SizedBox(height: AppSpacing.xs),
+              Wrap(
+                spacing: AppSpacing.xs,
+                runSpacing: AppSpacing.xs,
+                children: <Widget>[
+                  for (final String tag in widget.suggestions)
+                    AppChip(
+                      label: tag,
+                      size: AppChipSize.compact,
+                      onTap: () => _apply(tag),
+                    ),
+                ],
               ),
             ],
-            selected: _isAdding,
-            onChanged: (bool value) => setState(() => _isAdding = value),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          AppTextField(
-            controller: _text,
-            hintText: SavedStrings.tagHint,
-            onChanged: (String _) => setState(() {}),
-            onSubmitted: _apply,
-          ),
-          if (widget.suggestions.isNotEmpty) ...<Widget>[
-            const SizedBox(height: AppSpacing.md),
-            Text(
-              SavedStrings.tagSuggestions,
-              style: AppTypography.labelMd.copyWith(
-                color: colors.textSecondary,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            Wrap(
-              spacing: AppSpacing.xs,
-              runSpacing: AppSpacing.xs,
-              children: <Widget>[
-                for (final String tag in widget.suggestions)
-                  AppChip(
-                    label: tag,
-                    size: AppChipSize.compact,
-                    onTap: () => _apply(tag),
-                  ),
-              ],
+            const SizedBox(height: AppSpacing.lg),
+            AppButton(
+              label: SavedStrings.applyAction,
+              onPressed: value.isEmpty ? null : () => _apply(value),
             ),
           ],
-          const SizedBox(height: AppSpacing.lg),
-          AppButton(
-            label: SavedStrings.applyAction,
-            onPressed: value.isEmpty ? null : () => _apply(value),
-          ),
-        ],
+        ),
       ),
     );
   }
