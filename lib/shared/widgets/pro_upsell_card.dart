@@ -62,10 +62,7 @@ class ProUpsellCard extends StatelessWidget {
     final Widget copy = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text(
-          title,
-          style: AppTypography.titleSm.copyWith(color: foreground),
-        ),
+        Text(title, style: AppTypography.titleSm.copyWith(color: foreground)),
         const SizedBox(height: AppSpacing.xs),
         Text(
           body,

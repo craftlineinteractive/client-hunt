@@ -208,9 +208,7 @@ abstract final class FilterRules {
     required SearchFilters defaults,
     required SearchFilters nextDefaults,
     required FeatureGate gate,
-  }) => current == defaults
-      ? nextDefaults
-      : sanitizeForPlan(current, gate);
+  }) => current == defaults ? nextDefaults : sanitizeForPlan(current, gate);
 
   /// Which parts of a Filters change Results can apply without searching again.
   ///

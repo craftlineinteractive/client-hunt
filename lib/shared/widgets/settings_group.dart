@@ -246,11 +246,7 @@ class SettingsRow extends StatelessWidget {
                           ),
                         if (trailingIcon != null) ...<Widget>[
                           const SizedBox(width: AppSpacing.xs),
-                          Icon(
-                            trailingIcon,
-                            size: 16,
-                            color: colors.textMuted,
-                          ),
+                          Icon(trailingIcon, size: 16, color: colors.textMuted),
                         ],
                       ],
                     ],
@@ -281,9 +277,7 @@ class SettingsRow extends StatelessWidget {
     }
     final TextScaler scaler = MediaQuery.textScalerOf(context);
     final double iconWidth = icon == null ? 0 : 28 + AppSpacing.md;
-    final double trailingWidth = trailingIcon == null
-        ? 0
-        : 16 + AppSpacing.xs;
+    final double trailingWidth = trailingIcon == null ? 0 : 16 + AppSpacing.xs;
     final double needed =
         iconWidth +
         _measure(context, label, labelStyle, scaler) +

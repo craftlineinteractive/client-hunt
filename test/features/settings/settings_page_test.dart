@@ -339,11 +339,7 @@ void main() {
         testWidgets('Go Pro card at $width dp and $scale text closes up', (
           WidgetTester tester,
         ) async {
-          await pumpSettings(
-            tester,
-            size: Size(width, 1400),
-            textScale: scale,
-          );
+          await pumpSettings(tester, size: Size(width, 1400), textScale: scale);
 
           expect(tester.takeException(), isNull);
           final Rect title = tester.getRect(
@@ -380,11 +376,7 @@ void main() {
     testWidgets(
       'the support address drops below its label at 320 dp and 1.3 text',
       (WidgetTester tester) async {
-        await pumpSettings(
-          tester,
-          size: const Size(320, 1600),
-          textScale: 1.3,
-        );
+        await pumpSettings(tester, size: const Size(320, 1600), textScale: 1.3);
         await scrollTo(tester, find.text(AppLinks.supportEmail));
 
         final Rect label = tester.getRect(
