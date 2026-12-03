@@ -1819,6 +1819,28 @@ structural. The tests also read a Pro status and a 2-search quota before and aft
 * Filters resets to the same value Home starts from, so after Reset the draft equals the effective
   defaults and the caption is hidden.
 
+**B8 decisions (recorded for later prompts).**
+
+* **External actions are silent on success.** Rate, Share, Send feedback, Contact support, Help, Privacy,
+  Terms and Manage subscription call their services and show nothing when the service reports
+  `launched`; only `unavailable` and `failed` produce a snackbar. The recording fakes make the rows look
+  inert today because there is no real intent behind them yet; prompts D (platform intents, share sheet)
+  and E (Play review, billing) supply the implementations behind the same interfaces, and the silent
+  success path is already the production behavior.
+* **Storage estimates are estimates.** `StorageEstimator` multiplies counts by fixed per-record weights
+  (640 B a lead, 96 B a list, 120 B a history entry, 256 B settings, 16 B a source, 4096 B base).
+  Prompt C measures the real database and the copy can then describe a measurement.
+* **Theme and settings reset on cold start.** The fakes keep `AppSettings` in memory only, so a restart
+  returns to System theme and the default search settings. That is expected until prompt C persists them;
+  no screen compensates for it.
+* **The release APK used debug signing.** B8's release check (`flutter build apk --release`) was signed
+  with the debug keystore and made no shrinking or size work. Real signing, R8/shrinking and APK size
+  belong to prompt F; the B8 size (53.8 MB) is not a shipping number.
+* **Any deviation from the effective defaults counts.** The badge counts country, radius and every quick
+  toggle (Email, Phone, Website) as well as the advanced filters, through the single
+  `SearchFilters.deviationCount(defaults)` function, against the same `effectiveDefaultFiltersProvider`
+  the Filters screen resets to. There is no second count and no literal-defaults comparison anywhere.
+
 **Fakes and later prompts.**
 
 | B8 fake | Replaced by |
