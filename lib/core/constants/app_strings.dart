@@ -799,6 +799,10 @@ abstract final class ExportStrings {
       ? 'Exported 1 lead as $fileName'
       : 'Exported $count leads as $fileName';
 
+  /// The muted app-bar subtitle: "Saved leads · 128 leads".
+  static String poolLine(String title, int count) =>
+      '$title$summarySeparator${count == 1 ? '1 lead' : '$count leads'}';
+
   /// "about 12 KB".
   static String aboutSize(String size) => '$sizeAboutPrefix$size';
 

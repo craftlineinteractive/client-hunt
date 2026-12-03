@@ -243,6 +243,9 @@ class _ExportPageState extends ConsumerState<ExportPage> {
         backgroundColor: colors.canvas,
         appBar: AppTopBar.pushed(
           title: ExportStrings.title,
+          subtitle: _args.leadIds.isEmpty
+              ? null
+              : ExportStrings.poolLine(_args.title, _args.leadIds.length),
           leadingIcon: AppIcons.close,
           onLeading: _requestClose,
         ),

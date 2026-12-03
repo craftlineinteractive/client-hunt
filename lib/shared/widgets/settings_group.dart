@@ -131,6 +131,14 @@ class SettingsRow extends StatelessWidget {
       SettingsTrailing.external => AppIcons.external,
       SettingsTrailing.none => null,
     };
+    final TextStyle labelStyle = AppTypography.bodyMd.copyWith(
+      color: colors.textPrimary,
+      fontWeight: FontWeight.w500,
+    );
+    final TextStyle valueStyle =
+        (isMonoValue ? AppTypography.monoSm : AppTypography.bodySm).copyWith(
+          color: colors.textMuted,
+        );
 
     return Semantics(
       button: isEnabled && onTap != null,
@@ -150,58 +158,155 @@ class SettingsRow extends StatelessWidget {
                 horizontal: AppSpacing.md,
                 vertical: AppSpacing.sm,
               ),
-              child: Row(
-                children: <Widget>[
-                  if (icon != null) ...<Widget>[
-                    Container(
-                      width: 28,
-                      height: 28,
-                      decoration: BoxDecoration(
-                        color: colors.surface,
-                        borderRadius: BorderRadius.circular(AppSpacing.sm),
-                      ),
-                      alignment: Alignment.center,
-                      child: Icon(icon, size: 16, color: colors.textPrimary),
-                    ),
-                    const SizedBox(width: AppSpacing.md),
-                  ],
-                  Expanded(
-                    child: Text(
-                      label,
-                      style: AppTypography.bodyMd.copyWith(
-                        color: colors.textPrimary,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                  if (trailingWidget != null)
-                    trailingWidget!
-                  else ...<Widget>[
-                    if (value != null)
-                      Flexible(
-                        child: Text(
-                          value!,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          textAlign: TextAlign.right,
-                          style:
-                              (isMonoValue
-                                      ? AppTypography.monoSm
-                                      : AppTypography.bodySm)
-                                  .copyWith(color: colors.textMuted),
+              child: LayoutBuilder(
+                builder: (BuildContext context, BoxConstraints constraints) {
+                  // A trailing value that cannot fit is shown in full on its
+                  // own line instead of being ellipsized: the support address
+                  // must stay readable at 320 dp and at 1.3 text scale.
+                  final bool stackValue = _mustStackValue(
+                    context,
+                    constraints.maxWidth,
+                    labelStyle,
+                    valueStyle,
+                    trailingIcon,
+                  );
+                  final Widget iconTile = icon == null
+                      ? const SizedBox.shrink()
+                      : Container(
+                          width: 28,
+                          height: 28,
+                          decoration: BoxDecoration(
+                            color: colors.surface,
+                            borderRadius: BorderRadius.circular(AppSpacing.sm),
+                          ),
+                          alignment: Alignment.center,
+                          child: Icon(
+                            icon,
+                            size: 16,
+                            color: colors.textPrimary,
+                          ),
+                        );
+                  final double labelIndent = icon == null
+                      ? 0
+                      : 28 + AppSpacing.md;
+
+                  if (stackValue) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        Row(
+                          children: <Widget>[
+                            if (icon != null) ...<Widget>[
+                              iconTile,
+                              const SizedBox(width: AppSpacing.md),
+                            ],
+                            Expanded(child: Text(label, style: labelStyle)),
+                            if (trailingIcon != null) ...<Widget>[
+                              const SizedBox(width: AppSpacing.xs),
+                              Icon(
+                                trailingIcon,
+                                size: 16,
+                                color: colors.textMuted,
+                              ),
+                            ],
+                          ],
                         ),
-                      ),
-                    if (trailingIcon != null) ...<Widget>[
-                      const SizedBox(width: AppSpacing.xs),
-                      Icon(trailingIcon, size: 16, color: colors.textMuted),
+                        if (value != null)
+                          Padding(
+                            padding: EdgeInsets.only(
+                              left: labelIndent,
+                              top: AppSpacing.xs,
+                            ),
+                            child: Text(value!, style: valueStyle),
+                          ),
+                      ],
+                    );
+                  }
+
+                  return Row(
+                    children: <Widget>[
+                      if (icon != null) ...<Widget>[
+                        iconTile,
+                        const SizedBox(width: AppSpacing.md),
+                      ],
+                      Expanded(child: Text(label, style: labelStyle)),
+                      if (trailingWidget != null)
+                        trailingWidget!
+                      else ...<Widget>[
+                        if (value != null)
+                          Flexible(
+                            child: Text(
+                              value!,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.right,
+                              style: valueStyle,
+                            ),
+                          ),
+                        if (trailingIcon != null) ...<Widget>[
+                          const SizedBox(width: AppSpacing.xs),
+                          Icon(
+                            trailingIcon,
+                            size: 16,
+                            color: colors.textMuted,
+                          ),
+                        ],
+                      ],
                     ],
-                  ],
-                ],
+                  );
+                },
               ),
             ),
           ),
         ),
       ),
     );
+  }
+
+  /// True when the label and the value cannot share one line.
+  ///
+  /// Measured with the live text scaler, so 1.3 text at 320 dp stacks the value
+  /// even when the same row fits at 1.0. A custom trailing widget owns its own
+  /// layout and never stacks.
+  bool _mustStackValue(
+    BuildContext context,
+    double available,
+    TextStyle labelStyle,
+    TextStyle valueStyle,
+    IconData? trailingIcon,
+  ) {
+    if (value == null || trailingWidget != null) {
+      return false;
+    }
+    final TextScaler scaler = MediaQuery.textScalerOf(context);
+    final double iconWidth = icon == null ? 0 : 28 + AppSpacing.md;
+    final double trailingWidth = trailingIcon == null
+        ? 0
+        : 16 + AppSpacing.xs;
+    final double needed =
+        iconWidth +
+        _measure(context, label, labelStyle, scaler) +
+        AppSpacing.sm +
+        _measure(context, value!, valueStyle, scaler) +
+        trailingWidth;
+    return needed > available;
+  }
+
+  double _measure(
+    BuildContext context,
+    String text,
+    TextStyle style,
+    TextScaler scaler,
+  ) {
+    final TextPainter painter = TextPainter(
+      text: TextSpan(text: text, style: style),
+      textDirection: Directionality.of(context),
+      textScaler: scaler,
+      maxLines: 1,
+    )..layout();
+    final double width = painter.width;
+    painter.dispose();
+    return width;
   }
 }

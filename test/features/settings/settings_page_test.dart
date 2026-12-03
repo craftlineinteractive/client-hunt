@@ -1,5 +1,6 @@
 import 'package:clienthunt/app.dart';
 import 'package:clienthunt/app/providers.dart';
+import 'package:clienthunt/core/constants/app_links.dart';
 import 'package:clienthunt/core/constants/app_strings.dart';
 import 'package:clienthunt/core/legal/font_licenses.dart';
 import 'package:clienthunt/core/router/app_router.dart';
@@ -330,5 +331,70 @@ void main() {
       await scrollTo(tester, find.text(AppStrings.madeBy));
       expect(tester.takeException(), isNull, reason: 'width $width bottom');
     }
+  });
+
+  group('Pro card and support row layout', () {
+    for (final double width in <double>[320, 360, 390, 411]) {
+      for (final double scale in <double>[1, 1.3]) {
+        testWidgets('Go Pro card at $width dp and $scale text closes up', (
+          WidgetTester tester,
+        ) async {
+          await pumpSettings(
+            tester,
+            size: Size(width, 1400),
+            textScale: scale,
+          );
+
+          expect(tester.takeException(), isNull);
+          final Rect title = tester.getRect(
+            find.text(SettingsStrings.proCardTitle),
+          );
+          final Rect body = tester.getRect(
+            find.text(SettingsStrings.proCardBody),
+          );
+          final Rect action = tester.getRect(find.text('Go Pro'));
+
+          // Narrower than 340 dp or above 1.15 text: the pill moves under the
+          // copy, which then uses the card's full width. Otherwise it stays on
+          // the same line, to the right of the text.
+          final bool stacked = width - 32 < 340 || scale > 1.15;
+          if (stacked) {
+            expect(
+              action.top,
+              greaterThanOrEqualTo(body.bottom),
+              reason: 'width $width scale $scale',
+            );
+            expect(title.left, lessThan(action.left));
+          } else {
+            expect(
+              action.left,
+              greaterThan(title.left),
+              reason: 'width $width scale $scale',
+            );
+            expect(action.top, lessThan(body.bottom));
+          }
+        });
+      }
+    }
+
+    testWidgets(
+      'the support address drops below its label at 320 dp and 1.3 text',
+      (WidgetTester tester) async {
+        await pumpSettings(
+          tester,
+          size: const Size(320, 1600),
+          textScale: 1.3,
+        );
+        await scrollTo(tester, find.text(AppLinks.supportEmail));
+
+        final Rect label = tester.getRect(
+          find.text(SettingsStrings.contactSupport),
+        );
+        final Rect value = tester.getRect(find.text(AppLinks.supportEmail));
+
+        expect(value.top, greaterThanOrEqualTo(label.bottom));
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 }

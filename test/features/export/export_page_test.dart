@@ -175,7 +175,7 @@ void main() {
     expect(find.text('VCF'), findsOneWidget);
     expect(find.text(ExportStrings.exportLabel('CSV')), findsOneWidget);
     await reveal(tester, find.text(ExportStrings.legal));
-    expect(find.textContaining('42 leads'), findsOneWidget);
+    expect(find.textContaining('42 leads ·'), findsOneWidget);
     expect(find.textContaining('5 columns'), findsOneWidget);
     expect(find.text(ExportStrings.legal), findsOneWidget);
   });
@@ -190,7 +190,7 @@ void main() {
 
     expect(stateOf(tester).scope, ExportScope.onlyWithEmail);
     await reveal(tester, find.text(ExportStrings.legal));
-    expect(find.textContaining('31 leads'), findsOneWidget);
+    expect(find.textContaining('31 leads ·'), findsOneWidget);
   });
 
   testWidgets('Selected only is disabled with no selection', (
@@ -216,7 +216,7 @@ void main() {
 
     expect(stateOf(tester).scope, ExportScope.selectedOnly);
     await reveal(tester, find.text(ExportStrings.legal));
-    expect(find.textContaining('5 leads'), findsOneWidget);
+    expect(find.textContaining('5 leads ·'), findsOneWidget);
   });
 
   testWidgets('a column chip adds a column and the count follows', (
@@ -294,7 +294,7 @@ void main() {
     expect(stateOf(tester).format, ExportFormat.vcf);
     expect(find.text(ExportStrings.contactsInfo), findsOneWidget);
     await reveal(tester, find.text(ExportStrings.legal));
-    expect(find.textContaining('42 leads'), findsOneWidget);
+    expect(find.textContaining('42 leads ·'), findsOneWidget);
     expect(find.textContaining('VCF'), findsWidgets);
     expect(find.textContaining('columns'), findsNothing);
 
@@ -416,7 +416,7 @@ void main() {
     await open(tester, leads: leads, title: 'Large saved list');
     await reveal(tester, find.text(ExportStrings.legal));
 
-    expect(find.textContaining('1000 leads'), findsOneWidget);
+    expect(find.textContaining('1000 leads ·'), findsOneWidget);
     expect(find.byType(ExportPage), findsOneWidget);
   });
 
@@ -464,5 +464,18 @@ void main() {
 
     expect(find.byType(ExportPage), findsNothing);
     expect(find.byType(AppBottomNav), findsOneWidget);
+  });
+
+  testWidgets('the app bar keeps its title and shows the pool as a subtitle', (
+    WidgetTester tester,
+  ) async {
+    final ExportArgs args = await open(tester);
+
+    expect(find.text(ExportStrings.title), findsOneWidget);
+    expect(
+      find.text(ExportStrings.poolLine(args.title, args.leadIds.length)),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
   });
 }
