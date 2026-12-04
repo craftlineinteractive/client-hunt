@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Saved leads never leave the device (privacy policy). Android 12 and higher read
+  these rules for cloud backup and device-to-device transfer.
+
+  `getApplicationDocumentsDirectory()` is `files/app_flutter` on Android, so the
+  database and its SQLite side files live there. Both path spellings are listed so
+  a change in the flutter/path_provider layout cannot silently start uploading the
+  database.
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="file" path="app_flutter/clienthunt.sqlite" />
+        <exclude domain="file" path="app_flutter/clienthunt.sqlite-wal" />
+        <exclude domain="file" path="app_flutter/clienthunt.sqlite-shm" />
+        <exclude domain="file" path="clienthunt.sqlite" />
+        <exclude domain="file" path="clienthunt.sqlite-wal" />
+        <exclude domain="file" path="clienthunt.sqlite-shm" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="file" path="app_flutter/clienthunt.sqlite" />
+        <exclude domain="file" path="app_flutter/clienthunt.sqlite-wal" />
+        <exclude domain="file" path="app_flutter/clienthunt.sqlite-shm" />
+        <exclude domain="file" path="clienthunt.sqlite" />
+        <exclude domain="file" path="clienthunt.sqlite-wal" />
+        <exclude domain="file" path="clienthunt.sqlite-shm" />
+    </device-transfer>
+</data-extraction-rules>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Legacy full-backup rules for Android 11 and lower. The same three files as
+  data_extraction_rules.xml, in the `<full-backup-content>` format those versions
+  understand.
+-->
+<full-backup-content>
+    <exclude domain="file" path="app_flutter/clienthunt.sqlite" />
+    <exclude domain="file" path="app_flutter/clienthunt.sqlite-wal" />
+    <exclude domain="file" path="app_flutter/clienthunt.sqlite-shm" />
+    <exclude domain="file" path="clienthunt.sqlite" />
+    <exclude domain="file" path="clienthunt.sqlite-wal" />
+    <exclude domain="file" path="clienthunt.sqlite-shm" />
+</full-backup-content>
