@@ -53,3 +53,18 @@ widgets, not the controllers directly (the harness only reads state to assert).
 
 - `home-niche-suggestion-<label>` and `home-city-suggestion-<label>`: the Home
   typeahead rows, so `enterSearch` picks a suggestion instead of the raw text.
+
+## Local database
+
+Saved leads, lists, tags and search history live in a local SQLite database
+(`drift`), at `<app documents>/clienthunt.sqlite`. The decision record, the schema
+and the migration procedure are in `Client Hunt Mockups/README.md` sections 15.1
+to 15.4.
+
+The drift code is generated and committed, so a fresh checkout compiles without
+running the generator. Regenerate after changing a table in
+`lib/data/db/app_database.dart`:
+
+```bash
+dart run build_runner build --delete-conflicting-outputs
+```

@@ -2478,3 +2478,52 @@ dart run build_runner build --delete-conflicting-outputs
   store.
 - **Notifications in C2:** `flutter_local_notifications` is the package to evaluate
   then (reminder scheduling with time zones). It is **not** added now.
+### 15.3 Schema (version 1)
+
+Only saved leads and their CRM data are persisted. A lead that exists only in a
+search session lives in `LeadSession` and is never written.
+
+| Table | Columns | Keys and indexes |
+|---|---|---|
+| `leads` | `id`, `name`, `category`, `address`, `area`, `city`, `state`, `country`, `latitude`, `longitude`, `website`, `rating`, `review_count`, `is_open_now`, `opening_hours`, `confidence_score`, `discovered_at`, `is_saved`, `saved_at`, `status`, `note`, `reminder_at`, `signature`, `search_text`, `search_digits`, `name_fold` | PK `id`; indexes on `status`, `reminder_at`, `signature`, `saved_at` |
+| `contact_points` | `id`, `lead_id`, `kind` (`phone`/`email`), `value`, `type_label`, `phone_kind`, `email_role_based`, `email_disposable`, `email_domain_has_mx`, `email_matches_website_domain`, `status`, `confidence`, `found_on_url`, `found_at`, `is_primary`, `position` | PK `id`; FK `lead_id` → `leads.id` **cascade**; index on `lead_id`; `position` keeps discovery order |
+| `lead_sources` | `lead_id`, `source` | PK (`lead_id`, `source`); FK cascade |
+| `social_links` | `lead_id`, `source`, `url` | PK (`lead_id`, `source`); FK cascade |
+| `tags` | `lead_id`, `tag`, `tag_key`, `position` | PK (`lead_id`, `tag_key`) — one tag per lead, case-folded; FK cascade; index on `lead_id` |
+| `lists` | `id`, `name`, `name_key`, `created_at` | PK `id`; **unique** index on `name_key` (case-insensitive names) |
+| `list_members` | `list_id`, `lead_id` | PK both; FK `list_id` → `lists.id` cascade, FK `lead_id` → `leads.id` cascade; index on `lead_id` |
+| `search_history` | `id`, `niches`, `locations`, `sources`, `radius_km`, `country`, `lead_count`, `created_at` | PK `id`; index on `created_at` |
+
+Dates are `INTEGER` milliseconds since the epoch; `status` is `LeadStatus.index`;
+`sources` on leads are enum indexes and `social_links.url` holds the profile URL.
+
+**Derived columns are written by one function.** `LeadSearchText` in
+`lib/data/db/lead_mapper.dart` builds `search_text` (folded haystack: name,
+category, area, city, address, note, tags, emails, website domain, phones — the
+exact order and separators `SavedQueryEngine.matchesText` uses), `search_digits`
+(its digits, so a phone query matches in SQL) and `name_fold` (the folded name,
+so SQL name ordering equals the engine's). `signature` is
+`LeadSignature.of(lead)`. Every write path goes through `LeadMapper.toCompanion`,
+and a test asserts the SQL text search equals the engine's for the same rows.
+
+**Cascades.** Deleting a lead removes its contact points, sources, social links,
+tags and list memberships. Deleting a list removes only its memberships; the
+leads stay saved. `deleteAllSaved` deletes leads (and thus every membership) but
+keeps the empty lists.
+
+### 15.4 Migration procedure
+
+Schema version 1 lives in `lib/data/db/app_database.dart`; every later change is
+one `DbMigration` step in `dbMigrations`:
+
+1. Change the table (or add one) and raise `AppDatabase.currentSchemaVersion`.
+2. Add a `DbMigration(from: n, to: n + 1, describe: '…', apply: (db, m) async { … })`
+   to `dbMigrations`. `migrationApplies` decides which steps run for an upgrade.
+3. Regenerate: `dart run build_runner build --delete-conflicting-outputs`.
+4. Add a test to `test/data/db/migration_test.dart` in the shape of *a v1 file
+   reopens with its data*: create the old file, insert a row, reopen with the new
+   build, assert the row survived and the new column has its default.
+
+The harness today proves the v1 → v1 no-op, that a v1 file reopens with its rows,
+`user_version` and `PRAGMA foreign_keys = 1`, and that the selection rule takes
+only the steps inside the upgraded range.
