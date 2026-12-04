@@ -34,13 +34,10 @@ void main() {
 
   test('v1 to v1 is an empty migration', () async {
     expect(dbMigrations, isEmpty);
-    expect(
-      <DbMigration>[
-        for (final DbMigration step in dbMigrations)
-          if (migrationApplies(step, from: 1, to: 1)) step,
-      ],
-      isEmpty,
-    );
+    expect(<DbMigration>[
+      for (final DbMigration step in dbMigrations)
+        if (migrationApplies(step, from: 1, to: 1)) step,
+    ], isEmpty);
 
     final AppDatabase db = AppDatabase.memory();
     addTearDown(db.close);
@@ -50,19 +47,23 @@ void main() {
 
   test('a v1 file reopens with its data and its user_version', () async {
     final AppDatabase db = await openV1();
-    await db.into(db.leads).insert(
-      LeadsCompanion.insert(
-        id: 'lead-1',
-        name: 'Café Müller',
-        discoveredAt: DateTime.utc(2026, 1, 2).millisecondsSinceEpoch,
-        savedAt: Value<int>(DateTime.utc(2026, 1, 3).millisecondsSinceEpoch),
-        status: const Value<int>(2),
-        note: const Value<String>('call back'),
-        signature: const Value<String>('phone:1234567890'),
-        searchText: const Value<String>('cafe muller'),
-        nameFold: const Value<String>('cafe muller'),
-      ),
-    );
+    await db
+        .into(db.leads)
+        .insert(
+          LeadsCompanion.insert(
+            id: 'lead-1',
+            name: 'Café Müller',
+            discoveredAt: DateTime.utc(2026, 1, 2).millisecondsSinceEpoch,
+            savedAt: Value<int>(
+              DateTime.utc(2026, 1, 3).millisecondsSinceEpoch,
+            ),
+            status: const Value<int>(2),
+            note: const Value<String>('call back'),
+            signature: const Value<String>('phone:1234567890'),
+            searchText: const Value<String>('cafe muller'),
+            nameFold: const Value<String>('cafe muller'),
+          ),
+        );
     await db.close();
 
     final AppDatabase reopened = await openV1();
@@ -109,26 +110,31 @@ void main() {
     final AppDatabase db = AppDatabase.memory();
     addTearDown(db.close);
 
-    await db.into(db.leads).insert(
-      LeadsCompanion.insert(
-        id: 'lead-2',
-        name: 'Cascade Cafe',
-        discoveredAt: 0,
-      ),
-    );
-    await db.into(db.tags).insert(
-      TagsCompanion.insert(leadId: 'lead-2', tag: 'Hot', tagKey: 'hot'),
-    );
-    await db.into(db.contactPoints).insert(
-      ContactPointsCompanion.insert(
-        leadId: 'lead-2',
-        kind: 'phone',
-        value: '+91 79 4002 1188',
-      ),
-    );
+    await db
+        .into(db.leads)
+        .insert(
+          LeadsCompanion.insert(
+            id: 'lead-2',
+            name: 'Cascade Cafe',
+            discoveredAt: 0,
+          ),
+        );
+    await db
+        .into(db.tags)
+        .insert(
+          TagsCompanion.insert(leadId: 'lead-2', tag: 'Hot', tagKey: 'hot'),
+        );
+    await db
+        .into(db.contactPoints)
+        .insert(
+          ContactPointsCompanion.insert(
+            leadId: 'lead-2',
+            kind: 'phone',
+            value: '+91 79 4002 1188',
+          ),
+        );
 
-    await (db.delete(db.leads)..where((Leads t) => t.id.equals('lead-2')))
-        .go();
+    await (db.delete(db.leads)..where((Leads t) => t.id.equals('lead-2'))).go();
 
     expect(await db.select(db.tags).get(), isEmpty);
     expect(await db.select(db.contactPoints).get(), isEmpty);

@@ -233,17 +233,13 @@ abstract final class LeadMapper {
   static List<LeadSourcesCompanion> sourceCompanions(Lead lead) {
     return <LeadSourcesCompanion>[
       for (final LeadSource source in lead.sources)
-        LeadSourcesCompanion.insert(
-          leadId: lead.id,
-          source: source.index,
-        ),
+        LeadSourcesCompanion.insert(leadId: lead.id, source: source.index),
     ];
   }
 
   static List<SocialLinksCompanion> socialCompanions(Lead lead) {
     return <SocialLinksCompanion>[
-      for (final MapEntry<LeadSource, String> entry
-          in lead.socialLinks.entries)
+      for (final MapEntry<LeadSource, String> entry in lead.socialLinks.entries)
         SocialLinksCompanion.insert(
           leadId: lead.id,
           source: entry.key.index,
