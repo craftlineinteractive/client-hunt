@@ -154,6 +154,25 @@ void main() {
     expect(find.widgetWithText(AppChip, 'New 42'), findsOneWidget);
   });
 
+  testWidgets('below 360 dp the select-all label stays readable', (
+    WidgetTester tester,
+  ) async {
+    // B9 saw "Sel…"; the short label is shown instead, while the accessible
+    // name stays the full "Select all".
+    await pumpSaved(tester, size: const Size(320, 800));
+    final Finder label = find.byKey(const Key('saved-select-all-label'));
+    expect(tester.widget<Text>(label).data, SavedStrings.allChip);
+    expect(find.bySemanticsLabel(SavedStrings.selectAll), findsWidgets);
+  });
+
+  testWidgets('from 360 dp the select-all label is the full one', (
+    WidgetTester tester,
+  ) async {
+    await pumpSaved(tester);
+    final Finder label = find.byKey(const Key('saved-select-all-label'));
+    expect(tester.widget<Text>(label).data, SavedStrings.selectAll);
+  });
+
   testWidgets('tapping a card opens Lead Detail with its id', (
     WidgetTester tester,
   ) async {

@@ -542,6 +542,10 @@ class _SavedPageState extends ConsumerState<SavedPage> {
         state.leads.isNotEmpty &&
         state.leads.every((Lead lead) => state.selectedIds.contains(lead.id));
     final int extraFilters = state.query.extraFilterCount;
+    // Under 360 dp the full label ellipsised to "Sel…"; the short label keeps
+    // it readable while the semantics label below stays "Select all".
+    final bool useShortSelectAllLabel =
+        MediaQuery.sizeOf(context).width < 360;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
@@ -578,7 +582,10 @@ class _SavedPageState extends ConsumerState<SavedPage> {
                         const SizedBox(width: AppSpacing.xs),
                         Flexible(
                           child: Text(
-                            SavedStrings.selectAll,
+                            useShortSelectAllLabel
+                                ? SavedStrings.allChip
+                                : SavedStrings.selectAll,
+                            key: const Key('saved-select-all-label'),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: AppTypography.labelMd.copyWith(
