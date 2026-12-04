@@ -2347,3 +2347,134 @@ accepted one: it stops the next session from re-running the same evaluation.
 
 **Not done here.** B2 researches no packages and adds no dependency. It only records the policy so prompt D
 starts from it.
+## 14. B9 stabilisation decisions
+
+These are the decisions prompt B9 made; later prompts build on them.
+
+- **One defaults source.** `effectiveDefaultFiltersProvider` is the only value Home
+  starts from, Filters resets to, and both the Home badge and the Filters caption
+  count deviations against. `test/features/filters/filter_count_parity_test.dart`
+  enforces it over 30+ filter combinations, so Home and Results can never count
+  against different defaults.
+- **One deviation count.** `SearchFilters.deviationCount` is the only comparison;
+  no screen recomputes it.
+- **The integration suite is the on-device regression check.**
+  `integration_test/app_smoke_test.dart` holds the eight flows; `flutter test
+  integration_test -d <device>` runs them. It needs a debug build and a device.
+- **adb is only for what integration tests cannot do**: system settings (dark mode,
+  font scale, display size), rotation, system back, process death and logcat. It is
+  never the way a flow asserts UI state.
+
+### 14.1 The Home Filters button (B9 finding, resolved here)
+
+**What B9 reported:** tapping the "Filters" control on Home toggled a quick filter
+chip instead of opening the Filters screen.
+
+**What it actually was: a real defect, not a bad tap.** Measured with `uiautomator`
+on the emulator (Pixel 6 Pro, 1440×3120 @ 560 dpi → 411 dp), before the fix:
+
+| Width | Filters node bounds (px) | Size | Quick chips inside it |
+|---|---|---|---|
+| 411 dp | `[56,1787][1384,1955]` | 1328×168 px = 380×48 dp | Email `[56,1801][315,1941]`, Phone `[336,1801][619,1941]`, Website `[640,1801][965,1941]` all inside |
+| 360 dp | `[56,1769][1204,1937]` | 1148×168 px | same three, inside |
+| 320 dp | `[56,1867][1064,2035]` | 1008×168 px | same three, inside |
+
+The Filters control's accessibility node took the **whole row**, so the centre of the
+node (what an accessibility tool, TalkBack or `adb shell input tap` aims at) sat over
+the Phone/Website chips. A tap there toggled a chip, exactly as B9 saw.
+
+**Root cause.** The button's `Semantics` node merged into the row and then inherited
+the row's bounds; two causes contributed: `Semantics` was not a container, and the
+button's own content was wrapped in an expanding `Center` inside the row.
+
+**Fix.** `Semantics(container: true, …)` gives the button its own node, and the
+expanding `Center` was replaced by a pass-through `SizedBox`, so the button's target
+is its own 48 dp pill. After the fix, measured the same way:
+
+| Width | Filters node bounds (px) | Size | Nearest chip right edge |
+|---|---|---|---|
+| 411 dp | `[1097,1787][1384,1955]` | 287×168 px = 82×48 dp | Website ends at 965 px — clear |
+| 360 dp | `[917,1769][1204,1937]` | 287×168 px | Website ends at 889 px — clear |
+| 320 dp | `[777,1867][1064,2035]` | 287×168 px | Website ends at 749 px — clear |
+
+No hit areas overlap, and the button keeps a full 48 dp target. The button is already
+visually distinct from a toggle chip — it is always outlined and carries the tune icon
+plus the count badge, while a quick chip fills when selected — so no visual change was
+needed.
+
+**Regression tests** (`test/features/home/home_page_test.dart`):
+
+- *the Filters button never overlaps a quick filter chip* — at 320, 360 and 411 dp,
+  asserts each chip's rect does not overlap the button's, the button stays ≥ 48 px
+  tall, then taps the **centre of the button** (the tap the device run made) and
+  asserts Filters opened and no quick chip toggled.
+- *the Filters button opens Filters and toggles no chip* — taps the button, asserts
+  the Filters screen and that no badge appeared on return.
+
+Verified again on the emulator after the fix: a tap at the button's own centre
+(1240, 1871) opened Filters, and the saved default chips (email, phone) were
+unchanged.
+
+### 14.2 Saved select-all label at 320 dp
+
+B9 saw the label ellipsised to "Sel…". Below 360 dp the toolbar now shows the short
+label "All" (`SavedStrings.allChip`) while the semantics label stays "Select all", so
+the accessible name never shortens. Covered by *below 360 dp the select-all label stays
+readable* and *from 360 dp the select-all label is the full one* in
+`test/features/saved/saved_page_test.dart`.
+
+## 15. Local database (prompt C1)
+
+### 15.1 Package decisions
+
+Candidates checked live on pub.dev (December 2026), not from memory:
+
+| Package | Version / published | Publisher, license | Platforms | Relational (joins, GROUP BY) | Typed queries | Reactive watch | Migrations | In-memory on host (Windows) | Native lib in the APK | 16 KB pages |
+|---|---|---|---|---|---|---|---|---|---|---|
+| **drift** | **2.35.4**, 3 weeks ago | simonbinder.eu, MIT, Flutter Favorite, 2.4k likes | Android, iOS, Linux, macOS, Windows, web | Yes (SQL) | Yes (codegen) | Yes (`watch()`) | Yes, first-class: schema versions, generated helpers, `drift_dev schema` tooling, migration tests | Yes, `NativeDatabase.memory()` on the VM | SQLite through `package:sqlite3` 3.x | Yes: SQLite ≥ 3.48 and the 3.x `sqlite3` native library are 16 KB aligned; verified on the built `.so`, not assumed |
+| sqflite | 2.4.6, 2 weeks ago | tekartik.com, BSD, 5.5k likes | Android, iOS, macOS (desktop via `sqflite_common_ffi`, web experimental) | Yes (raw SQL) | No, raw `Map` rows | No reactive streams | Manual `onUpgrade` SQL only, no test harness | Yes, via `sqflite_common_ffi` | Uses the platform SQLite (no bundled `.so`) | Inherited from the OS SQLite — fine, nothing of ours to align |
+| sembast | 3.10.1, 3 weeks ago | tekartik.com, BSD, 1.1k likes | Android, iOS, Linux, macOS, Windows, web | **No** — document store, no joins, no GROUP BY | No, map documents | Yes | Manual, key-based only | Yes | No native library | Not applicable |
+| objectbox | 5.3.2, May 2026 | commercial vendor, Apache | Android, iOS, Linux, macOS, Windows (**no web**) | **No** SQL joins; links/relations only | Yes (codegen) | Yes | Model versions, in-place | No (needs the native library per host) | ~2–3 MB per ABI | Must be checked per ABI; not verified here |
+| isar | 3.1.0+1, April 2023 | dormant, no stable release since 2023 | Android, iOS, desktop | **No** — object store, no SQL joins | Yes (codegen) | Yes | Schema version, manual | No | Per ABI | Unmaintained, not verified |
+| isar_community | 3.3.2 | community fork, Apache | Android, iOS, Linux, macOS, Windows, **no web** | Same as isar | Yes | Yes | Manual | No | Per ABI | Not verified |
+
+**Decision: `drift` 2.35.4**, with `drift_dev` 2.35.4 (dev dependency),
+`build_runner` for code generation, `path` to build the database file path and
+`path_provider` for the app documents directory. `sqlite3` 3.x arrives as drift's own
+dependency and supplies the native library on Android, so `sqlite3_flutter_libs` is not
+added — that package is end-of-life (`0.6.0+eol`: "update to version 3.x of
+package:sqlite3 instead").
+
+**Why drift:** it is the only candidate that meets every requirement at once —
+relational SQL with joins and GROUP BY (the facet counts are one query, not a filter in
+Dart), transactions, reactive streams, typed queries and first-class migrations with a
+test harness, plus an in-memory database that runs on the host with `flutter test`.
+sembast and isar fail the relational requirement outright; objectbox is a commercial
+object store with no web target and a large native library; sqflite qualifies
+relationally but has no typed queries, no reactive streams and no migration tooling, so
+the parity rule and the watch streams would have to be handwritten in raw SQL.
+
+**Risk:** code generation adds `build_runner` and generated `*.g.dart` files to the
+build (committed, so a fresh checkout compiles without running the generator), and
+drift's native SQLite adds roughly 1–2 MB per ABI to the APK — measured in section
+15.6.
+
+**Regenerate after changing a table** (single command):
+
+```bash
+dart run build_runner build --delete-conflicting-outputs
+```
+
+### 15.2 Conscious decisions
+
+- **Encryption at rest: not added.** The stored data is public business contact
+  details (name, address, phone, email, website) plus the user's own notes and
+  follow-ups. `sqlcipher` would add weight, a second native library and a key
+  lifecycle to manage for data that is not secret, so this is a deliberate "no".
+- **Key-value storage for C2:** `shared_preferences` 2.5.6 (flutter.dev, BSD) with
+  the `SharedPreferencesAsync` API (the legacy `SharedPreferences` API is documented
+  as deprecated). Settings, the subscription cache, quota, export preferences,
+  density and ad counters are in memory until C2; they do not need the relational
+  store.
+- **Notifications in C2:** `flutter_local_notifications` is the package to evaluate
+  then (reminder scheduling with time zones). It is **not** added now.
