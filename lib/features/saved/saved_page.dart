@@ -12,6 +12,7 @@ import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/utils/relative_time.dart';
+import '../../data/db/saved_data_repair.dart';
 import '../../domain/entitlements/feature_gate.dart';
 import '../../domain/leads/crm_rules.dart';
 import '../../domain/models/models.dart';
@@ -320,6 +321,9 @@ class _SavedPageState extends ConsumerState<SavedPage> {
   // ---------------------------------------------------------------------------
 
   Widget _body(SavedState state, SavedController controller, AppColors colors) {
+    if (state.phase == SavedPhase.failed) {
+      return _storeFailedState();
+    }
     final bool showSelectionBar = state.selectedIds.isNotEmpty;
     return CustomScrollView(
       slivers: <Widget>[
@@ -544,8 +548,7 @@ class _SavedPageState extends ConsumerState<SavedPage> {
     final int extraFilters = state.query.extraFilterCount;
     // Under 360 dp the full label ellipsised to "Sel…"; the short label keeps
     // it readable while the semantics label below stays "Select all".
-    final bool useShortSelectAllLabel =
-        MediaQuery.sizeOf(context).width < 360;
+    final bool useShortSelectAllLabel = MediaQuery.sizeOf(context).width < 360;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
@@ -674,6 +677,53 @@ class _SavedPageState extends ConsumerState<SavedPage> {
         ),
       ),
     );
+  }
+
+  /// The store would not open: one calm explanation, two ways out.
+  Widget _storeFailedState() {
+    return Center(
+      child: SingleChildScrollView(
+        child: EmptyState(
+          icon: AppIcons.warning,
+          title: SavedStrings.storeFailedTitle,
+          body: SavedStrings.storeFailedBody,
+          actionLabel: SavedStrings.tryAgainAction,
+          onAction: _retryStore,
+          secondaryActionLabel: SavedStrings.resetSavedAction,
+          onSecondaryAction: _confirmResetStore,
+        ),
+      ),
+    );
+  }
+
+  /// Throws the database handle away and rebuilds the screen.
+  void _retryStore() {
+    unawaited(SavedDataRepair(ref).retry());
+    ref.invalidate(savedControllerProvider);
+  }
+
+  Future<void> _confirmResetStore() async {
+    final Object? answer = await showAppDialog(
+      context,
+      title: SavedStrings.resetSavedTitle,
+      body: SavedStrings.resetSavedBody,
+      actions: const <AppDialogAction>[
+        AppDialogAction(label: CommonStrings.cancel),
+        AppDialogAction(
+          label: SavedStrings.resetSavedAction,
+          style: AppDialogActionStyle.primary,
+          value: true,
+        ),
+      ],
+    );
+    if (answer != true || !mounted) {
+      return;
+    }
+    await SavedDataRepair(ref).reset();
+    if (!mounted) {
+      return;
+    }
+    ref.invalidate(savedControllerProvider);
   }
 
   Widget _emptyState(SavedState state, SavedController controller) {

@@ -10,9 +10,10 @@ import '../../domain/saved/saved.dart';
 /// switches and route pushes inside the session, not an app restart.
 enum SavedDensity { comfortable, compact }
 
-/// The two phases the screen can be in. Loading shows four skeleton cards; loaded
-/// always shows either leads or one of the three empty states.
-enum SavedPhase { loading, loaded }
+/// The phases the screen can be in. Loading shows four skeleton cards; loaded
+/// always shows either leads or one of the three empty states; failed shows the
+/// "we couldn't open your saved data" state with Try again and Reset.
+enum SavedPhase { loading, loaded, failed }
 
 /// Everything the Saved screen renders, in one immutable object.
 ///

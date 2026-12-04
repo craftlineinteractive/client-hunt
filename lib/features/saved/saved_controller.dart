@@ -650,11 +650,19 @@ class SavedController extends Notifier<SavedState> {
     _savedSubscription?.cancel();
     _savedSubscription = _repository
         .watchSaved(query)
-        .listen(
-          _onSnapshot,
-          onError: (Object error) =>
-              debugPrint('[saved] snapshot failed: $error'),
-        );
+        .listen(_onSnapshot, onError: _onStoreError);
+  }
+
+  /// The store could not be read (it would not open, or a migration failed).
+  ///
+  /// The screen replaces its list with a calm failure state; nothing is
+  /// cleared, so a retry can still succeed.
+  void _onStoreError(Object error) {
+    debugPrint('[saved] snapshot failed: $error');
+    if (_disposed) {
+      return;
+    }
+    _set(state.copyWith(phase: SavedPhase.failed));
   }
 
   void _onSnapshot(SavedSnapshot snapshot) {

@@ -543,6 +543,19 @@ abstract final class SavedStrings {
   static const String tagSuggestions = 'Your tags';
   static const String removeFromListAction = 'Remove from this list';
 
+  // Store failure. Shown when the database cannot be opened.
+  static const String storeFailedTitle =
+      'We couldn\u2019t open your saved data.';
+  static const String storeFailedBody =
+      'Your saved leads are kept on this device. Try again, or reset the saved '
+      'data if the problem continues.';
+  static const String tryAgainAction = 'Try again';
+  static const String resetSavedAction = 'Reset saved data';
+  static const String resetSavedTitle = 'Reset saved data?';
+  static const String resetSavedBody =
+      'This deletes every saved lead, note, tag, list and recent search on this '
+      'device, then starts with an empty store. It can\u2019t be undone.';
+
   // Empty states.
   static const String emptyTitle = 'Nothing saved yet';
   static const String emptyBody =

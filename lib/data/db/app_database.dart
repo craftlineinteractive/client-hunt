@@ -46,6 +46,20 @@ class AppDatabase extends _$AppDatabase {
   /// A database backed by [file], used by the app and by the persistence flow.
   AppDatabase.file(File file) : super(NativeDatabase(file));
 
+  /// The app's database, opened on the first query rather than at startup.
+  ///
+  /// `LazyDatabase` defers the file open (and the documents-directory lookup)
+  /// until the first statement, so `main` never waits for storage. A failure to
+  /// open surfaces on that first query, which the repository turns into a
+  /// `RepositoryException` and the Saved screen shows as its failure state.
+  AppDatabase.lazy()
+    : super(
+        LazyDatabase(() async {
+          final Directory dir = await getApplicationDocumentsDirectory();
+          return NativeDatabase(File(p.join(dir.path, AppDatabase.fileName)));
+        }),
+      );
+
   /// The schema version this build writes.
   static const int currentSchemaVersion = 1;
 
@@ -80,20 +94,34 @@ class AppDatabase extends _$AppDatabase {
   /// `leads.status` and `leads.reminder_at` are declared `.indexed()`; these
   /// cover the lookups the Saved screen makes.
   Future<void> _createIndexes() async {
-    await customStatement('CREATE INDEX IF NOT EXISTS leads_signature_idx '
-        'ON leads (signature)');
-    await customStatement('CREATE INDEX IF NOT EXISTS leads_saved_at_idx '
-        'ON leads (saved_at)');
-    await customStatement('CREATE UNIQUE INDEX IF NOT EXISTS lists_name_key_idx '
-        'ON lists (name_key)');
-    await customStatement('CREATE INDEX IF NOT EXISTS search_history_at_idx '
-        'ON search_history (created_at)');
-    await customStatement('CREATE INDEX IF NOT EXISTS list_members_lead_idx '
-        'ON list_members (lead_id)');
-    await customStatement('CREATE INDEX IF NOT EXISTS tags_lead_idx '
-        'ON tags (lead_id)');
-    await customStatement('CREATE INDEX IF NOT EXISTS contact_points_lead_idx '
-        'ON contact_points (lead_id)');
+    await customStatement(
+      'CREATE INDEX IF NOT EXISTS leads_signature_idx '
+      'ON leads (signature)',
+    );
+    await customStatement(
+      'CREATE INDEX IF NOT EXISTS leads_saved_at_idx '
+      'ON leads (saved_at)',
+    );
+    await customStatement(
+      'CREATE UNIQUE INDEX IF NOT EXISTS lists_name_key_idx '
+      'ON lists (name_key)',
+    );
+    await customStatement(
+      'CREATE INDEX IF NOT EXISTS search_history_at_idx '
+      'ON search_history (created_at)',
+    );
+    await customStatement(
+      'CREATE INDEX IF NOT EXISTS list_members_lead_idx '
+      'ON list_members (lead_id)',
+    );
+    await customStatement(
+      'CREATE INDEX IF NOT EXISTS tags_lead_idx '
+      'ON tags (lead_id)',
+    );
+    await customStatement(
+      'CREATE INDEX IF NOT EXISTS contact_points_lead_idx '
+      'ON contact_points (lead_id)',
+    );
   }
 
   /// Deletes every saved lead, list membership and list, and every search. Used
@@ -226,7 +254,8 @@ class ContactPoints extends Table {
   IntColumn get phoneKind => integer().nullable()();
 
   /// Email-only flags.
-  BoolColumn get emailRoleBased => boolean().withDefault(const Constant(false))();
+  BoolColumn get emailRoleBased =>
+      boolean().withDefault(const Constant(false))();
   BoolColumn get emailDisposable =>
       boolean().withDefault(const Constant(false))();
   BoolColumn get emailDomainHasMx =>

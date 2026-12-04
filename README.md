@@ -68,3 +68,29 @@ running the generator. Regenerate after changing a table in
 ```bash
 dart run build_runner build --delete-conflicting-outputs
 ```
+
+### Persistence status
+
+| State | Where it lives | Persisted |
+|---|---|---|
+| Saved leads: identity, contacts, sources, social links | SQLite tables `leads`, `contact_points`, `lead_sources`, `social_links` | Yes (C1) |
+| CRM fields: status, tags, note, follow-up date | `leads` and `tags` | Yes (C1) |
+| Lists and membership | `lists`, `list_members` | Yes (C1) |
+| Recent searches | `search_history` | Yes (C1) |
+| Settings, card density, export preferences | memory (`FakeSettingsRepository`, `SavedState.density`) | No — scheduled for C2 |
+| Subscription cache, search quota, ad counters | memory (fakes) | No — scheduled for C2 |
+| Follow-up reminders as notifications | not implemented | C2 |
+| Search-session results | `LeadSession` in memory | Never: unsaved results are not part of the store |
+
+Only leads the user saved are written. The app opens the database on first use
+(`AppDatabase.lazy()`), so startup never waits for storage; if it cannot open, the
+Saved tab shows "We couldn\u2019t open your saved data." with Try again and Reset
+saved data.
+
+### Backups
+
+The database is excluded from Android cloud backup and device-to-device transfer
+in `android/app/src/main/res/xml/data_extraction_rules.xml` (Android 12+) and
+`android/app/src/main/res/xml/backup_rules.xml` (Android 11 and lower), including
+the `-wal` and `-shm` side files. **The privacy policy must state that saved
+leads are stored only on the device and are excluded from backups.**

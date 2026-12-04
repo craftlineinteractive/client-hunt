@@ -1,7 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/router/app_router.dart';
+import '../data/db/app_database.dart';
+import '../data/db/db_lead_repository.dart';
+import '../data/db/db_search_history_repository.dart';
 import '../data/fake/fake.dart';
 import '../domain/ads/ad_coordinator.dart';
 import '../domain/ads/ad_policy.dart';
@@ -16,6 +21,7 @@ import '../domain/settings/ad_privacy_service.dart';
 import '../domain/settings/app_info_service.dart';
 import '../domain/settings/store_actions.dart';
 import '../domain/subscription/subscription_status.dart';
+import 'app_environment.dart';
 
 /// **The provider graph — the seam between UI and data.**
 ///
@@ -54,16 +60,41 @@ final Provider<LeadSearchEngine> leadSearchEngineProvider =
       );
     });
 
+/// Which store this build uses. The only place the choice is made.
+final Provider<AppEnvironment> appEnvironmentProvider =
+    Provider<AppEnvironment>((Ref ref) => AppEnvironment.forBuild());
+
+/// The app database: one lazy instance for the app's lifetime.
+///
+/// Creating it does no I/O; the file opens on the first query, so startup never
+/// waits for storage. Tests that want a real store override this with their own
+/// `AppDatabase.memory()`.
+final Provider<AppDatabase> appDatabaseProvider = Provider<AppDatabase>((
+  Ref ref,
+) {
+  final AppDatabase database = AppDatabase.lazy();
+  ref.onDispose(() => unawaited(database.close()));
+  return database;
+});
+
 /// Saved leads and lists.
 final Provider<LeadRepository> leadRepositoryProvider =
     Provider<LeadRepository>((Ref ref) {
-      return FakeLeadRepository(data: ref.watch(dummyDataSetProvider));
+      if (!ref.watch(appEnvironmentProvider).usesDatabase) {
+        return FakeLeadRepository(data: ref.watch(dummyDataSetProvider));
+      }
+      return DbLeadRepository(ref.watch(appDatabaseProvider));
     });
 
 /// Recent searches.
 final Provider<SearchHistoryRepository> searchHistoryRepositoryProvider =
     Provider<SearchHistoryRepository>((Ref ref) {
-      return FakeSearchHistoryRepository(data: ref.watch(dummyDataSetProvider));
+      if (!ref.watch(appEnvironmentProvider).usesDatabase) {
+        return FakeSearchHistoryRepository(
+          data: ref.watch(dummyDataSetProvider),
+        );
+      }
+      return DbSearchHistoryRepository(ref.watch(appDatabaseProvider));
     });
 
 /// App settings.
