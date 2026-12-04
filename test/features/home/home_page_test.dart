@@ -416,4 +416,85 @@ void main() {
       );
     }
   });
+
+  testWidgets('the Filters button never overlaps a quick filter chip', (
+    WidgetTester tester,
+  ) async {
+    // Task 1 of C1: the B9 device run tapped the Filters button and a quick
+    // filter chip toggled instead, so the button's tap target must not cover
+    // the chips at any of the three widths the prompt measures.
+    for (final double width in <double>[320, 360, 411]) {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+      appRouter.go(AppRoutes.search);
+      await pumpHome(tester, size: Size(width, 1400));
+
+      final Rect filters = tester.getRect(
+        find.byKey(const Key('home-filters-button')),
+      );
+      for (final String label in <String>[
+        ResultsStrings.filterEmail,
+        ResultsStrings.filterPhone,
+        ResultsStrings.filterWebsite,
+      ]) {
+        final Finder chip = find.text(label);
+        await tester.ensureVisible(chip);
+        await tester.pump();
+        expect(
+          tester.getRect(chip).overlaps(filters),
+          isFalse,
+          reason: '$label overlaps the Filters target at $width dp',
+        );
+      }
+      expect(
+        filters.height,
+        greaterThanOrEqualTo(48),
+        reason: 'The Filters target shrank below 48 px at $width dp',
+      );
+
+      // Tap the centre of the button the way the device run did: with the old
+      // full-row hit box this landed on a quick chip instead.
+      await tester.tapAt(filters.center);
+      await tester.pumpAndSettle();
+      expect(
+        find.text(FiltersStrings.contact),
+        findsOneWidget,
+        reason: 'The Filters centre did not open Filters at $width dp',
+      );
+      appRouter.pop();
+      await tester.pumpAndSettle();
+      final Finder badge = find.descendant(
+        of: find.byKey(const Key('home-filters-button')),
+        matching: find.text('1'),
+      );
+      expect(
+        badge,
+        findsNothing,
+        reason: 'A quick filter toggled at $width dp',
+      );
+    }
+  });
+
+  testWidgets('the Filters button opens Filters and toggles no chip', (
+    WidgetTester tester,
+  ) async {
+    await pumpHome(tester);
+
+    final Finder badge = find.descendant(
+      of: find.byKey(const Key('home-filters-button')),
+      matching: find.text('1'),
+    );
+    expect(badge, findsNothing);
+
+    await tester.tap(find.byKey(const Key('home-filters-button')));
+    await tester.pumpAndSettle();
+
+    expect(find.text(FiltersStrings.contact), findsOneWidget);
+
+    // Filters is closed with its own close button, not a back arrow.
+    appRouter.pop();
+    await tester.pumpAndSettle();
+    expect(badge, findsNothing);
+    expect(find.text(HomeStrings.question), findsOneWidget);
+  });
 }

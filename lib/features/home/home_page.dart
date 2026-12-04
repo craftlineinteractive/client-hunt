@@ -1113,6 +1113,7 @@ class _FiltersButton extends StatelessWidget {
         : '${HomeStrings.filtersChip}, $activeCount';
 
     return Semantics(
+      container: true,
       button: true,
       label: semantics,
       child: Tooltip(
@@ -1127,7 +1128,11 @@ class _FiltersButton extends StatelessWidget {
             highlightColor: colors.overlayHover,
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
-              child: Center(
+              // Sized to the pill, not the row: a Center or an Align here
+              // expands to the full width and its tap target swallows the
+              // quick filters. SizedBox with no size passes the constraints
+              // straight through.
+              child: SizedBox(
                 child: Container(
                   height: 40,
                   padding: const EdgeInsets.symmetric(
