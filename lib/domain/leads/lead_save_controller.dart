@@ -39,14 +39,15 @@ class LeadSaveController {
   /// Re-saving an already saved lead is a plain write (the CRM data is kept by
   /// the caller's copy), so it never consumes another slot.
   Future<LeadSaveOutcome> save(Lead lead) async {
-    if (!lead.isSaved) {
-      final int savedCount = await repository.savedCount();
-      if (!gate.canSaveMore(savedCount)) {
-        return LeadSaveOutcome.limitReached;
-      }
-    }
-    await repository.saveLead(lead);
-    return LeadSaveOutcome.saved;
+    // One atomic call: the count check and the insert happen together in the
+    // repository, so two quick saves at the cap cannot both succeed.
+    final LeadSaveResult result = await repository.saveIfBelowLimit(
+      lead,
+      gate.entitlements.maxSavedLeads,
+    );
+    return result == LeadSaveResult.limitReached
+        ? LeadSaveOutcome.limitReached
+        : LeadSaveOutcome.saved;
   }
 
   /// Saves an unsaved lead before a CRM edit; a no-op when it is already saved.

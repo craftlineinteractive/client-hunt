@@ -115,6 +115,20 @@ class FakeLeadRepository implements LeadRepository {
   }
 
   @override
+  Future<LeadSaveResult> saveIfBelowLimit(Lead lead, int? maxSaved) async {
+    await _pause();
+    if (_saved.containsKey(lead.id)) {
+      _store(lead);
+      return LeadSaveResult.alreadySaved;
+    }
+    if (maxSaved != null && _saved.length >= maxSaved) {
+      return LeadSaveResult.limitReached;
+    }
+    _store(lead);
+    return LeadSaveResult.saved;
+  }
+
+  @override
   Future<List<Lead>> saveMany(Iterable<Lead> leads) async {
     await _pause();
     return <Lead>[for (final Lead lead in leads) _store(lead)];

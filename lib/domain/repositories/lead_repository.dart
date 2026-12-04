@@ -39,6 +39,22 @@ class BulkResult {
   String toString() => 'BulkResult(changed: $changed, skipped: $skipped)';
 }
 
+/// What [LeadRepository.saveIfBelowLimit] did.
+///
+/// [alreadySaved] means the lead was already in the store, so the check did not
+/// consume a slot (the row is updated with the caller's copy).
+/// [limitReached] means the store was full and **nothing was written**.
+enum LeadSaveResult {
+  /// A new lead was stored.
+  saved,
+
+  /// The lead was already saved; its row was updated.
+  alreadySaved,
+
+  /// The cap was reached; the store is unchanged.
+  limitReached,
+}
+
 /// A partial CRM update.
 ///
 /// Sent to [LeadRepository.updateLead]; every field is optional so the UI can
@@ -100,8 +116,23 @@ abstract interface class LeadRepository {
   /// when the id is unknown.
   Future<Lead?> getLead(String id);
 
+  /// Saves a lead **only if** the store has room for it.
+  ///
+  /// The count check and the write are one atomic operation, so two saves
+  /// started at the same moment at 49 of 50 can never both succeed: exactly one
+  /// gets [LeadSaveResult.saved] and the other [LeadSaveResult.limitReached].
+  /// A lead that is already saved is updated and counted as
+  /// [LeadSaveResult.alreadySaved], so re-saving never consumes a slot.
+  ///
+  /// [maxSaved] is the plan's cap; null means unlimited.
+  Future<LeadSaveResult> saveIfBelowLimit(Lead lead, int? maxSaved);
+
   /// Saves (or re-saves) a lead and returns the stored copy with `isSaved` and
   /// `savedAt` set.
+  ///
+  /// Unconditional. For the data layer, the debug seeder and tests only:
+  /// screens go through `LeadSaveController`, which uses [saveIfBelowLimit] so
+  /// the plan's cap cannot be exceeded.
   Future<Lead> saveLead(Lead lead);
 
   /// Saves several leads, preserving order.
