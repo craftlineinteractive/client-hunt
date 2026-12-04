@@ -13,6 +13,7 @@ import '../core/theme/app_radius.dart';
 import '../core/theme/app_spacing.dart';
 import '../core/theme/app_typography.dart';
 import '../core/theme/theme_mode_provider.dart';
+import '../data/db/database_seeder.dart';
 import '../data/fake/fake.dart';
 import '../domain/ads/ad_policy.dart';
 import '../domain/entitlements/feature_gate.dart';
@@ -153,20 +154,45 @@ class _DesignGalleryPageState extends ConsumerState<DesignGalleryPage> {
 
   /// Replaces the saved store with the selected debug scenario.
   ///
-  /// Saved count and list count are independent, so Free 0/0, 45 saved with 3
-  /// lists and Pro 1000 saved are all one tap away. The Free/Pro switch is the
-  /// "Pretend Pro subscription" toggle above.
-  void _applySavedPreset() {
-    final LeadRepository repository = ref.read(leadRepositoryProvider);
-    if (repository is! FakeLeadRepository) {
-      return;
-    }
+  /// Works against both backends: the fake's `replaceSaved` in tests, and the
+  /// real database through `DatabaseSeeder`. Seeding deletes what is there, so
+  /// the database path asks first.
+  Future<void> _applySavedPreset() async {
     final List<Lead> leads = DummyData.savedPreset(_savedPreset);
     final List<LeadList> lists = _savedPreset > DummyData.savedLeadTotal
         ? DummyData.largeSavedLists().take(_listPreset).toList()
         : DummyData.listsPreset(_listPreset);
-    repository.replaceSaved(leads: leads, lists: lists);
-    _note('Saved store: ${leads.length} leads, ${lists.length} lists');
+    final LeadRepository repository = ref.read(leadRepositoryProvider);
+    if (repository is FakeLeadRepository) {
+      repository.replaceSaved(leads: leads, lists: lists);
+      _note('Saved store: ${leads.length} leads, ${lists.length} lists');
+      return;
+    }
+    final Object? answer = await showAppDialog(
+      context,
+      title: 'Replace the saved store?',
+      body:
+          'Debug only. Wipes the database, then seeds ${leads.length} leads '
+          'and ${lists.length} lists.',
+      actions: const <AppDialogAction>[
+        AppDialogAction(label: 'Cancel'),
+        AppDialogAction(
+          label: 'Replace',
+          style: AppDialogActionStyle.primary,
+          value: true,
+        ),
+      ],
+    );
+    if (answer != true || !mounted) {
+      return;
+    }
+    await DatabaseSeeder(
+      ref.read(appDatabaseProvider),
+    ).replaceAll(leads: leads, lists: lists);
+    if (!mounted) {
+      return;
+    }
+    _note('Database: ${leads.length} leads, ${lists.length} lists');
   }
 
   /// Opens a sample lead the way Results or Saved would.
@@ -548,7 +574,7 @@ class _DesignGalleryPageState extends ConsumerState<DesignGalleryPage> {
                         isSelected: _savedPreset == count,
                         onTap: () {
                           setState(() => _savedPreset = count);
-                          _applySavedPreset();
+                          unawaited(_applySavedPreset());
                         },
                       ),
                   ],
@@ -571,7 +597,7 @@ class _DesignGalleryPageState extends ConsumerState<DesignGalleryPage> {
                         isSelected: _listPreset == count,
                         onTap: () {
                           setState(() => _listPreset = count);
-                          _applySavedPreset();
+                          unawaited(_applySavedPreset());
                         },
                       ),
                   ],
