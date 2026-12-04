@@ -219,6 +219,30 @@ class SavedSnapshot {
   int get allStatusCount =>
       statusCounts.values.fold(0, (int a, int b) => a + b);
 
+  /// Value equality, so a stream can drop an emission that changed nothing.
+  ///
+  /// A write that matches no row still invalidates the query in SQLite; the
+  /// database repository compares the new snapshot with the previous one and
+  /// stays quiet when they are the same, so listeners never rebuild for a no-op.
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SavedSnapshot &&
+          other.totalSaved == totalSaved &&
+          other.matchedCount == matchedCount &&
+          mapEquals<String, int>(other.listCounts, listCounts) &&
+          mapEquals<LeadStatus, int>(other.statusCounts, statusCounts) &&
+          listEquals<Lead>(other.leads, leads);
+
+  @override
+  int get hashCode => Object.hash(
+    totalSaved,
+    matchedCount,
+    Object.hashAllUnordered(listCounts.entries),
+    Object.hashAllUnordered(statusCounts.entries),
+    Object.hashAll(leads),
+  );
+
   @override
   String toString() =>
       'SavedSnapshot(${leads.length} visible of $totalSaved, '

@@ -194,7 +194,15 @@ abstract final class SavedQueryEngine {
   }
 
   static void _sort(List<Lead> leads, SavedSort sort) {
-    int byName(Lead a, Lead b) => foldText(a.name).compareTo(foldText(b.name));
+    // The name tie-break falls back to the id, so every sort is a total order:
+    // two leads with the same name (or the same rating, date or status) always
+    // come out in the same sequence. The SQL repository orders by `name_fold`
+    // then `id` for the same reason, which is what makes the parity test able to
+    // compare ids position by position.
+    int byName(Lead a, Lead b) {
+      final int byFoldedName = foldText(a.name).compareTo(foldText(b.name));
+      return byFoldedName != 0 ? byFoldedName : a.id.compareTo(b.id);
+    }
 
     int savedAtDesc(Lead a, Lead b) {
       final DateTime? aAt = a.savedAt;

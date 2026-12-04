@@ -11,6 +11,7 @@ export 'export_service.dart';
 export 'lead_repository.dart';
 export 'lead_search_engine.dart';
 export 'quota_repository.dart';
+export 'repository_exception.dart';
 export 'search_history_repository.dart';
 export 'settings_repository.dart';
 export 'share_service.dart';
