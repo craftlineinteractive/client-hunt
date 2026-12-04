@@ -145,6 +145,30 @@ void main() {
   });
 
   group('streams', () {
+    test('a new subscription after a cancel still receives changes', () async {
+      // The Saved screen cancels its stream and subscribes again on every filter
+      // change; the second subscription must see later writes.
+      final StreamSubscription<SavedSnapshot> first = repository
+          .watchSaved(const SavedQuery())
+          .listen((SavedSnapshot _) {});
+      await Future<void>.delayed(const Duration(milliseconds: 60));
+      await first.cancel();
+
+      final List<SavedSnapshot> seen = <SavedSnapshot>[];
+      final StreamSubscription<SavedSnapshot> second = repository
+          .watchSaved(const SavedQuery(sort: SavedSort.nameAZ))
+          .listen(seen.add, onError: (Object _) {});
+      await Future<void>.delayed(const Duration(milliseconds: 60));
+      expect(seen, hasLength(1));
+
+      await repository.saveLead(
+        data.savedLeads.first.copyWith(note: 'after resubscribe'),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+      expect(seen.length, greaterThan(1));
+      await second.cancel();
+    });
+
     test('a no-op write does not emit a second snapshot', () async {
       final Lead member =
           (await repository

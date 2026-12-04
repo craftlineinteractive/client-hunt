@@ -6,6 +6,7 @@ import '../../domain/models/models.dart';
 import '../../domain/repositories/repository_exception.dart';
 import '../../domain/repositories/search_history_repository.dart';
 import 'app_database.dart';
+import 'change_stream.dart';
 
 /// The SQLite implementation of [SearchHistoryRepository].
 ///
@@ -19,17 +20,11 @@ class DbSearchHistoryRepository implements SearchHistoryRepository {
 
   @override
   Stream<List<SearchHistoryEntry>> watchRecent({int limit = 10}) {
-    return _db
-        .customSelect(
-          'SELECT 1 AS one',
-          readsFrom: <ResultSetImplementation<dynamic, dynamic>>{
-            _db.searchHistory,
-          },
-        )
-        .watch()
-        .asyncMap<List<SearchHistoryEntry>>(
-          (List<QueryRow> _) => _recent(limit),
-        );
+    return watchTableChanges<List<SearchHistoryEntry>>(
+      _db,
+      tables: <TableInfo<Table, dynamic>>{_db.searchHistory},
+      read: () => _recent(limit),
+    );
   }
 
   @override

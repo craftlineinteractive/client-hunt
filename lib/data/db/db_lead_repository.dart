@@ -6,6 +6,7 @@ import '../../domain/repositories/lead_repository.dart';
 import '../../domain/repositories/repository_exception.dart';
 import '../../domain/saved/saved.dart';
 import 'app_database.dart';
+import 'change_stream.dart';
 import 'lead_mapper.dart';
 
 /// The SQLite implementation of [LeadRepository].
@@ -36,15 +37,19 @@ class DbLeadRepository implements LeadRepository {
 
   @override
   Stream<SavedSnapshot> watchSaved(SavedQuery query) {
-    return _changes(<ResultSetImplementation<dynamic, dynamic>>{
-      _db.leads,
-      _db.lists,
-      _db.listMembers,
-      _db.tags,
-      _db.contactPoints,
-      _db.leadSources,
-      _db.socialLinks,
-    }).asyncMap<SavedSnapshot>((void _) => _snapshot(query)).distinct();
+    return watchTableChanges<SavedSnapshot>(
+      _db,
+      tables: <TableInfo<Table, dynamic>>{
+        _db.leads,
+        _db.lists,
+        _db.listMembers,
+        _db.tags,
+        _db.contactPoints,
+        _db.leadSources,
+        _db.socialLinks,
+      },
+      read: () => _snapshot(query),
+    );
   }
 
   /// One consistent read: the visible rows and all four counts.
@@ -113,17 +118,20 @@ class DbLeadRepository implements LeadRepository {
 
   @override
   Stream<List<LeadList>> watchLists() {
-    return _changes(<ResultSetImplementation<dynamic, dynamic>>{
-      _db.lists,
-      _db.listMembers,
-    }).asyncMap<List<LeadList>>((void _) => _listRows());
+    return watchTableChanges<List<LeadList>>(
+      _db,
+      tables: <TableInfo<Table, dynamic>>{_db.lists, _db.listMembers},
+      read: _listRows,
+    );
   }
 
   @override
   Stream<List<String>> watchAllTags() {
-    return _changes(<ResultSetImplementation<dynamic, dynamic>>{
-      _db.tags,
-    }).asyncMap<List<String>>((void _) => _tagRows());
+    return watchTableChanges<List<String>>(
+      _db,
+      tables: <TableInfo<Table, dynamic>>{_db.tags},
+      read: _tagRows,
+    );
   }
 
   @override
@@ -806,14 +814,6 @@ class DbLeadRepository implements LeadRepository {
   }
 
   // ---------------------------------------------------------------------------
-
-  /// Re-runs whenever one of [tables] changes.
-  Stream<void> _changes(Set<ResultSetImplementation<dynamic, dynamic>> tables) {
-    return _db
-        .customSelect('SELECT 1 AS one', readsFrom: tables)
-        .watch()
-        .map<void>((List<QueryRow> _) {});
-  }
 
   /// Runs [action] and turns any storage error into a [RepositoryException]
   /// with the user-safe [message].
