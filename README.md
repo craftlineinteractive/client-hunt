@@ -165,17 +165,19 @@ database early:
    notification that launched the app is routed to Lead Detail.
 
 Measured on the emulator with `adb shell am start -W -n
-com.craftlineinteractive.clienthunt/.MainActivity`, cold (force-stopped) launches,
-TotalTime in milliseconds:
+com.craftlineinteractive.clienthunt/.MainActivity`, cold launches (force-stop
+between runs, one warm-up run after each install), TotalTime in milliseconds:
 
-| Build | Run 1 | Run 2 | Run 3 |
-|---|---|---|---|
-| Debug (JIT), after C2 | 8350 | 4511 | 3280 |
-| Release (R8), after C2 | 1126 | 1026 | 1061 |
+| Build | Run 1 | Run 2 | Run 3 | Run 4 | Run 5 | Median |
+|---|---|---|---|---|---|---|
+| C1 release, before C2 | 1184 | 1162 | 1152 | 1311 | 1164 | **1164** |
+| C2 release, after C2 | 1110 | 1227 | 1103 | 1293 | 1304 | **1227** |
+| C2 debug (JIT), for reference | 8350 | 4511 | 3280 | — | — | — |
 
-A pre-C2 baseline was **not** measured in this run, so the table shows the debug
-build only as a smoke number; the release figure in the report is the one to
-compare later.
+The release build is **5.4 % slower** than C1 (1227 ms against 1164 ms), inside
+the 15 % budget, so no startup fix was made. Both runs used the same emulator,
+AVD and Android version; the C1 figure came from a temporary worktree at
+`bc167bf`, removed afterwards.
 
 ### Follow-up reminders
 
@@ -200,6 +202,66 @@ earlier B3 rule ("a date, never an alert") is superseded by C2.
   as a safety net, skipping past dates.
 - Reminders are produced on the device only: no lead, note or reminder is sent
   anywhere. The privacy policy and the Play data-safety form should say so.
+
+### C2 verification on the emulator (2026-12-06)
+
+AVD `emulator-5554`, Android 16 (API 36), 1440x3120 at 560 dpi (411 dp).
+Debug build for the interactive checks, release build for startup and packaging.
+
+| Check | Result | Evidence |
+|---|---|---|
+| Settings survive a force-stop (theme Dark, sources Maps + Instagram, max results 100, both switches) | PASS | values still selected after relaunch |
+| Dark theme on the first Flutter frame | PASS | Home rendered dark, Pro chips unlocked, no lock flash |
+| No white flash before that frame | **FAIL** | the native launch window is white: `drawable/launch_background` uses `?android:colorBackground` from the Light `LaunchTheme`, and the app's own Dark choice does not change the Android night mode |
+| Pro survives a cold start from cache | PASS | "Unlimited" and unlocked social chips after force-stop |
+| Pro survives a cold start with the network off (inside the 48 h window) | PASS | airplane mode on, relaunch, still Pro |
+| Quota survives a force-stop | PASS | 5/5, one search, 4/5 after relaunch |
+| Permission dialog appears when the date is set, not at launch | PASS | dialog on the follow-up confirm, `POST_NOTIFICATIONS: granted=true` afterwards |
+| Follow-up date saved and an alarm registered | PASS | `reminder_at` in SQLite; `dumpsys alarm` shows `RTC_WAKEUP ... ScheduledNotificationReceiver` with a 1 h inexact window |
+| Notification delivered, shade screenshot, tap routing, denial, cancellation, reboot | **NOT RUN** | ran out of session budget; the alarm above was set for 22:00 and the emulator was reset before it fired |
+| Calendar date forward/backward quota rules on device | **NOT RUN** | covered by `test/data/prefs/quota_storage_test.dart` |
+| 320 dp / 1.3 text / dark sweep of all eight screens | **NOT RUN** | the app never painted a frame during the 320 dp attempt; no Flutter exception in logcat, cause not established |
+| Release packaging: 66.4 MB, minSdk 24, targetSdk 36, `zipalign -c -P 16 4` OK, every `PT_LOAD` at 0x4000 or 0x10000 | PASS | see the C2 report |
+
+A defect found here is fixed in `fix(lead-detail): report a follow-up date that
+could not be saved`: a follow-up on a lead that is no longer in the store failed
+silently, with the date reverting and no message.
+
+## Release checklist (privacy and store)
+
+Release blockers found up to and including C2. None of these is a code defect;
+each one must be closed before a production upload.
+
+1. **Privacy Policy and Terms of Use must be hosted and rewritten.**
+   `AppLinks` still points at `example.com/clienthunt/{terms,privacy}`. The old
+   GetLead policy does not describe subscriptions and billing, local follow-up
+   notifications, the ads consent flow, backup exclusion, or that leads and
+   notes live only on the device.
+2. **Support email.** `support@yourdomain` is a placeholder in `AppLinks` and in
+   `AppStrings` (the Settings screen shows it verbatim).
+3. **Play data-safety form.** Declare: CRM data and reminders stored on the
+   device only; no account and no cloud sync; Google Play Billing for
+   purchases; ads with an advertising ID after consent; notification permission
+   asked only when a follow-up date is set.
+4. **Notification permission wording.** The system dialog is Android's; the app
+   preface ("Reminders are off...") is in `app_strings.dart`. Store listing copy
+   must say reminders are local and optional.
+5. **Real signing keystore.** Release builds are signed with the debug key
+   (`flutter build apk --release` succeeded, but not with an upload key).
+6. **App size.** Release APK is 66.4 MB (C1: 63.7 MB). Split per ABI or ship an
+   App Bundle; the reminder stack added ~2.7 MB, mostly `timezone` data.
+7. **AdMob test to production IDs.** The rewarded flow uses a sample ad; prompt
+   E swaps in AdMob with test unit ids first.
+8. **minSdk 24.** Raised in C2 for `flutter_local_notifications` 22.3.3 and core
+   library desugaring. The share of devices below API 24 was **not verified** in
+   this run; check the Android Studio distribution dashboard before uploading.
+9. **Sample reviews removal.** `kShowSampleProReviews` is debug-only; make sure
+   the release build does not show the sample reviews (the flag defaults to
+   `kDebugMode`, so this holds, but the mockups must not be copied into store
+   screenshots).
+10. **Placeholders in `lib/`.** `TODO(release)` markers remain in
+    `lib/core/constants/app_links.dart` (terms, privacy, help, support email,
+    Play listing). `AppStrings.supportEmail` duplicates the placeholder.
 
 ## Package decisions
 
