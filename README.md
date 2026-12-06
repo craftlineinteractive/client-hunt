@@ -146,6 +146,37 @@ snapshot; a corrupt or unknown cache reads back as Free and unverified.
 Reconciliation runs once per launch, outside the first frame, through
 `SubscriptionReconciler` (the fake for now, Play Billing in prompt E).
 
+### Startup sequence (C2)
+
+Cold start does as little as possible, in this order, and never opens the
+database early:
+
+1. `WidgetsFlutterBinding.ensureInitialized()`, font licences, portrait lock.
+2. `AppStartup.load()`: one `SharedPreferencesAsync.getAll()` behind a **2 s**
+   timeout. Settings, the subscription cache and the quota date key all come
+   from that one read. On a timeout the app starts on defaults and the load
+   continues in the background; the settings repository re-reads and emits when
+   it lands.
+3. `runApp`, with the loaded settings and the trust-derived subscription status
+   overridden into the provider graph, so the **first frame** already has the
+   stored theme and the right Free/Pro entitlements.
+4. After the first frame: the database opens lazily on first use; the
+   subscription reconcile runs; reminder restoration (`rescheduleAll`) runs; a
+   notification that launched the app is routed to Lead Detail.
+
+Measured on the emulator with `adb shell am start -W -n
+com.craftlineinteractive.clienthunt/.MainActivity`, cold (force-stopped) launches,
+TotalTime in milliseconds:
+
+| Build | Run 1 | Run 2 | Run 3 |
+|---|---|---|---|
+| Debug (JIT), after C2 | 8350 | 4511 | 3280 |
+| Release (R8), after C2 | 1126 | 1026 | 1061 |
+
+A pre-C2 baseline was **not** measured in this run, so the table shows the debug
+build only as a smoke number; the release figure in the report is the one to
+compare later.
+
 ### Follow-up reminders
 
 A follow-up date on a saved lead now schedules a **local** notification; the
