@@ -12,6 +12,7 @@ import '../../domain/models/models.dart';
 import '../../domain/repositories/repositories.dart';
 import '../../domain/results/contact_rules.dart';
 import '../../domain/saved/saved.dart';
+import 'saved_density_controller.dart';
 import 'saved_state.dart';
 
 /// One-shot work the Saved screen must do but the controller must not.
@@ -143,7 +144,12 @@ class SavedController extends Notifier<SavedState> {
       _set(state.copyWith(allTags: tags));
     }, onError: (Object error) => debugPrint('[saved] tags failed: $error'));
 
-    return SavedState(limitState: _gate.savedLimitState(0));
+    return SavedState(
+      limitState: _gate.savedLimitState(0),
+      // Read once: a density change is applied by [setDensity] to the live state,
+      // so watching it here would reset the whole screen on every toggle.
+      density: ref.read(savedDensityProvider),
+    );
   }
 
   // ---------------------------------------------------------------------------
@@ -217,7 +223,9 @@ class SavedController extends Notifier<SavedState> {
     _set(state.copyWith(isSearchMode: false));
   }
 
+  /// Applies the density and remembers it for the next launch.
   void setDensity(SavedDensity density) {
+    ref.read(savedDensityProvider.notifier).set(density);
     _set(state.copyWith(density: density));
   }
 

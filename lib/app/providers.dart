@@ -8,6 +8,8 @@ import '../data/db/app_database.dart';
 import '../data/db/db_lead_repository.dart';
 import '../data/db/db_search_history_repository.dart';
 import '../data/fake/fake.dart';
+import '../data/prefs/key_value_store.dart';
+import '../data/prefs/persistent_settings_repository.dart';
 import '../domain/ads/ad_coordinator.dart';
 import '../domain/ads/ad_policy.dart';
 import '../domain/entitlements/entitlements.dart';
@@ -97,9 +99,33 @@ final Provider<SearchHistoryRepository> searchHistoryRepositoryProvider =
       return DbSearchHistoryRepository(ref.watch(appDatabaseProvider));
     });
 
-/// App settings.
+/// The key/value store loaded before the first frame, or null.
+///
+/// Null in tests and in any build that does not override it: settings then come
+/// from the in-memory fake, so every existing widget test keeps its behaviour.
+/// `main` overrides this with the store `AppStartup` loaded.
+final Provider<KeyValueStore?> preferencesStoreProvider =
+    Provider<KeyValueStore?>((Ref ref) => null);
+
+/// Settings as known before the first frame: the stored value, or the defaults
+/// when storage was slow, empty or broken. Used as the synchronous fallback for
+/// the theme so the first frame is already in the right mode.
+final Provider<AppSettings> startupSettingsProvider = Provider<AppSettings>(
+  (Ref ref) => AppSettings.defaults,
+);
+
+/// App settings: persisted when a store exists, in-memory otherwise.
 final Provider<SettingsRepository> settingsRepositoryProvider =
-    Provider<SettingsRepository>((Ref ref) => FakeSettingsRepository());
+    Provider<SettingsRepository>((Ref ref) {
+      final KeyValueStore? store = ref.watch(preferencesStoreProvider);
+      if (store == null) {
+        return FakeSettingsRepository();
+      }
+      return PersistentSettingsRepository(
+        store,
+        initial: ref.watch(startupSettingsProvider),
+      );
+    });
 
 /// Today's free search count.
 final Provider<QuotaRepository> quotaRepositoryProvider =

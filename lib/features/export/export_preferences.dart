@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../app/providers.dart';
 import '../../domain/models/models.dart';
+import 'export_preferences_codec.dart';
 
 /// What the Export screen remembers for the rest of the session.
 ///
@@ -55,12 +59,13 @@ class ExportPreferences {
   String toString() => 'ExportPreferences($format, ${columns.length} columns)';
 }
 
-/// Holds the session's export preferences.
+/// Holds the export preferences: loaded from storage, written back on change.
 class ExportPreferencesController extends Notifier<ExportPreferences> {
   @override
-  ExportPreferences build() => const ExportPreferences();
+  ExportPreferences build() =>
+      ExportPreferencesCodec.read(ref.watch(preferencesStoreProvider));
 
-  /// Replaces the fields the screen changed.
+  /// Replaces the fields the screen changed and stores them.
   void save({
     ExportFormat? format,
     Set<ExportColumn>? columns,
@@ -75,10 +80,15 @@ class ExportPreferencesController extends Notifier<ExportPreferences> {
       skipNoContact: skipNoContact,
       headerRow: headerRow,
     );
+    // Fire-and-forget: the screen already shows the new choice, and a failed
+    // write must never break an export.
+    unawaited(
+      ExportPreferencesCodec.write(ref.read(preferencesStoreProvider), state),
+    );
   }
 }
 
-/// Session-scoped export preferences.
+/// Persisted export preferences.
 final NotifierProvider<ExportPreferencesController, ExportPreferences>
 exportPreferencesProvider =
     NotifierProvider<ExportPreferencesController, ExportPreferences>(

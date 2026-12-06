@@ -77,7 +77,9 @@ dart run build_runner build --delete-conflicting-outputs
 | CRM fields: status, tags, note, follow-up date | `leads` and `tags` | Yes (C1) |
 | Lists and membership | `lists`, `list_members` | Yes (C1) |
 | Recent searches | `search_history` | Yes (C1) |
-| Settings, card density, export preferences | memory (`FakeSettingsRepository`, `SavedState.density`) | No — C2 |
+| Settings: theme, default country/sources, max results, dedupe, skip saved, ad personalization | preferences (`SharedPreferencesAsync`, key `settings.*`) | Yes (C2) |
+| Saved card density | preferences (`saved.density`) | Yes (C2) |
+| Export preferences: format, columns, cleanup switches | preferences (`export.*`) | Yes (C2) |
 | Subscription cache, search quota, ad counters | memory (fakes) | No — C2 |
 | Follow-up reminders as notifications | not implemented | C2 |
 | Search-session results | `LeadSession` in memory | Never: unsaved results are not part of the store |
