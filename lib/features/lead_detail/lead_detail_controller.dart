@@ -371,6 +371,9 @@ class LeadDetailController extends Notifier<LeadDetailState> {
     );
     if (!ok) {
       _restore(previous);
+      // Without this the date silently disappears when the write fails (the
+      // lead is not in the store any more, for example).
+      _emit(const LeadDetailMessage(LeadDetailStrings.saveFailedToast));
       return;
     }
     if (when.isAfter(DateTime.now())) {
