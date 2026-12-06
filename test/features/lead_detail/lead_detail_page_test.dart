@@ -449,7 +449,9 @@ void main() {
         '${l10n.formatMediumDate(lead.reminderAt!)} · '
         '${l10n.formatTimeOfDay(TimeOfDay.fromDateTime(lead.reminderAt!))}';
 
-    expect(find.text(expected), findsOneWidget);
+    // C2: with notifications allowed the row announces the reminder itself.
+    expect(find.text('Reminder set for $expected'), findsOneWidget);
+    expect(find.text('Remind me'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
