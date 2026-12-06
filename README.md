@@ -80,7 +80,9 @@ dart run build_runner build --delete-conflicting-outputs
 | Settings: theme, default country/sources, max results, dedupe, skip saved, ad personalization | preferences (`SharedPreferencesAsync`, key `settings.*`) | Yes (C2) |
 | Saved card density | preferences (`saved.density`) | Yes (C2) |
 | Export preferences: format, columns, cleanup switches | preferences (`export.*`) | Yes (C2) |
-| Subscription cache, search quota, ad counters | memory (fakes) | No — C2 |
+| Subscription cache: tier, plan, renewal, verification time, offers snapshot | preferences (`subscription.*`) | Yes (C2) |
+| Free daily search count | preferences, keyed by local date (`quota.date`, `quota.used`) | Yes (C2) |
+| Ad counters and policy | memory (`AdPolicy`, `FakeAdService`) | No — session only by design |
 | Follow-up reminders as notifications | not implemented | C2 |
 | Search-session results | `LeadSession` in memory | Never: unsaved results are not part of the store |
 

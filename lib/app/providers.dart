@@ -10,6 +10,7 @@ import '../data/db/db_search_history_repository.dart';
 import '../data/fake/fake.dart';
 import '../data/prefs/caching_subscription_repository.dart';
 import '../data/prefs/key_value_store.dart';
+import '../data/prefs/persistent_quota_repository.dart';
 import '../data/prefs/persistent_settings_repository.dart';
 import '../data/prefs/subscription_cache_codec.dart';
 import '../domain/ads/ad_coordinator.dart';
@@ -129,9 +130,19 @@ final Provider<SettingsRepository> settingsRepositoryProvider =
       );
     });
 
-/// Today's free search count.
+/// Today's free search count: persisted by local date when a store exists.
 final Provider<QuotaRepository> quotaRepositoryProvider =
-    Provider<QuotaRepository>((Ref ref) => FakeQuotaRepository());
+    Provider<QuotaRepository>((Ref ref) {
+      final KeyValueStore? store = ref.watch(preferencesStoreProvider);
+      if (store == null) {
+        return FakeQuotaRepository();
+      }
+      final PersistentQuotaRepository repository = PersistentQuotaRepository(
+        store,
+      );
+      ref.onDispose(() => unawaited(repository.dispose()));
+      return repository;
+    });
 
 /// The stateful development billing simulation.
 ///
