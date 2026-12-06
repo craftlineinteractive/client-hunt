@@ -5,6 +5,7 @@
 /// prompt D the engine, changing only `lib/app/providers.dart`.
 library;
 
+export '../reminders/fake_reminder_scheduler.dart';
 export 'dummy_data.dart';
 export 'fake_ad_privacy_service.dart';
 export 'fake_ad_service.dart';

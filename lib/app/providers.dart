@@ -13,11 +13,13 @@ import '../data/prefs/key_value_store.dart';
 import '../data/prefs/persistent_quota_repository.dart';
 import '../data/prefs/persistent_settings_repository.dart';
 import '../data/prefs/subscription_cache_codec.dart';
+import '../data/reminders/local_reminder_scheduler.dart';
 import '../domain/ads/ad_coordinator.dart';
 import '../domain/ads/ad_policy.dart';
 import '../domain/entitlements/entitlements.dart';
 import '../domain/entitlements/feature_gate.dart';
 import '../domain/models/models.dart';
+import '../domain/reminders/reminder_scheduler.dart';
 import '../domain/repositories/ad_service.dart';
 import '../domain/repositories/location_service.dart';
 import '../domain/repositories/repositories.dart';
@@ -224,6 +226,28 @@ final Provider<ExportService> exportServiceProvider = Provider<ExportService>((
 /// A provider so tests can pin the date. The screen never remembers the name.
 final Provider<DateTime Function()> exportClockProvider =
     Provider<DateTime Function()>((Ref ref) => DateTime.now);
+
+/// Schedules follow-up reminders.
+///
+/// Real notifications whenever the app has its preferences store (a real launch,
+/// debug or release). Tests and any headless build get the recording fake, which
+/// is also what the widget tests override explicitly.
+final Provider<ReminderScheduler> reminderSchedulerProvider =
+    Provider<ReminderScheduler>((Ref ref) {
+      if (ref.watch(preferencesStoreProvider) == null) {
+        final FakeReminderScheduler fake = FakeReminderScheduler();
+        ref.onDispose(() => unawaited(fake.dispose()));
+        return fake;
+      }
+      final LocalReminderScheduler scheduler = LocalReminderScheduler();
+      ref.onDispose(() => unawaited(scheduler.dispose()));
+      return scheduler;
+    });
+
+/// The reminder API the screens see; identical to [reminderSchedulerProvider],
+/// named for readability at the call sites that only schedule and cancel.
+final Provider<ReminderScheduler> schedulingProvider =
+    reminderSchedulerProvider;
 
 /// Opens the dialler, WhatsApp, the mail composer and the browser.
 ///
