@@ -77,10 +77,34 @@ dart run build_runner build --delete-conflicting-outputs
 | CRM fields: status, tags, note, follow-up date | `leads` and `tags` | Yes (C1) |
 | Lists and membership | `lists`, `list_members` | Yes (C1) |
 | Recent searches | `search_history` | Yes (C1) |
-| Settings, card density, export preferences | memory (`FakeSettingsRepository`, `SavedState.density`) | No — scheduled for C2 |
-| Subscription cache, search quota, ad counters | memory (fakes) | No — scheduled for C2 |
+| Settings, card density, export preferences | memory (`FakeSettingsRepository`, `SavedState.density`) | No — C2 |
+| Subscription cache, search quota, ad counters | memory (fakes) | No — C2 |
 | Follow-up reminders as notifications | not implemented | C2 |
 | Search-session results | `LeadSession` in memory | Never: unsaved results are not part of the store |
+
+### C1 decisions
+
+- **Sorts are total.** `SavedQueryEngine` tie-breaks on `id` after the folded
+  name, matching `ORDER BY name_fold, id`. Without it two leads with the same
+  name can swap between the engine and SQL, and position-by-position parity has
+  no meaning. The change affects no visible order for distinct names.
+- **The unfiltered 10,000-lead view is accepted for v1.** Measured at about
+  279 ms per re-emission on the host (first and re-emission), because it
+  materialises every visible lead and sorts 10,000 rows (`SCAN leads | USE TEMP
+  B-TREE FOR ORDER BY`). Free caps saved leads at 50, so the shipped view is far
+  smaller. The documented later fix is paging the saved list or an FTS table for
+  the text filter; both belong to a later prompt, not to C1.
+- **`LeadRepository.saveIfBelowLimit` is the only way to save under a cap.** The
+  count check and the insert happen in one transaction, so two concurrent saves
+  at 49/50 cannot both succeed. `saveLead` remains for edits and debug paths and
+  is documented as internal-only.
+- **The stream trigger is `tableUpdates`, not a `SELECT 1` watcher.** drift caches
+  one stream per SQL string, so a cancelled and re-subscribed `SELECT 1` trigger
+  stopped emitting. `watchTableChanges` subscribes to
+  `TableUpdateQuery.onAllTables(...)` and dedupes equal snapshots.
+- **Release size and signing are unchanged.** The release APK after C1 is about
+  60.7 MB (63,684,032 bytes) against 53.8 MB before, and is still signed with the
+  debug key. Real signing, size work and store packaging belong to prompt F.
 
 Only leads the user saved are written. The app opens the database on first use
 (`AppDatabase.lazy()`), so startup never waits for storage; if it cannot open, the
