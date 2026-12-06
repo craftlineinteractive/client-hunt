@@ -8,8 +8,10 @@ import '../data/db/app_database.dart';
 import '../data/db/db_lead_repository.dart';
 import '../data/db/db_search_history_repository.dart';
 import '../data/fake/fake.dart';
+import '../data/prefs/caching_subscription_repository.dart';
 import '../data/prefs/key_value_store.dart';
 import '../data/prefs/persistent_settings_repository.dart';
+import '../data/prefs/subscription_cache_codec.dart';
 import '../domain/ads/ad_coordinator.dart';
 import '../domain/ads/ad_policy.dart';
 import '../domain/entitlements/entitlements.dart';
@@ -142,10 +144,46 @@ final Provider<FakeSubscriptionRepository> fakeSubscriptionRepositoryProvider =
       return FakeSubscriptionRepository();
     });
 
+/// Asks the store whether the cached subscription still holds.
+///
+/// The fake default confirms; the gallery can switch it to expired or
+/// unreachable. Prompt E supplies the Play Billing reconciler.
+final Provider<FakeSubscriptionReconciler> subscriptionReconcilerProvider =
+    Provider<FakeSubscriptionReconciler>((Ref ref) {
+      return FakeSubscriptionReconciler();
+    });
+
+/// The subscription status the first frame may act on, from the cached store.
+///
+/// Free by default; `main` overrides it with the value `AppStartup` derived. The
+/// entitlement providers fall back to this, never to Free blindly, so a paying
+/// user sees Pro from frame one.
+final Provider<SubscriptionStatus> startupSubscriptionStatusProvider =
+    Provider<SubscriptionStatus>((Ref ref) => const SubscriptionStatus.free());
+
 /// The subscription source screens depend on.
+///
+/// With a preferences store this is the caching wrapper: cached status first,
+/// then one reconcile with the store, with the offline grace rule in between.
+/// Without one (tests) it is the fake directly.
 final Provider<SubscriptionRepository> subscriptionRepositoryProvider =
     Provider<SubscriptionRepository>((Ref ref) {
-      return ref.watch(fakeSubscriptionRepositoryProvider);
+      final SubscriptionRepository source = ref.watch(
+        fakeSubscriptionRepositoryProvider,
+      );
+      final KeyValueStore? store = ref.watch(preferencesStoreProvider);
+      if (store == null) {
+        return source;
+      }
+      final CachingSubscriptionRepository repository =
+          CachingSubscriptionRepository(
+            source: source,
+            reconciler: ref.watch(subscriptionReconcilerProvider),
+            store: store,
+            initial: SubscriptionCacheCodec.read(store),
+          );
+      ref.onDispose(() => unawaited(repository.dispose()));
+      return repository;
     });
 
 /// The live status: Free or Pro, plan and renewal date.
@@ -202,14 +240,26 @@ final Provider<ShareService> shareServiceProvider = Provider<ShareService>((
 /// Live entitlements derived from [subscriptionStatusProvider].
 ///
 /// This is the only bridge from a tier to limits. While the stream has not
-/// emitted yet, or if it errors, callers fall back to [freeEntitlements] — never
-/// to Pro.
+/// emitted yet, or if it errors, callers fall back to the status loaded from the
+/// cache before the first frame ([startupSubscriptionStatusProvider]) — never to
+/// Pro unconditionally, and never to Free when the cache says otherwise.
 final StreamProvider<Entitlements> entitlementsProvider =
     StreamProvider<Entitlements>((Ref ref) {
       return ref
           .watch(subscriptionRepositoryProvider)
           .watchStatus()
           .map((SubscriptionStatus status) => status.entitlements);
+    });
+
+/// The entitlements every read path should use.
+///
+/// The live value once the subscription stream has emitted; before that, the
+/// status derived from the cache at startup. A paying user therefore has Pro from
+/// the first frame, and a Free user never gets a frame of Pro.
+final Provider<Entitlements> currentEntitlementsProvider =
+    Provider<Entitlements>((Ref ref) {
+      return ref.watch(entitlementsProvider).value ??
+          ref.watch(startupSubscriptionStatusProvider).entitlements;
     });
 
 /// The gate screens use: `ref.watch(featureGateProvider).canUseSource(...)`.
@@ -220,7 +270,8 @@ final Provider<FeatureGate> featureGateProvider = Provider<FeatureGate>((
   Ref ref,
 ) {
   final Entitlements entitlements =
-      ref.watch(entitlementsProvider).value ?? freeEntitlements;
+      ref.watch(entitlementsProvider).value ??
+      ref.watch(startupSubscriptionStatusProvider).entitlements;
   return FeatureGate(entitlements);
 });
 
@@ -239,8 +290,7 @@ final Provider<SearchFilters> effectiveDefaultFiltersProvider =
     Provider<SearchFilters>((Ref ref) {
       final AppSettings settings =
           ref.watch(settingsProvider).value ?? AppSettings.defaults;
-      final Entitlements entitlements =
-          ref.watch(entitlementsProvider).value ?? freeEntitlements;
+      final Entitlements entitlements = ref.watch(currentEntitlementsProvider);
       return SearchFilters.fromSettings(
         settings,
         maxResultsCap: entitlements.maxResultsPerSearch,
@@ -255,8 +305,7 @@ final Provider<Set<LeadSource>> effectiveDefaultSourcesProvider =
     Provider<Set<LeadSource>>((Ref ref) {
       final AppSettings settings =
           ref.watch(settingsProvider).value ?? AppSettings.defaults;
-      final Entitlements entitlements =
-          ref.watch(entitlementsProvider).value ?? freeEntitlements;
+      final Entitlements entitlements = ref.watch(currentEntitlementsProvider);
       final Set<LeadSource> allowed = <LeadSource>{
         for (final LeadSource source in settings.defaultSources)
           if (source != LeadSource.web &&
@@ -370,8 +419,7 @@ final Provider<AdPolicy> adPolicyProvider = Provider<AdPolicy>(
 final Provider<AdCoordinator> adCoordinatorProvider = Provider<AdCoordinator>((
   Ref ref,
 ) {
-  final Entitlements entitlements =
-      ref.watch(entitlementsProvider).value ?? freeEntitlements;
+  final Entitlements entitlements = ref.watch(currentEntitlementsProvider);
   return AdCoordinator(
     adService: ref.watch(adServiceProvider),
     policy: ref.watch(adPolicyProvider),

@@ -91,7 +91,7 @@ class FiltersController extends Notifier<FiltersState> {
       SearchFilters next,
     ) {
       final FeatureGate currentGate = FeatureGate(
-        ref.read(entitlementsProvider).value ?? freeEntitlements,
+        ref.read(currentEntitlementsProvider),
       );
       state = state.copyWith(
         gate: currentGate,

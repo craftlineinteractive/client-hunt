@@ -175,8 +175,7 @@ class HomeController extends Notifier<HomeState> {
   }
 
   /// The live entitlements, for the listeners that need a gate.
-  Entitlements get _entitlements =>
-      ref.read(entitlementsProvider).value ?? freeEntitlements;
+  Entitlements get _entitlements => ref.read(currentEntitlementsProvider);
 
   /// Takes a new effective defaults value.
   ///

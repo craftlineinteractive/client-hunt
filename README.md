@@ -121,6 +121,29 @@ in `android/app/src/main/res/xml/data_extraction_rules.xml` (Android 12+) and
 the `-wal` and `-shm` side files. **The privacy policy must state that saved
 leads are stored only on the device and are excluded from backups.**
 
+### Subscription cache and cold start
+
+The last known subscription and the time the store last confirmed it are stored
+in preferences (`subscription.*`). At launch the cached status is used **before**
+the store is contacted, so a paying user never sees a lock flash. The pure rule
+lives in `SubscriptionTrust.effectiveStatus(cached, lastVerifiedAt, now, outcome)`
+in `lib/domain/subscription/subscription_trust.dart`:
+
+| Input | Result |
+|---|---|
+| store **confirmed** | the cached status, and `lastVerifiedAt` becomes now |
+| store **expired** | Free immediately, no grace |
+| store **unreachable**, cached Free | Free |
+| store **unreachable**, cached Pro, never verified | Free — there is no evidence of a purchase |
+| store **unreachable**, device clock more than 5 minutes behind `lastVerifiedAt` | Free until a verification succeeds |
+| store **unreachable**, otherwise | cached Pro until the later of `renewsAt` and `lastVerifiedAt + 48h` |
+| past that deadline | Free until a verification succeeds |
+
+The cache stores only the status, its verification time and the last offers
+snapshot; a corrupt or unknown cache reads back as Free and unverified.
+Reconciliation runs once per launch, outside the first frame, through
+`SubscriptionReconciler` (the fake for now, Play Billing in prompt E).
+
 ## Package decisions
 
 Every package below was checked on pub.dev and in the resolved artifacts

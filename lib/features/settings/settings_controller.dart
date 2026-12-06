@@ -168,8 +168,7 @@ class SettingsController extends Notifier<SettingsState> {
     final SubscriptionStatus status =
         ref.watch(subscriptionStatusProvider).value ??
         const SubscriptionStatus.free();
-    final Entitlements entitlements =
-        ref.watch(entitlementsProvider).value ?? freeEntitlements;
+    final Entitlements entitlements = ref.watch(currentEntitlementsProvider);
     final int savedCount = ref.watch(savedLeadCountProvider).value ?? 0;
     final int listCount = ref.watch(savedListCountProvider).value ?? 0;
     final int historyCount = ref.watch(searchHistoryCountProvider).value ?? 0;

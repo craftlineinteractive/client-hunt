@@ -25,6 +25,9 @@ Future<void> main() async {
         if (startup.store case final store?)
           preferencesStoreProvider.overrideWithValue(store),
         startupSettingsProvider.overrideWithValue(startup.settings),
+        startupSubscriptionStatusProvider.overrideWithValue(
+          startup.subscriptionStatus,
+        ),
       ],
       child: const ClientHuntApp(),
     ),

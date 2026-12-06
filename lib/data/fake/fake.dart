@@ -20,4 +20,5 @@ export 'fake_search_history_repository.dart';
 export 'fake_settings_repository.dart';
 export 'fake_share_service.dart';
 export 'fake_store_actions.dart';
+export 'fake_subscription_reconciler.dart';
 export 'fake_subscription_repository.dart';

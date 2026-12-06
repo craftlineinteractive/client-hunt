@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/providers.dart';
 import '../../core/constants/app_strings.dart';
 import '../../domain/ads/ad_policy.dart';
-import '../../domain/entitlements/entitlements.dart';
 import '../../domain/entitlements/feature_gate.dart';
 import '../../domain/filters/filter_rules.dart';
 import '../../domain/leads/lead_save_controller.dart';
@@ -498,7 +497,7 @@ class ResultsController extends Notifier<ResultsState> {
         return;
       }
       final FeatureGate gate = FeatureGate(
-        ref.read(entitlementsProvider).value ?? freeEntitlements,
+        ref.read(currentEntitlementsProvider),
       );
       _set(
         state.copyWith(
