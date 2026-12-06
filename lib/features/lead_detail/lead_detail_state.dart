@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../domain/leads/crm_rules.dart';
 import '../../domain/models/models.dart';
+import '../../domain/reminders/reminder_scheduler.dart';
 import '../../domain/results/contact_rules.dart';
 
 /// Where a Lead Detail screen is in its lifecycle.
@@ -39,6 +40,7 @@ class LeadDetailState {
     this.noteDraft = '',
     this.pendingSave = false,
     this.canViewSocial = false,
+    this.reminderPermission,
   });
 
   /// The id from the route.
@@ -58,6 +60,10 @@ class LeadDetailState {
 
   /// True when social profile handles may be read (Pro).
   final bool canViewSocial;
+
+  /// Whether reminders may be posted, once known. Null until asked; a denied
+  /// value shows the muted "Reminders are off" line under the follow-up row.
+  final ReminderPermission? reminderPermission;
 
   /// True when the lead is in the saved store.
   bool get isSaved => lead?.isSaved ?? false;
@@ -106,6 +112,7 @@ class LeadDetailState {
     String? noteDraft,
     bool? pendingSave,
     bool? canViewSocial,
+    ReminderPermission? reminderPermission,
   }) {
     return LeadDetailState(
       leadId: leadId,
@@ -114,6 +121,7 @@ class LeadDetailState {
       noteDraft: noteDraft ?? this.noteDraft,
       pendingSave: pendingSave ?? this.pendingSave,
       canViewSocial: canViewSocial ?? this.canViewSocial,
+      reminderPermission: reminderPermission ?? this.reminderPermission,
     );
   }
 }

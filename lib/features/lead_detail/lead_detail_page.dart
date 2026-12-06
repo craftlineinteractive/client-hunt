@@ -15,6 +15,7 @@ import '../../domain/ads/ad_policy.dart';
 import '../../domain/entitlements/feature_gate.dart';
 import '../../domain/leads/crm_rules.dart';
 import '../../domain/models/models.dart';
+import '../../domain/reminders/reminder_scheduler.dart';
 import '../../shared/widgets/shared.dart';
 import 'lead_detail_controller.dart';
 import 'lead_detail_state.dart';
@@ -426,6 +427,7 @@ class _LeadDetailPageState extends ConsumerState<LeadDetailPage>
             onNoteChanged: _controller.setNote,
             onStatusChanged: _controller.setStatus,
             onFollowUp: _showFollowUpSheet,
+            onOpenNotificationSettings: _controller.openNotificationSettings,
             onRemove: _controller.requestRemove,
           ),
         },
@@ -476,6 +478,7 @@ class _Loaded extends StatelessWidget {
     required this.onNoteChanged,
     required this.onStatusChanged,
     required this.onFollowUp,
+    required this.onOpenNotificationSettings,
     required this.onRemove,
   });
 
@@ -496,6 +499,7 @@ class _Loaded extends StatelessWidget {
   final ValueChanged<String> onNoteChanged;
   final Future<void> Function(LeadStatus status) onStatusChanged;
   final Future<void> Function() onFollowUp;
+  final Future<void> Function() onOpenNotificationSettings;
   final VoidCallback onRemove;
 
   @override
@@ -548,6 +552,7 @@ class _Loaded extends StatelessWidget {
             onNoteChanged: onNoteChanged,
             onStatusChanged: onStatusChanged,
             onFollowUp: onFollowUp,
+            onOpenNotificationSettings: onOpenNotificationSettings,
           ),
           const SizedBox(height: AppSpacing.md),
           _FooterActions(
@@ -1123,6 +1128,7 @@ class _NotesCard extends StatelessWidget {
     required this.onNoteChanged,
     required this.onStatusChanged,
     required this.onFollowUp,
+    required this.onOpenNotificationSettings,
   });
 
   final LeadDetailState state;
@@ -1133,6 +1139,7 @@ class _NotesCard extends StatelessWidget {
   final ValueChanged<String> onNoteChanged;
   final Future<void> Function(LeadStatus status) onStatusChanged;
   final Future<void> Function() onFollowUp;
+  final Future<void> Function() onOpenNotificationSettings;
 
   @override
   Widget build(BuildContext context) {
@@ -1190,7 +1197,9 @@ class _NotesCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.md),
           _FollowUpRow(
             value: state.followUp,
+            permission: state.reminderPermission,
             onTap: () => unawaited(onFollowUp()),
+            onOpenSettings: () => unawaited(onOpenNotificationSettings()),
           ),
         ],
       ),
@@ -1297,23 +1306,109 @@ class _NoteField extends StatelessWidget {
 }
 
 class _FollowUpRow extends StatelessWidget {
-  const _FollowUpRow({required this.value, required this.onTap});
+  const _FollowUpRow({
+    required this.value,
+    required this.permission,
+    required this.onTap,
+    required this.onOpenSettings,
+  });
 
   final DateTime? value;
+  final ReminderPermission? permission;
   final VoidCallback onTap;
+  final VoidCallback onOpenSettings;
+
+  /// True once a date exists and notifications cannot be posted.
+  bool get _remindersOff =>
+      value != null &&
+      (permission == ReminderPermission.denied ||
+          permission == ReminderPermission.permanentlyDenied);
+
+  /// True when the chosen time has already passed, so nothing was scheduled.
+  bool get _isPast => value != null && !value!.isAfter(DateTime.now());
 
   @override
   Widget build(BuildContext context) {
     final AppColors colors = AppColors.of(context);
     final MaterialLocalizations l10n = MaterialLocalizations.of(context);
-    final String text = value == null
+    final String when = value == null
         ? LeadDetailStrings.followUpNotSet
         : '${l10n.formatMediumDate(value!)} · '
               '${l10n.formatTimeOfDay(TimeOfDay.fromDateTime(value!))}';
+    // "Reminder set for ..." only once we know notifications are allowed: an
+    // unknown permission shows the plain date instead of promising an alert.
+    final String text =
+        value != null && permission == ReminderPermission.granted
+        ? LeadDetailStrings.reminderSetFor(when)
+        : when;
+    final String label =
+        value != null && permission == ReminderPermission.granted
+        ? LeadDetailStrings.remindMe
+        : LeadDetailStrings.followUpDate;
 
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        _FollowUpTile(
+          label: label,
+          text: text,
+          isSet: value != null,
+          onTap: onTap,
+          colors: colors,
+        ),
+        if (_isPast)
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.xs),
+            child: Text(
+              LeadDetailStrings.reminderInPast,
+              style: AppTypography.bodySm.copyWith(color: colors.textMuted),
+            ),
+          ),
+        if (_remindersOff) ...<Widget>[
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.xs),
+            child: Text(
+              LeadDetailStrings.remindersOff,
+              style: AppTypography.bodySm.copyWith(color: colors.textMuted),
+            ),
+          ),
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: TextButton(
+              onPressed: onOpenSettings,
+              style: TextButton.styleFrom(
+                foregroundColor: colors.textPrimary,
+                padding: EdgeInsets.zero,
+              ),
+              child: const Text(LeadDetailStrings.notificationSettingsAction),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _FollowUpTile extends StatelessWidget {
+  const _FollowUpTile({
+    required this.label,
+    required this.text,
+    required this.isSet,
+    required this.onTap,
+    required this.colors,
+  });
+
+  final String label;
+  final String text;
+  final bool isSet;
+  final VoidCallback onTap;
+  final AppColors colors;
+
+  @override
+  Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: '${LeadDetailStrings.followUpDate}, $text',
+      label: '$label, $text',
       excludeSemantics: true,
       child: InkWell(
         key: const Key('lead-detail-follow-up'),
@@ -1332,7 +1427,7 @@ class _FollowUpRow extends StatelessWidget {
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
-                  LeadDetailStrings.followUpDate,
+                  label,
                   style: AppTypography.bodyMd.copyWith(
                     color: colors.textPrimary,
                   ),
@@ -1347,9 +1442,7 @@ class _FollowUpRow extends StatelessWidget {
                   softWrap: true,
                   textAlign: TextAlign.right,
                   style: AppTypography.bodySm.copyWith(
-                    color: value == null
-                        ? colors.textMuted
-                        : colors.textPrimary,
+                    color: isSet ? colors.textPrimary : colors.textMuted,
                   ),
                 ),
               ),

@@ -512,6 +512,10 @@ class SavedController extends Notifier<SavedState> {
     );
     try {
       await _repository.deleteLeads(ids);
+      // A deleted lead takes its reminder with it.
+      for (final String id in ids) {
+        await ref.read(reminderSchedulerProvider).cancel(id);
+      }
       _adPolicy.recordUserAction();
       _emit(const SavedMessage(SavedStrings.deletedToast));
     } catch (error) {

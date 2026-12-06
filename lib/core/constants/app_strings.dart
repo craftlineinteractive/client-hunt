@@ -384,10 +384,24 @@ abstract final class LeadDetailStrings {
   static const String noteHint = 'Add a note about this lead...';
   static const String leadStatus = 'Lead status';
 
-  /// A date, never an alert: no notification is scheduled in B3.
+  /// A date, and since C2 a local reminder at that time.
   static const String followUpDate = 'Follow-up date';
+  static const String remindMe = 'Remind me';
   static const String followUpNotSet = 'Not set';
   static const String followUpClear = 'Clear';
+
+  /// Value shown once a reminder is scheduled.
+  static String reminderSetFor(String when) => 'Reminder set for $when';
+
+  /// Muted line under the row when notifications are denied.
+  static const String remindersOff =
+      'Reminders are off. Turn on notifications in Settings to get alerts.';
+
+  /// The button that opens the system notification settings.
+  static const String notificationSettingsAction = 'Notification settings';
+
+  /// Shown when the chosen time has already passed, so no reminder is set.
+  static const String reminderInPast = 'That time has already passed.';
 
   // Tag sheet.
   static const String addTagTitle = 'Add a tag';

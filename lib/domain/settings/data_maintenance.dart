@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
+import '../reminders/reminder_scheduler.dart';
 import '../repositories/lead_repository.dart';
 import '../repositories/search_history_repository.dart';
 import '../repositories/settings_repository.dart';
@@ -44,6 +45,7 @@ class DataMaintenance {
     required this.leads,
     required this.history,
     required this.settings,
+    this.reminders,
   });
 
   /// Saved leads and lists.
@@ -54,6 +56,10 @@ class DataMaintenance {
 
   /// App settings.
   final SettingsRepository settings;
+
+  /// Reminders, cancelled when the leads they belong to are deleted. Optional so
+  /// a test that only exercises settings does not need one.
+  final ReminderScheduler? reminders;
 
   /// Removes recent searches. Saved leads are untouched.
   Future<DataMaintenanceResult> clearHistory() async {
@@ -67,6 +73,8 @@ class DataMaintenance {
   /// count. Search history is untouched.
   Future<DataMaintenanceResult> clearSavedLeads() async {
     final int deleted = await leads.deleteAllSaved();
+    // Every saved lead is gone, so every reminder is too.
+    await reminders?.cancelAll();
     return DataMaintenanceResult(deletedSavedLeads: deleted);
   }
 
@@ -85,5 +93,6 @@ final Provider<DataMaintenance> dataMaintenanceProvider =
         leads: ref.watch(leadRepositoryProvider),
         history: ref.watch(searchHistoryRepositoryProvider),
         settings: ref.watch(settingsRepositoryProvider),
+        reminders: ref.watch(reminderSchedulerProvider),
       );
     });

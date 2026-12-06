@@ -83,7 +83,7 @@ dart run build_runner build --delete-conflicting-outputs
 | Subscription cache: tier, plan, renewal, verification time, offers snapshot | preferences (`subscription.*`) | Yes (C2) |
 | Free daily search count | preferences, keyed by local date (`quota.date`, `quota.used`) | Yes (C2) |
 | Ad counters and policy | memory (`AdPolicy`, `FakeAdService`) | No — session only by design |
-| Follow-up reminders as notifications | not implemented | C2 |
+| Follow-up reminders | the OS notification manager (inexact alarms), restored at launch and by the plugin's boot receiver | Yes (C2) |
 | Search-session results | `LeadSession` in memory | Never: unsaved results are not part of the store |
 
 ### C1 decisions
@@ -145,6 +145,30 @@ The cache stores only the status, its verification time and the last offers
 snapshot; a corrupt or unknown cache reads back as Free and unverified.
 Reconciliation runs once per launch, outside the first frame, through
 `SubscriptionReconciler` (the fake for now, Play Billing in prompt E).
+
+### Follow-up reminders
+
+A follow-up date on a saved lead now schedules a **local** notification; the
+earlier B3 rule ("a date, never an alert") is superseded by C2.
+
+- Channel: `follow_up_reminders`, "Follow-up reminders", default importance,
+  monochrome small icon `@drawable/ic_follow_up`.
+- Title `Follow up: <name>`, body the note's first line or `Time to follow up`,
+  payload the lead id. Tapping opens Lead Detail, cold or warm start; a deleted
+  lead shows the screen's existing not-found state.
+- Scheduling is **inexact** (`inexactAllowWhileIdle`): no
+  `SCHEDULE_EXACT_ALARM`, and the OS may deliver a reminder a few minutes late.
+  That trade is deliberate for a follow-up.
+- `POST_NOTIFICATIONS` is requested the first time a date is set, never at app
+  start. A denied permission still saves the date and shows
+  "Reminders are off..." with a button to the system notification settings.
+- A past time is saved but not scheduled, and the row says the time has passed.
+- Cancellation: clearing or changing the date, deleting the lead, unsaving it,
+  deleting selected saved leads, and "Clear saved leads" all cancel or replace
+  the reminder. Every launch re-schedules the future reminders from the database
+  as a safety net, skipping past dates.
+- Reminders are produced on the device only: no lead, note or reminder is sent
+  anywhere. The privacy policy and the Play data-safety form should say so.
 
 ## Package decisions
 

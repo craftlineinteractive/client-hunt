@@ -19,6 +19,9 @@ enum ContactChannel {
 
   /// Insert the lead into the device address book.
   contacts,
+
+  /// Open the system notification settings for this app.
+  notificationSettings,
 }
 
 /// How an outreach action ended.
@@ -66,4 +69,10 @@ abstract interface class ContactLauncher {
   /// later prompt; the interface is final so the UI can be written and tested
   /// now.
   Future<ContactLaunchResult> saveToContacts(Lead lead);
+
+  /// Opens the OS screen where the user can re-enable notifications.
+  ///
+  /// The only way back from a permanent denial, which is why the denied
+  /// follow-up row offers it instead of asking again.
+  Future<ContactLaunchResult> openNotificationSettings();
 }

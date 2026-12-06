@@ -83,6 +83,10 @@ class FakeContactLauncher implements ContactLauncher {
   Future<ContactLaunchResult> saveToContacts(Lead lead) =>
       _record(ContactChannel.contacts, lead.id);
 
+  @override
+  Future<ContactLaunchResult> openNotificationSettings() =>
+      _record(ContactChannel.notificationSettings, 'app');
+
   Future<ContactLaunchResult> _record(
     ContactChannel channel,
     String value,

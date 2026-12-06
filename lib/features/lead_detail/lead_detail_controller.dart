@@ -12,6 +12,7 @@ import '../../domain/leads/crm_rules.dart';
 import '../../domain/leads/lead_save_controller.dart';
 import '../../domain/leads/lead_text_formatter.dart';
 import '../../domain/models/models.dart';
+import '../../domain/reminders/reminder_scheduler.dart';
 import '../../domain/repositories/repositories.dart';
 import '../../domain/results/contact_rules.dart';
 import '../../domain/saved/saved.dart';
@@ -151,6 +152,7 @@ class LeadDetailController extends Notifier<LeadDetailState> {
     });
 
     unawaited(_resolve());
+    unawaited(refreshReminderPermission());
 
     final LeadDetailState initial = LeadDetailState(
       leadId: leadId,
@@ -198,6 +200,8 @@ class LeadDetailController extends Notifier<LeadDetailState> {
       return;
     }
     await _saver.unsave(lead.id);
+    // The saved record, and with it the reminder, is gone.
+    await ref.read(reminderSchedulerProvider).cancel(lead.id);
     if (_disposed) {
       return;
     }
@@ -220,6 +224,7 @@ class LeadDetailController extends Notifier<LeadDetailState> {
       return;
     }
     await _repository.deleteLeads(<String>[lead.id]);
+    await ref.read(reminderSchedulerProvider).cancel(lead.id);
     if (_disposed) {
       return;
     }
@@ -339,10 +344,22 @@ class LeadDetailController extends Notifier<LeadDetailState> {
     }
   }
 
-  /// Stores a follow-up date and time.
+  /// Stores a follow-up date and time and schedules the reminder.
+  ///
+  /// The date is saved even when notifications are denied: the reminder is a
+  /// convenience, the CRM date is the data. A date in the past is not scheduled.
   Future<void> setFollowUp(DateTime when) async {
     final Lead? lead = state.lead;
     if (lead == null) {
+      return;
+    }
+    final ReminderScheduler scheduler = ref.read(reminderSchedulerProvider);
+    final ReminderPermission before = await scheduler.permissionStatus();
+    if (before != ReminderPermission.granted) {
+      // Asked here, when the user first sets a date — never at app start.
+      await scheduler.requestPermission();
+    }
+    if (_disposed) {
       return;
     }
     final LeadDetailState previous = state;
@@ -356,10 +373,28 @@ class LeadDetailController extends Notifier<LeadDetailState> {
       _restore(previous);
       return;
     }
+    if (when.isAfter(DateTime.now())) {
+      await scheduler.schedule(
+        ScheduledReminder(
+          leadId: lead.id,
+          leadName: lead.name,
+          when: when,
+          body: lead.note,
+        ),
+      );
+    } else {
+      await scheduler.cancel(lead.id);
+    }
+    if (_disposed) {
+      return;
+    }
+    _set(
+      state.copyWith(reminderPermission: await scheduler.permissionStatus()),
+    );
     _emit(const LeadDetailMessage(LeadDetailStrings.followUpSetToast));
   }
 
-  /// Removes the follow-up date.
+  /// Removes the follow-up date and its notification.
   Future<void> clearFollowUp() async {
     final Lead? lead = state.lead;
     if (lead == null || lead.reminderAt == null) {
@@ -374,6 +409,10 @@ class LeadDetailController extends Notifier<LeadDetailState> {
     );
     if (!ok) {
       _restore(previous);
+      return;
+    }
+    await ref.read(reminderSchedulerProvider).cancel(lead.id);
+    if (_disposed) {
       return;
     }
     _emit(const LeadDetailMessage(LeadDetailStrings.followUpClearedToast));
@@ -478,6 +517,25 @@ class LeadDetailController extends Notifier<LeadDetailState> {
       (ContactLauncher launcher) => launcher.saveToContacts(lead),
       LeadDetailStrings.saveContactToast,
     );
+  }
+
+  /// Opens the system notification settings, from the denied follow-up row.
+  Future<void> openNotificationSettings() async {
+    await _launch(
+      (ContactLauncher launcher) => launcher.openNotificationSettings(),
+      '',
+    );
+  }
+
+  /// Reads the notification permission so the row can show the muted line.
+  Future<void> refreshReminderPermission() async {
+    final ReminderPermission permission = await ref
+        .read(reminderSchedulerProvider)
+        .permissionStatus();
+    if (_disposed) {
+      return;
+    }
+    _set(state.copyWith(reminderPermission: permission));
   }
 
   /// Copies one value to the clipboard.
@@ -673,6 +731,9 @@ class LeadDetailController extends Notifier<LeadDetailState> {
       ref.read(contactLauncherProvider),
     );
     if (_disposed) {
+      return;
+    }
+    if (result == ContactLaunchResult.launched && successText.isEmpty) {
       return;
     }
     final String message = switch (result) {
