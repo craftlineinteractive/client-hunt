@@ -179,6 +179,17 @@ the 15 % budget, so no startup fix was made. Both runs used the same emulator,
 AVD and Android version; the C1 figure came from a temporary worktree at
 `bc167bf`, removed afterwards.
 
+### Reminder timing decision (C3)
+
+- Reminders stay **inexact**: the app never declares `SCHEDULE_EXACT_ALARM` or
+  `USE_EXACT_ALARM`.
+- On the API 36 emulator an inexact alarm is registered with a **1 hour window**,
+  so a reminder may arrive up to about an hour after the chosen time (usually
+  sooner, and never before it).
+- Copy therefore says **"around"** and never promises an exact time: the row
+  reads `Reminder around <date, time>` and the date picker says `You'll get a
+  reminder around this time.`
+
 ### Follow-up reminders
 
 A follow-up date on a saved lead now schedules a **local** notification; the

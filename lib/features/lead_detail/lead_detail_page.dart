@@ -338,7 +338,7 @@ class _LeadDetailPageState extends ConsumerState<LeadDetailPage>
       initialDate: initial,
       firstDate: DateTime(now.year, now.month, now.day),
       lastDate: DateTime(now.year + 2, 12, 31),
-      helpText: LeadDetailStrings.followUpDate,
+      helpText: LeadDetailStrings.reminderTimingHint,
     );
     if (date == null || !mounted) {
       return;
@@ -1335,11 +1335,11 @@ class _FollowUpRow extends StatelessWidget {
         ? LeadDetailStrings.followUpNotSet
         : '${l10n.formatMediumDate(value!)} · '
               '${l10n.formatTimeOfDay(TimeOfDay.fromDateTime(value!))}';
-    // "Reminder set for ..." only once we know notifications are allowed: an
+    // "Reminder around ..." only once we know notifications are allowed: an
     // unknown permission shows the plain date instead of promising an alert.
     final String text =
         value != null && permission == ReminderPermission.granted
-        ? LeadDetailStrings.reminderSetFor(when)
+        ? LeadDetailStrings.reminderAround(when)
         : when;
     final String label =
         value != null && permission == ReminderPermission.granted

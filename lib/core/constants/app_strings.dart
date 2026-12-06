@@ -391,7 +391,15 @@ abstract final class LeadDetailStrings {
   static const String followUpClear = 'Clear';
 
   /// Value shown once a reminder is scheduled.
-  static String reminderSetFor(String when) => 'Reminder set for $when';
+  ///
+  /// "around", never an exact time: reminders are scheduled inexactly and the
+  /// system may deliver them up to about an hour late.
+  static String reminderAround(String when) => 'Reminder around $when';
+
+  /// Helper line in the date picker, so the user knows when to expect the
+  /// reminder.
+  static const String reminderTimingHint =
+      "You'll get a reminder around this time.";
 
   /// Muted line under the row when notifications are denied.
   static const String remindersOff =
