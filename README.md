@@ -118,3 +118,56 @@ in `android/app/src/main/res/xml/data_extraction_rules.xml` (Android 12+) and
 `android/app/src/main/res/xml/backup_rules.xml` (Android 11 and lower), including
 the `-wal` and `-shm` side files. **The privacy policy must state that saved
 leads are stored only on the device and are excluded from backups.**
+
+## Package decisions
+
+Every package below was checked on pub.dev and in the resolved artifacts
+(`.dart_tool/package_config.json` and the package's own `android/build.gradle`),
+not from memory. Checked 2026-12-04.
+
+### Settings and small preferences: key-value storage, not the database
+
+| Candidate | Version checked | Facts |
+|---|---|---|
+| `shared_preferences` (flutter.dev, verified) | 2.5.6, published about two months before this check | Three APIs: legacy `SharedPreferences`, `SharedPreferencesAsync` (no cache, every read hits the platform), `SharedPreferencesWithCache` (loads once, then synchronous reads). Android implementation `shared_preferences_android` 2.5.5. |
+| drift (already a dependency) | 2.35.4 | Transactional and consistent with the lead tables, but a settings read would open the database, and C2 keeps the database closed until after the first frame. |
+| platform `SharedPreferences` via a channel | — | Hand-written Kotlin/Swift storage and migration code for six fields; no benefit over the maintained plugin. |
+
+**Choice: `shared_preferences` 2.5.6**, read through `SharedPreferencesAsync`
+and cached in memory by the repository. The rule of thumb applied: a value that
+must stay consistent with other tables or needs a transaction belongs in the
+database; settings, the subscription cache and the daily quota are independent
+values, so key-value storage is enough. The deciding constraint is the startup
+rule: these values must be readable before `runApp`, and the database must not be
+opened before the first frame. `SharedPreferencesWithCache` was considered and
+rejected as the primary API because its cache goes stale when a background
+isolate (the notification plugin) writes; the repository keeps its own cache and
+writes through `SharedPreferencesAsync`, which always reads the platform truth.
+
+### Reminders: local notifications
+
+| Candidate | Version checked | Facts |
+|---|---|---|
+| `flutter_local_notifications` (dexterx.dev, verified) | 23.0.4 newest, **22.3.3 chosen** | 23.0.4 requires `compileSdk 37`; only platform 36 is installed and `platforms;android-37` is not published in the SDK repository, so the app cannot build against 37 without an SDK the toolchain does not have. 22.3.3 (published about five weeks before this check) requires `compileSdk 36`, `minSdk 24`, Dart `^3.10.0`, Flutter `>=3.38.1` — all satisfied. Both require `coreLibraryDesugaring` with `desugar_jdk_libs 2.1.4`. Android plugin is Kotlin/Java only — **ships no `.so`**, so it adds no native library and no new 16 KB page risk. `zonedSchedule` for wall-clock times, `AndroidScheduleMode.inexactAllowWhileIdle` for permission-free scheduling, `requestNotificationsPermission()` for Android 13+, and tap callbacks for cold and warm start. The plugin declares `POST_NOTIFICATIONS` and `VIBRATE`; the boot receiver is declared by the app.
+| `awesome_notifications` (carda.me, verified) | 0.12.1, published about three months before this check | Min Dart 2.19. Rich notification layouts, buttons and media — none of which a follow-up reminder needs, and a larger permission and lifecycle surface to test. |
+| thin platform channel | — | Would mean owning Kotlin alarm scheduling, a `BOOT_COMPLETED` receiver, the Android 13 permission flow and tap routing ourselves. |
+
+**Choice: `flutter_local_notifications` 22.3.3**, with `timezone` 0.11.2 (the
+plugin's scheduling API takes a `TZDateTime`) and `flutter_timezone` 5.1.1 to
+read the device's IANA zone (`tz.local` defaults to UTC, which would fire a
+reminder at the wrong wall-clock time).
+
+Consequences recorded here because they change the Android build:
+
+- `minSdk` is now **24** (was Flutter's default, below the plugin's floor). This
+  drops Android 5.x/6.0 devices; Android 7.0+ is the supported range for C2.
+- Core library desugaring is enabled (`desugar_jdk_libs:2.1.4`), required by the
+  plugin for `java.time` below API 26.
+- No `SCHEDULE_EXACT_ALARM` and no `USE_EXACT_ALARM`: reminders are inexact and
+  may arrive a few minutes after the chosen time. `POST_NOTIFICATIONS` is the
+  only notification permission declared.
+- `kotlin.incremental=false` in `android/gradle.properties`: Kotlin 2.x on this
+  Windows toolchain fails to close the incremental caches of plugin modules
+  (`shared_preferences_android`, `flutter_timezone`,
+  `flutter_local_notifications`), which fails the build before any app code
+  runs. Full recompiles are slower but deterministic.
