@@ -1016,11 +1016,14 @@ class _ResultLeadCard extends ConsumerWidget {
         request,
       ).select((ResultsState state) => state.selectedIds.contains(lead.id)),
     );
+    // The database is the only source of truth for "is this lead saved". The
+    // engine's own `isSaved` flag describes the search result, not the store,
+    // so it must never be OR-ed in here: that made a card claim "Remove from
+    // saved" for a lead the database had never seen.
     final bool isSaved = ref.watch(
-      resultsControllerProvider(request).select(
-        (ResultsState state) =>
-            state.savedIds.contains(lead.id) || lead.isSaved,
-      ),
+      resultsControllerProvider(
+        request,
+      ).select((ResultsState state) => state.savedIds.contains(lead.id)),
     );
     final Lead shown = isSaved == lead.isSaved
         ? lead

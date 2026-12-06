@@ -369,7 +369,7 @@ class ResultsController extends Notifier<ResultsState> {
       for (final Lead lead in state.leads) lead.id,
     };
     final List<Lead> merged = <Lead>[...state.leads];
-    for (final Lead lead in batch) {
+    for (final Lead lead in _withSaved(batch, state.savedIds)) {
       if (known.add(lead.id)) {
         merged.add(lead);
       }
@@ -522,11 +522,15 @@ class ResultsController extends Notifier<ResultsState> {
             if (_disposed) {
               return;
             }
+            final Set<String> ids = <String>{
+              for (final Lead lead in snapshot.leads) lead.id,
+            };
+            // The store just changed: re-stamp the leads it affects, so no card
+            // and no session copy can keep the previous answer.
             _set(
               state.copyWith(
-                savedIds: <String>{
-                  for (final Lead lead in snapshot.leads) lead.id,
-                },
+                savedIds: ids,
+                leads: _withSaved(state.leads, ids),
               ),
             );
           },
@@ -534,6 +538,19 @@ class ResultsController extends Notifier<ResultsState> {
               debugPrint('[results] saved-lead watch failed: $error'),
         );
   }
+
+  /// Rewrites each lead's `isSaved` from the store's saved set.
+  ///
+  /// The engine's flag describes the search result; only the database knows
+  /// whether the user saved it, so the two must never diverge in state or in
+  /// the published session.
+  List<Lead> _withSaved(Iterable<Lead> leads, Set<String> saved) => <Lead>[
+    for (final Lead lead in leads)
+      if (lead.isSaved == saved.contains(lead.id))
+        lead
+      else
+        lead.copyWith(isSaved: saved.contains(lead.id)),
+  ];
 
   void _publishSession(ResultsState next, LeadSessionStatus status) {
     if (_disposed) {
@@ -551,7 +568,15 @@ class ResultsController extends Notifier<ResultsState> {
               ),
               filters: next.activeFilters,
             ),
-            leads: next.leads,
+            // Stamp each lead from the store's saved set: the session copy is
+            // what Lead Detail shows while it loads, and the engine's own
+            // `isSaved` would leak a search flag into a CRM field.
+            leads: <Lead>[
+              for (final Lead lead in next.leads)
+                lead.isSaved == next.savedIds.contains(lead.id)
+                    ? lead
+                    : lead.copyWith(isSaved: next.savedIds.contains(lead.id)),
+            ],
             summary: next.summary,
             status: status,
           ),
