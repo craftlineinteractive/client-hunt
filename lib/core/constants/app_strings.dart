@@ -1089,6 +1089,44 @@ const bool kShowSampleProReviews = kDebugMode;
 /// sample reviews. It is rendered only when [kShowSampleProReviews] is true.
 const String kSampleProRating = '4.7';
 
+/// Labels for the debug-only device checks in the design gallery.
+///
+/// The gallery never ships, but its copy still lives here like every other
+/// string, so a wording change never needs two files.
+abstract final class DebugStrings {
+  static const String deviceChecks = 'Device checks';
+  static const String deviceChecksHint =
+      'Debug only. These act on this device: notifications, the store answer, '
+      'the last check and the clock.';
+  static const String showTestReminderNow = 'Show test reminder now';
+  static const String forceStoreResult = 'Force store result';
+
+  /// How old the last successful store check should pretend to be.
+  ///
+  /// "Check", not "verification": the app never claims our contact data is
+  /// verified, and one word for both would blur that promise.
+  static const String setCheckAge = 'Set store check age';
+  static const String clockOffset = 'Clock offset (days)';
+  static const String needsRealLaunch =
+      'Needs a real launch: this build has no platform store.';
+  static const String testReminderBody = 'Posted by the debug controls';
+  static const String testReminderLeadName = 'Test lead';
+
+  /// The six or seven minute follow-up used to test delivery by hand.
+  static String scheduleTestReminder(int minutes) =>
+      'Schedule test reminder in $minutes minutes';
+  static String testReminderPosted(String permission) =>
+      'Test reminder posted (permission: $permission).';
+  static String testReminderScheduled(int minutes, String permission) =>
+      'Test reminder scheduled in $minutes minutes '
+      '(permission: $permission).';
+  static String checkAgeSet(int hours) =>
+      'Last store check is now $hours hours old.';
+  static String storeAnswerSet(String answer) => 'Store answer: $answer.';
+  static String hours(int hours) => '$hours h';
+  static String days(int days) => days == 0 ? '0 (real)' : '+$days';
+}
+
 /// **SAMPLE DATA — do not ship.** Invented review copy, names and roles from the
 /// paywall mockup. Replace with real reviews before release.
 const List<({String text, String name, String role, String initials})>

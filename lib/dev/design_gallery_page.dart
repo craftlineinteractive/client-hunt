@@ -15,12 +15,18 @@ import '../core/theme/app_typography.dart';
 import '../core/theme/theme_mode_provider.dart';
 import '../data/db/database_seeder.dart';
 import '../data/fake/fake.dart';
+import '../data/prefs/caching_subscription_repository.dart';
+import '../data/reminders/local_reminder_scheduler.dart';
 import '../domain/ads/ad_policy.dart';
 import '../domain/entitlements/feature_gate.dart';
 import '../domain/models/models.dart';
+import '../domain/reminders/reminder_scheduler.dart';
 import '../domain/repositories/lead_repository.dart';
 import '../domain/repositories/lead_search_engine.dart';
+import '../domain/repositories/subscription_repository.dart';
+import '../domain/saved/saved_query.dart';
 import '../domain/subscription/subscription_status.dart';
+import '../domain/subscription/subscription_trust.dart';
 import '../features/results/lead_session.dart';
 import '../shared/widgets/shared.dart';
 import 'test_ad_page.dart';
@@ -49,6 +55,9 @@ class _DesignGalleryPageState extends ConsumerState<DesignGalleryPage> {
   bool _toggleB = false;
   bool _showNote = true;
   bool _sampleSaved = true;
+
+  /// The store check age last applied, for the chip selection and the summary.
+  int? _checkAgeHours;
   int _savedPreset = DummyData.savedLeadTotal;
   int _listPreset = 4;
   final List<String> _tags = <String>['implants', 'family'];
@@ -322,6 +331,110 @@ class _DesignGalleryPageState extends ConsumerState<DesignGalleryPage> {
                   ' · max ${ref.watch(featureGateProvider).entitlements.maxResultsPerSearch}'
                   ' results · ads '
                   '${ref.watch(featureGateProvider).showsAds ? 'on' : 'off'}',
+                  style: AppTypography.monoSm,
+                  color: colors.textMuted,
+                ),
+              ],
+            ),
+          ),
+          _Section(
+            title: DebugStrings.deviceChecks,
+            subtitle: DebugStrings.deviceChecksHint,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
+                  children: <Widget>[
+                    AppChip(
+                      label: DebugStrings.showTestReminderNow,
+                      onTap: () => unawaited(_showTestReminderNow()),
+                    ),
+                    AppChip(
+                      label: DebugStrings.scheduleTestReminder(
+                        debugTestReminderMinutes,
+                      ),
+                      onTap: () => unawaited(_scheduleTestReminder()),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  DebugStrings.forceStoreResult,
+                  style: AppTypography.labelMd.copyWith(
+                    color: colors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
+                  children: <Widget>[
+                    for (final ReconcileOutcome outcome
+                        in ReconcileOutcome.values)
+                      AppChip(
+                        label: switch (outcome) {
+                          ReconcileOutcome.confirmed => 'Confirmed',
+                          ReconcileOutcome.expired => 'Expired',
+                          ReconcileOutcome.unreachable => 'Unreachable',
+                        },
+                        isSelected:
+                            ref.watch(subscriptionReconcilerProvider).outcome ==
+                            outcome,
+                        onTap: () => unawaited(_forceStoreResult(outcome)),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  DebugStrings.setCheckAge,
+                  style: AppTypography.labelMd.copyWith(
+                    color: colors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
+                  children: <Widget>[
+                    for (final int hours in <int>[0, 47, 49])
+                      AppChip(
+                        label: DebugStrings.hours(hours),
+                        isSelected: _checkAgeHours == hours,
+                        onTap: () => unawaited(_setCheckAge(hours)),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  DebugStrings.clockOffset,
+                  style: AppTypography.labelMd.copyWith(
+                    color: colors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
+                  children: <Widget>[
+                    for (final int days in <int>[0, 1, 2])
+                      AppChip(
+                        label: DebugStrings.days(days),
+                        isSelected: ref.watch(clockOffsetDaysProvider) == days,
+                        onTap: () => _setClockOffset(days),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                MonoText(
+                  'Store answer: '
+                  '${ref.watch(subscriptionReconcilerProvider).outcome.name}'
+                  ' · effective '
+                  '${(ref.watch(subscriptionStatusProvider).value?.isPro ?? false) ? 'Pro' : 'Free'}'
+                  ' · checked '
+                  '${_checkAgeHours == null ? 'unchanged' : '${_checkAgeHours}h ago'}'
+                  ' · clock ${DebugStrings.days(ref.watch(clockOffsetDaysProvider))} d',
                   style: AppTypography.monoSm,
                   color: colors.textMuted,
                 ),
@@ -1874,6 +1987,102 @@ class _DesignGalleryPageState extends ConsumerState<DesignGalleryPage> {
       'goPro' => 'Would open the paywall',
       _ => 'Cancelled',
     });
+  }
+
+  /// The minutes the gallery schedules its test reminder ahead.
+  static const int debugTestReminderMinutes = 2;
+
+  /// Posts a notification right now, so delivery and the tray can be seen.
+  Future<void> _showTestReminderNow() async {
+    final ReminderScheduler scheduler = ref.read(reminderSchedulerProvider);
+    if (scheduler is! LocalReminderScheduler) {
+      _note(DebugStrings.needsRealLaunch);
+      return;
+    }
+    final ReminderPermission permission = await scheduler.requestPermission();
+    await scheduler.showTestReminder(
+      title: 'Follow up: ${DebugStrings.testReminderLeadName}',
+      body: DebugStrings.testReminderBody,
+    );
+    _note(DebugStrings.testReminderPosted(permission.name));
+  }
+
+  /// Schedules the test reminder a couple of minutes ahead.
+  ///
+  /// A saved lead is preferred, so tapping the notification opens a real detail
+  /// screen; with nothing saved the debug lead id opens the not-found state.
+  Future<void> _scheduleTestReminder() async {
+    final ReminderScheduler scheduler = ref.read(reminderSchedulerProvider);
+    if (scheduler is! LocalReminderScheduler) {
+      _note(DebugStrings.needsRealLaunch);
+      return;
+    }
+    final ReminderPermission permission = await scheduler.requestPermission();
+    final SavedSnapshot snapshot = await ref
+        .read(leadRepositoryProvider)
+        .watchSaved(const SavedQuery())
+        .first;
+    final String leadId = snapshot.leads.isEmpty
+        ? LocalReminderScheduler.debugTestLeadId
+        : snapshot.leads.first.id;
+    final String leadName = snapshot.leads.isEmpty
+        ? DebugStrings.testReminderLeadName
+        : snapshot.leads.first.name;
+    await scheduler.schedule(
+      ScheduledReminder(
+        leadId: leadId,
+        leadName: leadName,
+        when: DateTime.now().add(
+          const Duration(minutes: debugTestReminderMinutes),
+        ),
+        body: DebugStrings.testReminderBody,
+      ),
+    );
+    _note(
+      DebugStrings.testReminderScheduled(
+        debugTestReminderMinutes,
+        permission.name,
+      ),
+    );
+  }
+
+  /// Sets what the fake store answers and applies it through the real trust rule.
+  Future<void> _forceStoreResult(ReconcileOutcome outcome) async {
+    ref.read(subscriptionReconcilerProvider).setOutcome(outcome);
+    final SubscriptionRepository repository = ref.read(
+      subscriptionRepositoryProvider,
+    );
+    if (repository is CachingSubscriptionRepository) {
+      await repository.reconcileNow();
+    }
+    if (!mounted) {
+      return;
+    }
+    setState(() {});
+    _note(DebugStrings.storeAnswerSet(outcome.name));
+  }
+
+  /// Pretends the last successful store check was [hours] ago.
+  Future<void> _setCheckAge(int hours) async {
+    final SubscriptionRepository repository = ref.read(
+      subscriptionRepositoryProvider,
+    );
+    if (repository is! CachingSubscriptionRepository) {
+      _note(DebugStrings.needsRealLaunch);
+      return;
+    }
+    await repository.debugAgeVerification(Duration(hours: hours));
+    if (!mounted) {
+      return;
+    }
+    setState(() => _checkAgeHours = hours);
+    _note(DebugStrings.checkAgeSet(hours));
+  }
+
+  /// Moves the clock the quota and the trust rule read.
+  void _setClockOffset(int days) {
+    ref.read(clockOffsetDaysProvider.notifier).setDays(days);
+    setState(() {});
   }
 
   void _note(String message) {

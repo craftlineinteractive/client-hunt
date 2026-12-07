@@ -143,6 +143,8 @@ final Provider<QuotaRepository> quotaRepositoryProvider =
       }
       final PersistentQuotaRepository repository = PersistentQuotaRepository(
         store,
+        // The debug clock decides which local day the count belongs to.
+        clock: ref.watch(debugClockProvider),
       );
       ref.onDispose(() => unawaited(repository.dispose()));
       return repository;
@@ -196,6 +198,8 @@ final Provider<SubscriptionRepository> subscriptionRepositoryProvider =
             reconciler: ref.watch(subscriptionReconcilerProvider),
             store: store,
             initial: SubscriptionCacheCodec.read(store),
+            // The debug clock decides whether the grace window has lapsed.
+            clock: ref.watch(debugClockProvider),
           );
       ref.onDispose(() => unawaited(repository.dispose()));
       return repository;
@@ -415,6 +419,36 @@ final Provider<AppNightMode> appNightModeProvider = Provider<AppNightMode>(
 final Provider<bool> debugToolsEnabledProvider = Provider<bool>(
   (Ref ref) => kDebugMode,
 );
+
+/// Days the debug clock is moved forward.
+///
+/// Debug builds only, and 0 everywhere else: the gallery moves it to exercise
+/// the local-midnight quota reset and the 48 hour offline grace window without
+/// changing the device clock.
+class ClockOffsetController extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  /// Moves the debug clock [days] forward (0 is the real clock).
+  void setDays(int days) => state = days;
+}
+
+/// The debug clock offset in days; always 0 in release.
+final NotifierProvider<ClockOffsetController, int> clockOffsetDaysProvider =
+    NotifierProvider<ClockOffsetController, int>(ClockOffsetController.new);
+
+/// Now, as the quota and the subscription trust rule see it.
+///
+/// A plain `DateTime.now` unless a debug build moved the clock, so the release
+/// behaviour is untouched.
+final Provider<DateTime Function()> debugClockProvider =
+    Provider<DateTime Function()>((Ref ref) {
+      final int days = kDebugMode ? ref.watch(clockOffsetDaysProvider) : 0;
+      if (days == 0) {
+        return DateTime.now;
+      }
+      return () => DateTime.now().add(Duration(days: days));
+    });
 
 /// Searches left today, streamed. `null` until the first value arrives.
 final StreamProvider<int> remainingSearchesProvider = StreamProvider<int>(

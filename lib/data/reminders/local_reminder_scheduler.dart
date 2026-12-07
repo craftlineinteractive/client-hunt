@@ -168,6 +168,38 @@ class LocalReminderScheduler implements ReminderScheduler {
     }
   }
 
+  /// Debug only: posts a notification immediately, for the device check.
+  ///
+  /// Uses the real channel, so it proves the permission, the channel and the
+  /// tray icon together without waiting for an alarm.
+  Future<void> showTestReminder({
+    required String title,
+    required String body,
+  }) async {
+    await ensureInitialized();
+    try {
+      await _plugin.show(
+        id: 991199,
+        title: title,
+        body: body,
+        notificationDetails: const NotificationDetails(
+          android: AndroidNotificationDetails(
+            channelId,
+            channelName,
+            channelDescription: channelDescription,
+          ),
+        ),
+        payload: debugTestLeadId,
+      );
+    } catch (error) {
+      debugPrint('[reminders] could not show the test reminder: $error');
+    }
+  }
+
+  /// The lead id the debug test reminder carries; tapping it opens the
+  /// not-found state unless the gallery found a saved lead to use instead.
+  static const String debugTestLeadId = 'debug-test-reminder';
+
   @override
   Future<void> cancel(String leadId) async {
     await ensureInitialized();

@@ -144,6 +144,21 @@ class CachingSubscriptionRepository implements SubscriptionRepository {
     _emit(effective);
   }
 
+  /// Debug only: pretends the last successful store check was [age] ago.
+  ///
+  /// Applies the offline rule right away and persists the result, so the next
+  /// launch agrees. Used by the gallery to walk 0, 47 and 49 hours against the
+  /// 48 hour grace window.
+  Future<void> debugAgeVerification(Duration age) async {
+    _cache = _cache.copyWith(lastVerifiedAt: _clock().subtract(age));
+    final SubscriptionStatus effective = currentStatus;
+    if (effective != _cache.status) {
+      _cache = _cache.copyWith(status: effective);
+    }
+    await _persist();
+    _emit(effective);
+  }
+
   @override
   Future<OffersResult> loadOffers() async {
     final OffersResult result = await _source.loadOffers();
