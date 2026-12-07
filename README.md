@@ -238,6 +238,37 @@ A defect found here is fixed in `fix(lead-detail): report a follow-up date that
 could not be saved`: a follow-up on a lead that is no longer in the store failed
 silently, with the date reverting and no message.
 
+### C3 verification on the emulator (2026-12-07)
+
+Same AVD as C2: Android 16 (API 36), 1440x3120 at 560 dpi (411 dp). Debug build
+installed with `adb install` and driven only through `adb` (taps, swipes,
+`uiautomator dump`, `screencap`) plus the integration suite.
+
+| Check | Result | Evidence |
+|---|---|---|
+| Bookmarking a result saves it, and Saved lists it | **NOT RUN** | the integration harness could not flip the card's bookmark after five attempts, so no flow was left in the tree; the real-database tests (`results_saved_state_test.dart`, `results_saved_invariant_test.dart`) cover the same path |
+| Native launch window follows the app's Dark choice on a Light system | PASS | launcher, then `rgb(11,11,11)` splash frames, then the dark app; C2 captured `rgb(252,252,252)` for the same launch |
+| Native launch window follows the app's Light choice on a Dark system | PASS | `cmd uimode night yes` with the app set to Light: splash and app both `rgb(251,251,251)` |
+| Theme switch keeps the tab and the typed search text | PASS | "statecheck" was still in the niche field after Dark to System, and the tab did not reset |
+| Notification permission is asked by the action, not at launch | PASS | revoking `POST_NOTIFICATIONS`, then tapping "Show test reminder now", showed the system dialog |
+| A test notification is posted with the follow-up copy | PASS | shade screenshot: "Follow up: Test lead / Posted by the debug controls" |
+| A forced store answer reaches the trust rule | PASS | "Expired" produced the snackbar, "effective Free" and the Go Pro card in place of the Pro card |
+| Scheduled reminder delivered, tap routing, denial copy, cancellation, reboot restore | **NOT RUN** | the session budget ran out while driving the gallery's debug controls; these were also left open by C2 |
+| Quota calendar rules on the device clock | **NOT RUN** | covered by `quota_storage_test.dart` and the debug-clock test; the gallery clock was not exercised past the forced downgrade |
+| 320 dp / 1.3 text sweep of all eight screens | **NOT RUN** | not attempted this session |
+| Integration suite | PASS | `flutter test integration_test -d emulator-5554`, all 8 flows |
+
+The launch window is now set with `UiModeManager.setApplicationNightMode` over
+the `clienthunt/app_night_mode` channel, applied at launch and on every theme
+change. It is a no-op below API 31, where Android has no per-app night mode, so
+on API 24-30 a Light system still shows a light launch window for a Dark app.
+
+Debug builds also carry a **Device checks** section in the design gallery: post
+a test reminder now, schedule one two minutes out, force each store answer, age
+the last successful store check by 0, 47 or 49 hours, and move the clock that
+the quota and the subscription trust rule read. It exists only behind the
+debug-only gallery route.
+
 ## Release checklist (privacy and store)
 
 Release blockers found up to and including C2. None of these is a code defect;
