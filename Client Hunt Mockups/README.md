@@ -2527,3 +2527,98 @@ one `DbMigration` step in `dbMigrations`:
 The harness today proves the v1 → v1 no-op, that a v1 file reopens with its rows,
 `user_version` and `PRAGMA foreign_keys = 1`, and that the selection rule takes
 only the steps inside the upgraded range.
+
+---
+
+## 16. Engine decisions (D0)
+
+Research and decision record for the real lead engine. Prompt D0 changed documentation only:
+the evidence lives in `docs/engine/DATA_SOURCES.md`, `docs/engine/PACKAGES.md` and
+`docs/engine/ENGINE_OPTIONS.md`. Nothing in `lib/`, `test/`, `pubspec.yaml` or Android changed.
+All terms, prices, quotas and package versions were read live on 7 December 2026. **This is not legal
+advice** — see decision 9.
+
+### 16.1 The recommendation in one paragraph
+
+Launch with an **on-device engine**: business listings from **Overture Places city packs** (permissive
+licence, and the only free source whose schema carries phones, emails, websites and social links), plus
+**a crawl of each business's own website** for email and phone enrichment. No backend, no API key, no
+paid API at launch. The engine shows name, category, address, coordinates, phone, website, emails found
+on the business's site, social links found there, hours where the data has them, and a confidence
+score. It does **not** show ratings, review counts or "open now", because no source that permits
+permanent storage provides them. Deep search becomes the headline Pro feature, the "Maps" source is
+renamed "Listings", and the four social sources are removed from the Pro promise. A thin backend
+(Geoapify live listings) is the designed fallback if the packs cannot cover enough of India, and the
+interface does not change if that happens.
+
+### 16.2 Decision matrix
+
+| Source | Legal risk | Cost / 1,000 searches | Fields | Verdict |
+|---|---|---|---|---|
+| Google Places API (New) | **High** — bans export and saving names/addresses | ~$130 | richest, incl. ratings | **Not usable** |
+| OSM via public Overpass/Nominatim | Medium (ODbL) + policy ban | $0 | sparse contacts; measured 10–33% phone | **Not usable** |
+| OSM via paid host (Geoapify) | Low–medium | $0 in free tier; ~$6 at paid cap | OSM fields | Usable with conditions |
+| **Overture Places** | **Low** (CDLA-Permissive-2.0 / Apache-2.0) | ~$0 | phones, emails, websites, socials, categories, hours | **Usable — recommended** |
+| Foursquare OS Places | Low (Apache-2.0 + NOTICE) | ~$0 | same shape, portal-gated | Usable with conditions |
+| HERE / TomTom / Mapbox / Azure / Yelp / Foursquare API | High for permanent storage | paid | rich | **Not usable** |
+| Brave Search API | Medium | ~$5 | URLs + snippets only | Usable with conditions (discovery only) |
+| Search-page scraping (Google, DDG) | **Very high** | $0 | — | **Prohibited** |
+| **Business's own website** | Low (company) / medium (named people) | ~$0 | email, phone, socials, hours | **Usable — recommended** |
+| Meta / Instagram / LinkedIn / X | **Very high** | — | — | **Not usable** — no compliant search |
+| Hunter / Apollo | Low–medium (contract) | vendor | verified emails | Hunter later; Apollo not without OEM deal |
+
+### 16.3 Decisions the owner must make
+
+1. **Which sources at launch.** *(a)* Overture city packs + website crawl — recommended; *(b)* the same
+   plus a thin Geoapify backend for national coverage; *(c)* a licensed vendor. **Consequence:** (a) is
+   free and low-risk but only covers built cities and data is 1–2 months old; (b) adds a server and a
+   vendor dependency; (c) costs more than the current Pro price can carry.
+2. **Whether to run a backend.** *(a)* None at launch, static pack hosting only — recommended;
+   *(b)* serverless proxy now. **Consequence:** (a) keeps keys and personal data off any server and keeps
+   the Play Data safety form at "no collection"; (b) buys national coverage and freshness at ~$0–64/month
+   and a privacy policy that must declare it.
+3. **Whether social sources stay in the Pro promise.** *(a)* Remove them, keep social links found on
+   business sites — recommended; *(b)* keep the promise and license data (no route found).
+   **Consequence:** (a) requires copy, entitlement and paywall changes in D6; (b) is not deliverable
+   compliantly and would be a deceptive-behaviour risk.
+4. **What to say about verification and accuracy.** *(a)* Never claim verification; show where each
+   contact came from — recommended; *(b)* add a later email-verification feature with its own honest
+   wording. **Consequence:** (a) keeps the existing copy guard; (b) needs a vendor and a new disclaimer.
+5. **Data retention for saved leads.** *(a)* Keep until the user deletes, clears data or uninstalls;
+   no server copy — recommended; *(b)* auto-expire stale contacts after N months. **Consequence:** (a) is
+   simplest and matches the local-CRM promise; (b) needs a UI for stale leads and a refresh path.
+6. **Which regions the app is offered in.** *(a)* India first — recommended, because the packs, the
+   phone metadata and the DPDP analysis are India-shaped; *(b)* India + English-speaking markets.
+   **Consequence:** (b) adds GDPR/UK GDPR notice duties and a wider suffix/phone metadata burden.
+7. **Disclaimer for users who message leads.** *(a)* In-app guidance plus a Terms clause: contact only
+   businesses you may lawfully contact; consent and DLT registration apply to bulk SMS and calls —
+   recommended; *(b)* no guidance. **Consequence:** (a) is a few strings; (b) leaves misuse entirely with
+   the user and weakens the app's position with Play and TRAI.
+8. **Pricing and the Pro value proposition.** *(a)* Keep ₹299/₹2,999 and re-base Pro on deep search,
+   volume, no-website filter, unlimited saved and ad-free — recommended; *(b)* re-price for a paid data
+   vendor. **Consequence:** (a) needs no billing change; (b) is prompt E territory.
+9. **Lawyer review before launch.** *(a)* Yes — recommended and required for the DPDP position on
+   storing named individuals' published contact details, and the ODbL/CDLA attribution wording;
+   *(b)* launch without it. **Consequence:** (a) may change the retention or notice design; (b) is the
+   largest avoidable risk in the project.
+10. **Which cities ship in the first pack set.** *(a)* The measured metros (Ahmedabad, Mumbai, Jaipur,
+    Delhi NCR, Bengaluru, Hyderabad, Pune, Chennai, Kolkata, Surat) — recommended; *(b)* nationwide
+    from day one. **Consequence:** (a) keeps the download small and lets coverage be verified per city;
+    (b) needs the backend or a very large download.
+
+### 16.4 Proposed engine prompt plan
+
+| Prompt | Scope |
+|---|---|
+| **D1** | **Measure before building.** Build a throwaway Overture India extract and measure the same 3 niches × 3 cities as D0 plus phone/email/website fill rates and `operating_status`. Decision gate: go/no-go for Option A. No app code. |
+| **D2** | Engine skeleton and packages: add `dio`, `html`, `phone_numbers_parser`, `string_similarity`, `robots_txt`, `email_validator`; pack loader; query parsing; `LeadSearchEngine` implementation that returns listings only. |
+| **D3** | Local search: category mapping, text/radius filters, `maxResults`, normalization, dedupe signature, confidence scoring, full `SearchEvent` stream and cancellation. |
+| **D4** | Deep search: robots.txt, per-host politeness, page cap, `mailto:`/`tel:`/`wa.me`/JSON-LD extraction, provenance per contact point. |
+| **D5** | Validation: E.164 + line type, email syntax/role/disposable, optional MX over DoH, `removeInvalidPhones`, accuracy harness on a 50-lead sample. |
+| **D6** | Truthful UI: rename Maps→Listings, hide rating/reviews/open-now, reword social copy, entitlement changes, attribution screen, freshness line. |
+| **D7** | Tests and hardening: recorded fixtures, golden query set, contract tests, offline determinism, performance budget, pack schema pin. |
+| **D8** *(conditional)* | Thin backend (Option B) only if D1 or launch data shows packs are insufficient: serverless proxy, Geoapify key, quota, no query logs, privacy and Data safety updates. |
+| **D9** *(later)* | Pro data expansion: paid places tier or a Hunter OEM arrangement, metering, cost caps, re-priced Pro. |
+
+Each prompt stays separate so a failed coverage measurement (D1) or a licensing surprise stops the
+chain before any engine code is written.
