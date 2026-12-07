@@ -431,8 +431,12 @@ class _DesignGalleryPageState extends ConsumerState<DesignGalleryPage> {
                   'Store answer: '
                   '${ref.watch(subscriptionReconcilerProvider).outcome.name}'
                   ' · effective '
-                  '${(ref.watch(subscriptionStatusProvider).value?.isPro ?? false) ? 'Pro' : 'Free'}'
-                  ' · checked '
+                  '${(ref.watch(subscriptionStatusProvider).value?.isPro ?? false) ? 'Pro' : 'Free'}',
+                  style: AppTypography.monoSm,
+                  color: colors.textMuted,
+                ),
+                MonoText(
+                  'Checked '
                   '${_checkAgeHours == null ? 'unchanged' : '${_checkAgeHours}h ago'}'
                   ' · clock ${DebugStrings.days(ref.watch(clockOffsetDaysProvider))} d',
                   style: AppTypography.monoSm,
