@@ -8,6 +8,7 @@ import '../data/db/app_database.dart';
 import '../data/db/db_lead_repository.dart';
 import '../data/db/db_search_history_repository.dart';
 import '../data/fake/fake.dart';
+import '../data/platform/method_channel_app_night_mode.dart';
 import '../data/prefs/caching_subscription_repository.dart';
 import '../data/prefs/key_value_store.dart';
 import '../data/prefs/persistent_quota_repository.dart';
@@ -19,6 +20,7 @@ import '../domain/ads/ad_policy.dart';
 import '../domain/entitlements/entitlements.dart';
 import '../domain/entitlements/feature_gate.dart';
 import '../domain/models/models.dart';
+import '../domain/platform/app_night_mode.dart';
 import '../domain/reminders/reminder_scheduler.dart';
 import '../domain/repositories/ad_service.dart';
 import '../domain/repositories/location_service.dart';
@@ -400,6 +402,11 @@ final Provider<AdPrivacyService> adPrivacyServiceProvider =
         privacyOptionsRequired: ref.watch(fakeAdPrivacyRequiredProvider),
       );
     });
+
+/// Applies the chosen theme to Android's per-app night mode.
+final Provider<AppNightMode> appNightModeProvider = Provider<AppNightMode>(
+  (Ref ref) => const MethodChannelAppNightMode(),
+);
 
 /// Whether the debug-only Developer tools group may render.
 ///

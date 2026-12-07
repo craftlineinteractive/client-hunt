@@ -226,8 +226,12 @@ class SettingsController extends Notifier<SettingsState> {
   // ---------------------------------------------------------------------------
 
   /// Writes the theme mode; `themeModeProvider` derives from the same value.
-  Future<void> setTheme(ThemeMode mode) =>
-      _mutate((AppSettings settings) => settings.copyWith(themeMode: mode));
+  Future<void> setTheme(ThemeMode mode) async {
+    // Also tell Android, so the launch window of the next start matches the
+    // choice instead of flashing the system's theme.
+    await _mutate((AppSettings settings) => settings.copyWith(themeMode: mode));
+    await ref.read(appNightModeProvider).apply(mode);
+  }
 
   /// Sets the default sources.
   ///

@@ -41,6 +41,11 @@ class _ClientHuntAppState extends ConsumerState<ClientHuntApp> {
     // After the first frame: the database opens on first use, not at launch.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       unawaited(_restoreReminders(scheduler));
+      // Keep Android's per-app night mode in step with the saved theme, so the
+      // launch window of the next start matches instead of flashing.
+      unawaited(
+        ref.read(appNightModeProvider).apply(ref.read(themeModeProvider)),
+      );
     });
   }
 
