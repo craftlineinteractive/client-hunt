@@ -13,8 +13,15 @@ void main() {
     expect(manifest.formatVersion, PackManifest.supportedFormatVersion);
     expect(manifest.attributionText, isNotEmpty);
     expect(manifest.licenseNotices['CDLA-Permissive-2.0'], isNotNull);
-    // A fresh checkout has no packs built yet; that is a valid state.
-    expect(manifest.cities, isEmpty);
+    // A fresh checkout has no packs yet and a local build has all eleven; both
+    // are valid, so assert the shape of whatever is there rather than a count.
+    for (final PackCityEntry entry in manifest.cities) {
+      expect(entry.cityId, isNotEmpty);
+      expect(entry.bytesGz, greaterThan(0));
+      expect(entry.bytesDb, greaterThan(entry.bytesGz));
+      expect(entry.sha256Gz, hasLength(64));
+      expect(entry.sha256Db, hasLength(64));
+    }
   });
 
   test('a newer manifest version is refused, not guessed', () {

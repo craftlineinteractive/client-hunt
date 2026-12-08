@@ -397,10 +397,33 @@ def _prepare(row: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+#: Which variants carry an FTS5 index, over which columns, with which options.
+#:
+#: `search_text` already begins with the folded name, so indexing `name_fold`
+#: beside it stores the same tokens twice — E and F drop that duplicate.
+#: `detail=none, columnsize=0` then also drops token positions and the per-column
+#: size table, which is safe because the engine AND-s single words and never asks
+#: for a phrase.
+_FTS_COLUMNS = "search_text"
+_FTS_FULL_COLUMNS = "name_fold, search_text"
+FTS_VARIANTS = {"A", "C", "E", "F", "G"}
+
+
+def _fts_definition(variant: str) -> str:
+    columns = "search_text" if variant in {"E", "F", "G"} else _FTS_FULL_COLUMNS
+    options = ""
+    if variant in {"F", "G"}:
+        options = ", detail=none, columnsize=0"
+    return (
+        "CREATE VIRTUAL TABLE places_fts USING fts5("
+        f"{columns}, content='places', content_rowid='rowid'{options})"
+    )
+
+
 def _variant_sql(variant: str) -> list[str]:
     variant = variant.upper()
-    if variant not in {"A", "B", "C", "D"}:
-        raise SystemExit(f"unknown variant {variant!r}; use A, B, C or D")
+    if variant not in {"A", "B", "C", "D", "E", "F", "G"}:
+        raise SystemExit(f"unknown variant {variant!r}; use A–G")
     statements = ["CREATE INDEX idx_places_niche ON places(niche_id)"]
     if variant in {"A", "B"}:
         statements.append(
@@ -409,17 +432,17 @@ def _variant_sql(variant: str) -> list[str]:
         )
     else:
         statements.append("CREATE INDEX idx_places_lat ON places(lat, lon)")
-    if variant in {"A", "C"}:
-        statements.append(
-            "CREATE VIRTUAL TABLE places_fts USING fts5("
-            "name_fold, search_text, content='places', content_rowid='rowid')"
-        )
+    if variant in FTS_VARIANTS:
+        statements.append(_fts_definition(variant))
     if variant in {"B", "D"}:
         # The table itself is created before the inserts; only the index is here.
         statements.append(
             "CREATE INDEX idx_tokens_token ON place_tokens(token, place_id)"
         )
-    statements.append("CREATE INDEX idx_places_name ON places(name_fold)")
+    # G drops the name index: FTS answers every query the app issues, and the
+    # LIKE fallback is only reached for punctuation-only input.
+    if variant != "G":
+        statements.append("CREATE INDEX idx_places_name ON places(name_fold)")
     statements.append("CREATE INDEX idx_contacts_phone ON contacts(value)")
     return statements
 
@@ -521,7 +544,7 @@ def write_pack(
         db.execute(
             "INSERT INTO places_rtree SELECT id, lat, lat, lon, lon FROM places"
         )
-    if variant.upper() in {"A", "C"}:
+    if variant.upper() in FTS_VARIANTS:
         db.execute("INSERT INTO places_fts(places_fts) VALUES('rebuild')")
 
     datasets = sorted({row[17] for row in places if row[17]})
