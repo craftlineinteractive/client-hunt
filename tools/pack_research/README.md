@@ -102,8 +102,16 @@ is how D1 accounts bytes transferred without a DuckDB HTTP byte counter.
 | Step | Command |
 | --- | --- |
 | schema + pruning estimate | `"$PY" tools/pack_research/probe_schema.py` |
+| row-group spatial index (footers only) | `"$PY" tools/pack_research/rg_index.py` |
+| byte-budget projection per city | `"$PY" tools/pack_research/budget.py` |
 | measure all city × niche cells | `"$PY" tools/pack_research/measure.py` |
+| gate arithmetic and verdict | `"$PY" tools/pack_research/summarize.py` |
+| post-hoc duplicate split by distance | `"$PY" tools/pack_research/posthoc_dedupe.py` |
 | enrichment yield sample | `"$PY" tools/pack_research/enrichment_sample.py` |
 | build the Ahmedabad pack prototype | `"$PY" tools/pack_research/build_pack.py` |
+| project pack sizes for ten metros | `"$PY" tools/pack_research/project_sizes.py` |
+| prove FTS5 / R\*Tree in the app's SQLite | `dart run tools/pack_research/fts_check.dart` |
 
-Each script caches its downloads in `cache/`, so a rerun is cheap.
+Each script caches its downloads in `cache/`, so a rerun is cheap. `measure.py`
+must be imported from inside this directory (`cd tools/pack_research` first),
+because the other scripts import its helpers.
