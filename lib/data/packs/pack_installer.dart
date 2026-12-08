@@ -7,8 +7,8 @@ import 'pack_format.dart';
 import 'pack_manifest.dart';
 import 'pack_paths.dart';
 
-/// Loads an asset's bytes. Injected so the installer never depends on
-/// `rootBundle` and can be tested from a plain file.
+/// Loads an asset's bytes. Injected so the installer never reads the asset
+/// bundle itself and can be tested from a plain file.
 typedef PackAssetLoader = Future<Uint8List> Function(String assetPath);
 
 /// What an install did.

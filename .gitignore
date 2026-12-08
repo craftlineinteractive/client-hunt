@@ -52,3 +52,6 @@ tools/pack_research/out/
 # Only the manifest and the fictional fixture pack are versioned.
 /assets/packs/*.db
 /assets/packs/*.db.gz
+
+# The pack builder keeps its own Overture slices; never committed.
+/tools/pack_builder/cache/

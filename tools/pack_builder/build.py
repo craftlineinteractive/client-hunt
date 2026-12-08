@@ -39,6 +39,15 @@ import taxonomy  # noqa: E402
 
 CONFIG_PATH = os.path.join(HERE, "config.json")
 RESEARCH_CACHE = os.path.join(ROOT, "tools", "pack_research", "cache")
+#: The builder's own cache, so it never depends on which columns a research run
+#: happened to keep. Gitignored.
+BUILDER_CACHE = os.path.join(HERE, "cache")
+
+#: Every column a pack needs, selected in the fetch step.
+FULL_SELECT = """
+    id, confidence, websites, emails, socials, phones, operating_status,
+    basic_category, taxonomy, names, sources, bbox, addresses
+"""
 
 ATTRIBUTION = (
     "Contains data from Overture Maps Foundation, licensed under "
@@ -162,33 +171,101 @@ def _social_url(item: Any) -> str:
     return str(item or "")
 
 
-def load_rows_from_cache(city_id: str) -> list[dict[str, Any]]:
-    """Read one city's cached Overture slice written by the D1 measurement."""
-    slice_path = os.path.join(RESEARCH_CACHE, f"city={city_id}.parquet")
-    if not os.path.exists(slice_path):
-        raise SystemExit(
-            f"missing cache slice: {slice_path}\n"
-            "Run tools/pack_research/measure.py first; the builder does not "
-            "re-download Overture on its own."
-        )
+def _slice_path(city_id: str) -> str | None:
+    """The best available slice: the builder's own first, then the research one."""
+    for base in (BUILDER_CACHE, RESEARCH_CACHE):
+        candidate = os.path.join(base, f"city={city_id}.parquet")
+        if os.path.exists(candidate):
+            return candidate
+    return None
 
+
+def _duckdb():
     try:
         import duckdb  # noqa: PLC0415 - optional, only for real builds
+
+        return duckdb
     except ImportError as exc:  # pragma: no cover
         raise SystemExit("duckdb is required to build real packs") from exc
 
+
+def fetch_city(city: dict[str, Any]) -> str:
+    """Copy one city's Overture slice into the builder cache with every column.
+
+    The D1 research slices are not all usable: several were written without the
+    address column, and a pack without streets or localities is a worse pack. The
+    builder therefore keeps its own thin slice per city rather than inheriting
+    whatever columns a measurement run happened to keep.
+    """
+    os.makedirs(BUILDER_CACHE, exist_ok=True)
+    dest = os.path.join(BUILDER_CACHE, f"city={city['id']}.parquet")
+    if os.path.exists(dest):
+        return dest
+
+    duckdb = _duckdb()
     con = duckdb.connect()
+    con.execute("INSTALL httpfs; LOAD httpfs;")
+    con.execute("SET threads=4")
+    keys_path = os.path.join(RESEARCH_CACHE, "places_files.txt")
+    with open(keys_path, encoding="utf-8") as handle:
+        keys = [line.strip() for line in handle if line.strip()]
+    urls = ",".join(
+        f"'https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/{key}'"
+        for key in keys
+    )
+    x0, y0, x1, y1 = city["bbox"]
+    print(f"  fetching {city['id']} …", flush=True)
+    con.execute(
+        f"""
+        COPY (
+          SELECT {FULL_SELECT} FROM read_parquet([{urls}])
+          WHERE bbox.xmin <= {x1} AND bbox.xmax >= {x0}
+            AND bbox.ymin <= {y1} AND bbox.ymax >= {y0}
+        ) TO '{dest}' (FORMAT parquet)
+        """
+    )
+    return dest
+
+
+def load_rows_from_cache(city_id: str) -> list[dict[str, Any]]:
+    """Read one city's cached Overture slice.
+
+    Handles a slice without the address column by storing empty address parts,
+    which keeps the build honest rather than inventing values. Run `--fetch` to
+    get a slice with addresses.
+    """
+    slice_path = _slice_path(city_id)
+    if slice_path is None:
+        raise SystemExit(
+            f"missing cache slice for {city_id}\n"
+            "Run `python tools/pack_builder/build.py --fetch` first."
+        )
+
+    con = _duckdb().connect()
+    columns = {
+        row[0]
+        for row in con.execute(
+            f"DESCRIBE SELECT * FROM '{slice_path}'"
+        ).fetchall()
+    }
+    has_addresses = "addresses" in columns
+    street = "addresses[1].freeform" if has_addresses else "''"
+    locality = "addresses[1].locality" if has_addresses else "''"
+    region = "addresses[1].region" if has_addresses else "''"
+    postcode = "addresses[1].postcode" if has_addresses else "''"
+    country = "addresses[1].country" if has_addresses else "''"
+
     rows = con.execute(
         f"""
         SELECT id,
                {taxonomy.niche_case()} AS niche_id,
                names.primary,
                coalesce(taxonomy.primary, ''),
-               coalesce(addresses[1].freeform, ''),
-               coalesce(addresses[1].locality, ''),
-               coalesce(addresses[1].region, ''),
-               coalesce(addresses[1].postcode, ''),
-               coalesce(addresses[1].country, ''),
+               coalesce({street}, ''),
+               coalesce({locality}, ''),
+               coalesce({region}, ''),
+               coalesce({postcode}, ''),
+               coalesce({country}, ''),
                (bbox.ymin + bbox.ymax) / 2 AS lat,
                (bbox.xmin + bbox.xmax) / 2 AS lon,
                phones, emails, websites, socials,
@@ -552,6 +629,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", default="")
     parser.add_argument("--rows", default="", help="JSON rows instead of the cache")
     parser.add_argument("--fixture", action="store_true")
+    parser.add_argument("--fetch", action="store_true", help="refresh the builder cache")
     parser.add_argument("--no-manifest", action="store_true")
     args = parser.parse_args(argv)
 
@@ -598,6 +676,12 @@ def main(argv: list[str] | None = None) -> int:
     ]
     if not wanted:
         parser.error("pass --all, --city <id>, --fixture or --rows")
+
+    if args.fetch:
+        for city in wanted:
+            fetch_city(city)
+        if not args.all and not args.city:
+            return 0
 
     niche_ids = [n.id for n in taxonomy.NICHES]
     entries: list[dict[str, Any]] = []
