@@ -1,0 +1,23 @@
+{
+  "pack_format_version": 1,
+  "overture_release_id": "2026-11-18.0",
+  "build_date": "2026-12-08T00:00:00Z",
+  "builder_version": "1.0.0",
+  "attribution_text": "Contains data from Overture Maps Foundation, licensed under CDLA-Permissive-2.0. https://docs.overturemaps.org/attribution/",
+  "license_notices": [
+    {
+      "license": "CDLA-Permissive-2.0",
+      "notice": "Contains data from Overture Maps Foundation, licensed under CDLA-Permissive-2.0."
+    },
+    {
+      "license": "Apache-2.0",
+      "notice": "Contains data from Foursquare, licensed under the Apache License, Version 2.0. See the NOTICE file distributed with this work."
+    },
+    {
+      "license": "CC0-1.0",
+      "notice": "Contains data from AllThePlaces, dedicated to the public domain."
+    }
+  ],
+  "total_bytes_gz": 0,
+  "cities": []
+}

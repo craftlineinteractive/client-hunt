@@ -8,6 +8,9 @@ environment:
   sdk: ^3.12.2
 
 dependencies:
+  # SHA-256 for verifying a bundled pack against the manifest before it is
+  # unpacked (docs/engine/PACK_FORMAT.md §6). Used only by lib/data/packs/.
+  crypto: ^3.0.6
   drift: ^2.35.4
   flutter:
     sdk: flutter
@@ -43,6 +46,9 @@ flutter:
     - assets/fonts/plus_jakarta_sans/OFL.txt
     - assets/fonts/inter/OFL.txt
     - assets/fonts/jetbrains_mono/OFL.txt
+    # City packs. Only manifest.json is committed; pack_*.db.gz files are built
+    # locally by tools/pack_builder/build.py and bundled when present.
+    - assets/packs/
 
   # Fonts are bundled, never fetched at runtime. Each family is a variable font
   # declared once per weight the app uses; AppTypography pins the `wght` axis so
