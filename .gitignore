@@ -43,3 +43,7 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Pack research: downloaded city slices and generated pack prototypes
+tools/pack_research/cache/
+tools/pack_research/out/
