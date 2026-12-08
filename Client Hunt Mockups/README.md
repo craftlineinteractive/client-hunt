@@ -2705,3 +2705,82 @@ delivery method** — D0 left both out.
    most likely to change the design.
 4. **Approve "deep search" as a filler rather than the Pro headline**, on the measured evidence.
 5. **Provide a contact URL for the production crawler** — D4 cannot exist without it.
+## 18. D2 decisions: what the launch engine is, and what it is not
+
+Prompt D2 turns the D1 research into binding decisions. Everything here is
+final for v1 unless a later prompt records a change. **This is not legal advice**;
+the lawyer review runs in parallel on `docs/engine/LAWYER_BRIEF.md`.
+
+### 18.1 The launch engine
+
+- **Overture Places city packs, bundled in the app.** Not downloaded, not fetched,
+  not hosted. Release `2026-11-18.0`, schema `2.0.0`, packs built by
+  `tools/pack_builder/` and shipped as app assets.
+- **No backend.** See §18.5. There is no server of ours, no account, no sync, no
+  remote config and no telemetry.
+- **Twelve measured niches**, over the launch city set recorded in
+  `docs/engine/D1_DECISION.md` / this prompt's results section.
+
+### 18.2 The corrected duplicate rule
+
+D1 measured 17 % "duplicates" on a predicate that counted a shared phone number
+as a duplicate. The corrected rule, binding on D3:
+
+> Two places are the same business when their names match at **similarity ≥ 0.92**
+> on the folded name **and** they are within **100 m**, **or** when they share the
+> same normalised phone **and** are within **150 m**.
+
+Rationale: only 2.6–13.3 % of shared-phone places are co-located, so a phone alone
+is not evidence. D3 tunes the exact similarity threshold on real data and records
+what it chose.
+
+### 18.3 What "deep search" is worth, and what sells Pro
+
+- **Deep search is a filler, not the headline.** D1's crawl found an email on 80 %
+  of *reachable* sites, but 37.5 % of listed websites do not resolve and the pack
+  already carries a phone for ~90 % of places.
+- **The no-website filter is the Pro differentiator.** About **64 % of listings
+  have no own-domain website** — that is the segment a web-design, SEO or
+  marketing user actually wants, and no competitor surfaces it.
+- **Free-mail emails are kept, but every email carries a class** — `role`,
+  `freemail`, `owndomain`, `other`. A later prompt adds a
+  business-domain-emails-only filter. The pack stores the class per contact so the
+  filter needs no re-derivation.
+- **Fill rate is not accuracy.** 87 % phone fill means 87 % of listings *have a
+  phone number*, not that 87 % of those numbers are correct or current. No copy may
+  imply otherwise.
+- **No copy may say or imply a business is still trading.** `operating_status` is
+  99.78 % NULL for India; the app cannot know.
+
+### 18.4 The crawler contact page
+
+The production crawler's User-Agent needs a real contact URL. It will be a
+**static information page, not a backend**: one page that also hosts the privacy
+policy and the Terms. It serves HTML and nothing else — no API, no form handler,
+no cookies. D4 is blocked until it exists.
+
+### 18.5 No-backend architecture (binding on this and every later prompt)
+
+1. **No server of ours.** No own API, no accounts, no cloud sync, no remote
+   config, no analytics, crash-reporting or telemetry SDK that transmits data. All
+   lead data is bundled in the app or created on the device.
+2. **The only allowed network uses, ever:** (a) the ads SDK (prompt E), (b) Google
+   Play Billing (prompt E), (c) fetching a business's own public website for deep
+   search (prompt D4), (d) opening external links through system intents. Nothing
+   else.
+3. **Packs are bundled in app assets.** No pack download, no static-hosting
+   dependency, no Play Asset Delivery.
+4. **Subscription state is checked on the device** through Google Play's client
+   library only (prompt E); no server-side receipt validation.
+
+### 18.6 Cancelled, and accepted risks
+
+- **Cancelled:** the D0 plan item "optional MX check over DNS-over-HTTPS". A
+  third-party resolver would see every domain a user investigates, which is user
+  behaviour we promised never to emit. Email validation in D6 is syntax, role,
+  disposable-list and pack-class only.
+- **Accepted v1 risk:** client-side-only subscription checks can be faked on a
+  rooted device. No server-side receipt validation means a determined user can
+  obtain Pro without paying. Accepted because the alternative is the backend this
+  architecture forbids; it is recorded here so the decision is deliberate rather
+  than forgotten.
