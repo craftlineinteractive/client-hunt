@@ -1,0 +1,4278 @@
+[
+  {
+    "input": "",
+    "expected": ""
+  },
+  {
+    "input": "\t",
+    "expected": "\t"
+  },
+  {
+    "input": "\t ",
+    "expected": "\t "
+  },
+  {
+    "input": "\t  Bakery",
+    "expected": "\t  bakery"
+  },
+  {
+    "input": "\t & Co.",
+    "expected": "\t & co."
+  },
+  {
+    "input": "\t (Branch 2)",
+    "expected": "\t (branch 2)"
+  },
+  {
+    "input": "\t - Main Road",
+    "expected": "\t - main road"
+  },
+  {
+    "input": "\t 24x7",
+    "expected": "\t 24x7"
+  },
+  {
+    "input": "\t 2nd Floor",
+    "expected": "\t 2nd floor"
+  },
+  {
+    "input": "\t CAFÉ",
+    "expected": "\t cafe"
+  },
+  {
+    "input": "\t Café",
+    "expected": "\t cafe"
+  },
+  {
+    "input": "\t अहमदाबाद",
+    "expected": "\t अहमदाबाद"
+  },
+  {
+    "input": "\t ☕",
+    "expected": "\t ☕"
+  },
+  {
+    "input": "\n",
+    "expected": "\n"
+  },
+  {
+    "input": "\n ",
+    "expected": "\n "
+  },
+  {
+    "input": "\n  Bakery",
+    "expected": "\n  bakery"
+  },
+  {
+    "input": "\n & Co.",
+    "expected": "\n & co."
+  },
+  {
+    "input": "\n (Branch 2)",
+    "expected": "\n (branch 2)"
+  },
+  {
+    "input": "\n - Main Road",
+    "expected": "\n - main road"
+  },
+  {
+    "input": "\n 24x7",
+    "expected": "\n 24x7"
+  },
+  {
+    "input": "\n 2nd Floor",
+    "expected": "\n 2nd floor"
+  },
+  {
+    "input": "\n CAFÉ",
+    "expected": "\n cafe"
+  },
+  {
+    "input": "\n Café",
+    "expected": "\n cafe"
+  },
+  {
+    "input": "\n अहमदाबाद",
+    "expected": "\n अहमदाबाद"
+  },
+  {
+    "input": "\n ☕",
+    "expected": "\n ☕"
+  },
+  {
+    "input": " ",
+    "expected": " "
+  },
+  {
+    "input": "  ",
+    "expected": "  "
+  },
+  {
+    "input": "  \t  ",
+    "expected": "  \t  "
+  },
+  {
+    "input": "  \t   ",
+    "expected": "  \t   "
+  },
+  {
+    "input": "  \t    Bakery",
+    "expected": "  \t    bakery"
+  },
+  {
+    "input": "  \t   & Co.",
+    "expected": "  \t   & co."
+  },
+  {
+    "input": "  \t   (Branch 2)",
+    "expected": "  \t   (branch 2)"
+  },
+  {
+    "input": "  \t   - Main Road",
+    "expected": "  \t   - main road"
+  },
+  {
+    "input": "  \t   24x7",
+    "expected": "  \t   24x7"
+  },
+  {
+    "input": "  \t   2nd Floor",
+    "expected": "  \t   2nd floor"
+  },
+  {
+    "input": "  \t   CAFÉ",
+    "expected": "  \t   cafe"
+  },
+  {
+    "input": "  \t   Café",
+    "expected": "  \t   cafe"
+  },
+  {
+    "input": "  \t   अहमदाबाद",
+    "expected": "  \t   अहमदाबाद"
+  },
+  {
+    "input": "  \t   ☕",
+    "expected": "  \t   ☕"
+  },
+  {
+    "input": "   ",
+    "expected": "   "
+  },
+  {
+    "input": "    ",
+    "expected": "    "
+  },
+  {
+    "input": "     Bakery",
+    "expected": "     bakery"
+  },
+  {
+    "input": "    & Co.",
+    "expected": "    & co."
+  },
+  {
+    "input": "    (Branch 2)",
+    "expected": "    (branch 2)"
+  },
+  {
+    "input": "    - Main Road",
+    "expected": "    - main road"
+  },
+  {
+    "input": "    24x7",
+    "expected": "    24x7"
+  },
+  {
+    "input": "    2nd Floor",
+    "expected": "    2nd floor"
+  },
+  {
+    "input": "    CAFÉ",
+    "expected": "    cafe"
+  },
+  {
+    "input": "    Café",
+    "expected": "    cafe"
+  },
+  {
+    "input": "    अहमदाबाद",
+    "expected": "    अहमदाबाद"
+  },
+  {
+    "input": "    ☕",
+    "expected": "    ☕"
+  },
+  {
+    "input": "   Bakery",
+    "expected": "   bakery"
+  },
+  {
+    "input": "  & Co.",
+    "expected": "  & co."
+  },
+  {
+    "input": "  (Branch 2)",
+    "expected": "  (branch 2)"
+  },
+  {
+    "input": "  - Main Road",
+    "expected": "  - main road"
+  },
+  {
+    "input": "  24x7",
+    "expected": "  24x7"
+  },
+  {
+    "input": "  2nd Floor",
+    "expected": "  2nd floor"
+  },
+  {
+    "input": "  CAFÉ",
+    "expected": "  cafe"
+  },
+  {
+    "input": "  Cafe  ",
+    "expected": "  cafe  "
+  },
+  {
+    "input": "  Cafe   ",
+    "expected": "  cafe   "
+  },
+  {
+    "input": "  Cafe    Bakery",
+    "expected": "  cafe    bakery"
+  },
+  {
+    "input": "  Cafe   & Co.",
+    "expected": "  cafe   & co."
+  },
+  {
+    "input": "  Cafe   (Branch 2)",
+    "expected": "  cafe   (branch 2)"
+  },
+  {
+    "input": "  Cafe   - Main Road",
+    "expected": "  cafe   - main road"
+  },
+  {
+    "input": "  Cafe   24x7",
+    "expected": "  cafe   24x7"
+  },
+  {
+    "input": "  Cafe   2nd Floor",
+    "expected": "  cafe   2nd floor"
+  },
+  {
+    "input": "  Cafe   CAFÉ",
+    "expected": "  cafe   cafe"
+  },
+  {
+    "input": "  Cafe   Café",
+    "expected": "  cafe   cafe"
+  },
+  {
+    "input": "  Cafe   अहमदाबाद",
+    "expected": "  cafe   अहमदाबाद"
+  },
+  {
+    "input": "  Cafe   ☕",
+    "expected": "  cafe   ☕"
+  },
+  {
+    "input": "  Café",
+    "expected": "  cafe"
+  },
+  {
+    "input": "  अहमदाबाद",
+    "expected": "  अहमदाबाद"
+  },
+  {
+    "input": "  ☕",
+    "expected": "  ☕"
+  },
+  {
+    "input": " Cafe ",
+    "expected": " cafe "
+  },
+  {
+    "input": " Cafe  ",
+    "expected": " cafe  "
+  },
+  {
+    "input": " Cafe   Bakery",
+    "expected": " cafe   bakery"
+  },
+  {
+    "input": " Cafe  & Co.",
+    "expected": " cafe  & co."
+  },
+  {
+    "input": " Cafe  (Branch 2)",
+    "expected": " cafe  (branch 2)"
+  },
+  {
+    "input": " Cafe  - Main Road",
+    "expected": " cafe  - main road"
+  },
+  {
+    "input": " Cafe  24x7",
+    "expected": " cafe  24x7"
+  },
+  {
+    "input": " Cafe  2nd Floor",
+    "expected": " cafe  2nd floor"
+  },
+  {
+    "input": " Cafe  CAFÉ",
+    "expected": " cafe  cafe"
+  },
+  {
+    "input": " Cafe  Café",
+    "expected": " cafe  cafe"
+  },
+  {
+    "input": " Cafe  अहमदाबाद",
+    "expected": " cafe  अहमदाबाद"
+  },
+  {
+    "input": " Cafe  ☕",
+    "expected": " cafe  ☕"
+  },
+  {
+    "input": "#hash",
+    "expected": "#hash"
+  },
+  {
+    "input": "#hash ",
+    "expected": "#hash "
+  },
+  {
+    "input": "#hash  Bakery",
+    "expected": "#hash  bakery"
+  },
+  {
+    "input": "#hash & Co.",
+    "expected": "#hash & co."
+  },
+  {
+    "input": "#hash (Branch 2)",
+    "expected": "#hash (branch 2)"
+  },
+  {
+    "input": "#hash - Main Road",
+    "expected": "#hash - main road"
+  },
+  {
+    "input": "#hash 24x7",
+    "expected": "#hash 24x7"
+  },
+  {
+    "input": "#hash 2nd Floor",
+    "expected": "#hash 2nd floor"
+  },
+  {
+    "input": "#hash CAFÉ",
+    "expected": "#hash cafe"
+  },
+  {
+    "input": "#hash Café",
+    "expected": "#hash cafe"
+  },
+  {
+    "input": "#hash अहमदाबाद",
+    "expected": "#hash अहमदाबाद"
+  },
+  {
+    "input": "#hash ☕",
+    "expected": "#hash ☕"
+  },
+  {
+    "input": "$5 Cafe",
+    "expected": "$5 cafe"
+  },
+  {
+    "input": "$5 Cafe ",
+    "expected": "$5 cafe "
+  },
+  {
+    "input": "$5 Cafe  Bakery",
+    "expected": "$5 cafe  bakery"
+  },
+  {
+    "input": "$5 Cafe & Co.",
+    "expected": "$5 cafe & co."
+  },
+  {
+    "input": "$5 Cafe (Branch 2)",
+    "expected": "$5 cafe (branch 2)"
+  },
+  {
+    "input": "$5 Cafe - Main Road",
+    "expected": "$5 cafe - main road"
+  },
+  {
+    "input": "$5 Cafe 24x7",
+    "expected": "$5 cafe 24x7"
+  },
+  {
+    "input": "$5 Cafe 2nd Floor",
+    "expected": "$5 cafe 2nd floor"
+  },
+  {
+    "input": "$5 Cafe CAFÉ",
+    "expected": "$5 cafe cafe"
+  },
+  {
+    "input": "$5 Cafe Café",
+    "expected": "$5 cafe cafe"
+  },
+  {
+    "input": "$5 Cafe अहमदाबाद",
+    "expected": "$5 cafe अहमदाबाद"
+  },
+  {
+    "input": "$5 Cafe ☕",
+    "expected": "$5 cafe ☕"
+  },
+  {
+    "input": "(parens)",
+    "expected": "(parens)"
+  },
+  {
+    "input": "(parens) ",
+    "expected": "(parens) "
+  },
+  {
+    "input": "(parens)  Bakery",
+    "expected": "(parens)  bakery"
+  },
+  {
+    "input": "(parens) & Co.",
+    "expected": "(parens) & co."
+  },
+  {
+    "input": "(parens) (Branch 2)",
+    "expected": "(parens) (branch 2)"
+  },
+  {
+    "input": "(parens) - Main Road",
+    "expected": "(parens) - main road"
+  },
+  {
+    "input": "(parens) 24x7",
+    "expected": "(parens) 24x7"
+  },
+  {
+    "input": "(parens) 2nd Floor",
+    "expected": "(parens) 2nd floor"
+  },
+  {
+    "input": "(parens) CAFÉ",
+    "expected": "(parens) cafe"
+  },
+  {
+    "input": "(parens) Café",
+    "expected": "(parens) cafe"
+  },
+  {
+    "input": "(parens) अहमदाबाद",
+    "expected": "(parens) अहमदाबाद"
+  },
+  {
+    "input": "(parens) ☕",
+    "expected": "(parens) ☕"
+  },
+  {
+    "input": "24x7",
+    "expected": "24x7"
+  },
+  {
+    "input": "24x7 ",
+    "expected": "24x7 "
+  },
+  {
+    "input": "24x7  Bakery",
+    "expected": "24x7  bakery"
+  },
+  {
+    "input": "24x7 & Co.",
+    "expected": "24x7 & co."
+  },
+  {
+    "input": "24x7 (Branch 2)",
+    "expected": "24x7 (branch 2)"
+  },
+  {
+    "input": "24x7 - Main Road",
+    "expected": "24x7 - main road"
+  },
+  {
+    "input": "24x7 24x7",
+    "expected": "24x7 24x7"
+  },
+  {
+    "input": "24x7 2nd Floor",
+    "expected": "24x7 2nd floor"
+  },
+  {
+    "input": "24x7 CAFÉ",
+    "expected": "24x7 cafe"
+  },
+  {
+    "input": "24x7 Café",
+    "expected": "24x7 cafe"
+  },
+  {
+    "input": "24x7 अहमदाबाद",
+    "expected": "24x7 अहमदाबाद"
+  },
+  {
+    "input": "24x7 ☕",
+    "expected": "24x7 ☕"
+  },
+  {
+    "input": "50% off!",
+    "expected": "50% off!"
+  },
+  {
+    "input": "50% off! ",
+    "expected": "50% off! "
+  },
+  {
+    "input": "50% off!  Bakery",
+    "expected": "50% off!  bakery"
+  },
+  {
+    "input": "50% off! & Co.",
+    "expected": "50% off! & co."
+  },
+  {
+    "input": "50% off! (Branch 2)",
+    "expected": "50% off! (branch 2)"
+  },
+  {
+    "input": "50% off! - Main Road",
+    "expected": "50% off! - main road"
+  },
+  {
+    "input": "50% off! 24x7",
+    "expected": "50% off! 24x7"
+  },
+  {
+    "input": "50% off! 2nd Floor",
+    "expected": "50% off! 2nd floor"
+  },
+  {
+    "input": "50% off! CAFÉ",
+    "expected": "50% off! cafe"
+  },
+  {
+    "input": "50% off! Café",
+    "expected": "50% off! cafe"
+  },
+  {
+    "input": "50% off! अहमदाबाद",
+    "expected": "50% off! अहमदाबाद"
+  },
+  {
+    "input": "50% off! ☕",
+    "expected": "50% off! ☕"
+  },
+  {
+    "input": "7 Eleven",
+    "expected": "7 eleven"
+  },
+  {
+    "input": "7 Eleven ",
+    "expected": "7 eleven "
+  },
+  {
+    "input": "7 Eleven  Bakery",
+    "expected": "7 eleven  bakery"
+  },
+  {
+    "input": "7 Eleven & Co.",
+    "expected": "7 eleven & co."
+  },
+  {
+    "input": "7 Eleven (Branch 2)",
+    "expected": "7 eleven (branch 2)"
+  },
+  {
+    "input": "7 Eleven - Main Road",
+    "expected": "7 eleven - main road"
+  },
+  {
+    "input": "7 Eleven 24x7",
+    "expected": "7 eleven 24x7"
+  },
+  {
+    "input": "7 Eleven 2nd Floor",
+    "expected": "7 eleven 2nd floor"
+  },
+  {
+    "input": "7 Eleven CAFÉ",
+    "expected": "7 eleven cafe"
+  },
+  {
+    "input": "7 Eleven Café",
+    "expected": "7 eleven cafe"
+  },
+  {
+    "input": "7 Eleven अहमदाबाद",
+    "expected": "7 eleven अहमदाबाद"
+  },
+  {
+    "input": "7 Eleven ☕",
+    "expected": "7 eleven ☕"
+  },
+  {
+    "input": "9to5",
+    "expected": "9to5"
+  },
+  {
+    "input": "9to5 ",
+    "expected": "9to5 "
+  },
+  {
+    "input": "9to5  Bakery",
+    "expected": "9to5  bakery"
+  },
+  {
+    "input": "9to5 & Co.",
+    "expected": "9to5 & co."
+  },
+  {
+    "input": "9to5 (Branch 2)",
+    "expected": "9to5 (branch 2)"
+  },
+  {
+    "input": "9to5 - Main Road",
+    "expected": "9to5 - main road"
+  },
+  {
+    "input": "9to5 24x7",
+    "expected": "9to5 24x7"
+  },
+  {
+    "input": "9to5 2nd Floor",
+    "expected": "9to5 2nd floor"
+  },
+  {
+    "input": "9to5 CAFÉ",
+    "expected": "9to5 cafe"
+  },
+  {
+    "input": "9to5 Café",
+    "expected": "9to5 cafe"
+  },
+  {
+    "input": "9to5 अहमदाबाद",
+    "expected": "9to5 अहमदाबाद"
+  },
+  {
+    "input": "9to5 ☕",
+    "expected": "9to5 ☕"
+  },
+  {
+    "input": "@at",
+    "expected": "@at"
+  },
+  {
+    "input": "@at ",
+    "expected": "@at "
+  },
+  {
+    "input": "@at  Bakery",
+    "expected": "@at  bakery"
+  },
+  {
+    "input": "@at & Co.",
+    "expected": "@at & co."
+  },
+  {
+    "input": "@at (Branch 2)",
+    "expected": "@at (branch 2)"
+  },
+  {
+    "input": "@at - Main Road",
+    "expected": "@at - main road"
+  },
+  {
+    "input": "@at 24x7",
+    "expected": "@at 24x7"
+  },
+  {
+    "input": "@at 2nd Floor",
+    "expected": "@at 2nd floor"
+  },
+  {
+    "input": "@at CAFÉ",
+    "expected": "@at cafe"
+  },
+  {
+    "input": "@at Café",
+    "expected": "@at cafe"
+  },
+  {
+    "input": "@at अहमदाबाद",
+    "expected": "@at अहमदाबाद"
+  },
+  {
+    "input": "@at ☕",
+    "expected": "@at ☕"
+  },
+  {
+    "input": "A",
+    "expected": "a"
+  },
+  {
+    "input": "A ",
+    "expected": "a "
+  },
+  {
+    "input": "A  Bakery",
+    "expected": "a  bakery"
+  },
+  {
+    "input": "A & Co.",
+    "expected": "a & co."
+  },
+  {
+    "input": "A (Branch 2)",
+    "expected": "a (branch 2)"
+  },
+  {
+    "input": "A - Main Road",
+    "expected": "a - main road"
+  },
+  {
+    "input": "A 24x7",
+    "expected": "a 24x7"
+  },
+  {
+    "input": "A 2nd Floor",
+    "expected": "a 2nd floor"
+  },
+  {
+    "input": "A CAFÉ",
+    "expected": "a cafe"
+  },
+  {
+    "input": "A Café",
+    "expected": "a cafe"
+  },
+  {
+    "input": "A अहमदाबाद",
+    "expected": "a अहमदाबाद"
+  },
+  {
+    "input": "A ☕",
+    "expected": "a ☕"
+  },
+  {
+    "input": "A.B.C.",
+    "expected": "a.b.c."
+  },
+  {
+    "input": "A.B.C. ",
+    "expected": "a.b.c. "
+  },
+  {
+    "input": "A.B.C.  Bakery",
+    "expected": "a.b.c.  bakery"
+  },
+  {
+    "input": "A.B.C. & Co.",
+    "expected": "a.b.c. & co."
+  },
+  {
+    "input": "A.B.C. (Branch 2)",
+    "expected": "a.b.c. (branch 2)"
+  },
+  {
+    "input": "A.B.C. - Main Road",
+    "expected": "a.b.c. - main road"
+  },
+  {
+    "input": "A.B.C. 24x7",
+    "expected": "a.b.c. 24x7"
+  },
+  {
+    "input": "A.B.C. 2nd Floor",
+    "expected": "a.b.c. 2nd floor"
+  },
+  {
+    "input": "A.B.C. CAFÉ",
+    "expected": "a.b.c. cafe"
+  },
+  {
+    "input": "A.B.C. Café",
+    "expected": "a.b.c. cafe"
+  },
+  {
+    "input": "A.B.C. अहमदाबाद",
+    "expected": "a.b.c. अहमदाबाद"
+  },
+  {
+    "input": "A.B.C. ☕",
+    "expected": "a.b.c. ☕"
+  },
+  {
+    "input": "A1 Plumbers",
+    "expected": "a1 plumbers"
+  },
+  {
+    "input": "A1 Plumbers ",
+    "expected": "a1 plumbers "
+  },
+  {
+    "input": "A1 Plumbers  Bakery",
+    "expected": "a1 plumbers  bakery"
+  },
+  {
+    "input": "A1 Plumbers & Co.",
+    "expected": "a1 plumbers & co."
+  },
+  {
+    "input": "A1 Plumbers (Branch 2)",
+    "expected": "a1 plumbers (branch 2)"
+  },
+  {
+    "input": "A1 Plumbers - Main Road",
+    "expected": "a1 plumbers - main road"
+  },
+  {
+    "input": "A1 Plumbers 24x7",
+    "expected": "a1 plumbers 24x7"
+  },
+  {
+    "input": "A1 Plumbers 2nd Floor",
+    "expected": "a1 plumbers 2nd floor"
+  },
+  {
+    "input": "A1 Plumbers CAFÉ",
+    "expected": "a1 plumbers cafe"
+  },
+  {
+    "input": "A1 Plumbers Café",
+    "expected": "a1 plumbers cafe"
+  },
+  {
+    "input": "A1 Plumbers अहमदाबाद",
+    "expected": "a1 plumbers अहमदाबाद"
+  },
+  {
+    "input": "A1 Plumbers ☕",
+    "expected": "a1 plumbers ☕"
+  },
+  {
+    "input": "CAFE",
+    "expected": "cafe"
+  },
+  {
+    "input": "CAFE ",
+    "expected": "cafe "
+  },
+  {
+    "input": "CAFE  Bakery",
+    "expected": "cafe  bakery"
+  },
+  {
+    "input": "CAFE & Co.",
+    "expected": "cafe & co."
+  },
+  {
+    "input": "CAFE (Branch 2)",
+    "expected": "cafe (branch 2)"
+  },
+  {
+    "input": "CAFE - Main Road",
+    "expected": "cafe - main road"
+  },
+  {
+    "input": "CAFE 24x7",
+    "expected": "cafe 24x7"
+  },
+  {
+    "input": "CAFE 2nd Floor",
+    "expected": "cafe 2nd floor"
+  },
+  {
+    "input": "CAFE CAFÉ",
+    "expected": "cafe cafe"
+  },
+  {
+    "input": "CAFE Café",
+    "expected": "cafe cafe"
+  },
+  {
+    "input": "CAFE अहमदाबाद",
+    "expected": "cafe अहमदाबाद"
+  },
+  {
+    "input": "CAFE ☕",
+    "expected": "cafe ☕"
+  },
+  {
+    "input": "CAFÉ",
+    "expected": "cafe"
+  },
+  {
+    "input": "CAFÉ ",
+    "expected": "cafe "
+  },
+  {
+    "input": "CAFÉ  Bakery",
+    "expected": "cafe  bakery"
+  },
+  {
+    "input": "CAFÉ & Co.",
+    "expected": "cafe & co."
+  },
+  {
+    "input": "CAFÉ (Branch 2)",
+    "expected": "cafe (branch 2)"
+  },
+  {
+    "input": "CAFÉ - Main Road",
+    "expected": "cafe - main road"
+  },
+  {
+    "input": "CAFÉ 24x7",
+    "expected": "cafe 24x7"
+  },
+  {
+    "input": "CAFÉ 2nd Floor",
+    "expected": "cafe 2nd floor"
+  },
+  {
+    "input": "CAFÉ CAFÉ",
+    "expected": "cafe cafe"
+  },
+  {
+    "input": "CAFÉ Café",
+    "expected": "cafe cafe"
+  },
+  {
+    "input": "CAFÉ अहमदाबाद",
+    "expected": "cafe अहमदाबाद"
+  },
+  {
+    "input": "CAFÉ ☕",
+    "expected": "cafe ☕"
+  },
+  {
+    "input": "CafE",
+    "expected": "cafe"
+  },
+  {
+    "input": "CafE ",
+    "expected": "cafe "
+  },
+  {
+    "input": "CafE  Bakery",
+    "expected": "cafe  bakery"
+  },
+  {
+    "input": "CafE & Co.",
+    "expected": "cafe & co."
+  },
+  {
+    "input": "CafE (Branch 2)",
+    "expected": "cafe (branch 2)"
+  },
+  {
+    "input": "CafE - Main Road",
+    "expected": "cafe - main road"
+  },
+  {
+    "input": "CafE 24x7",
+    "expected": "cafe 24x7"
+  },
+  {
+    "input": "CafE 2nd Floor",
+    "expected": "cafe 2nd floor"
+  },
+  {
+    "input": "CafE CAFÉ",
+    "expected": "cafe cafe"
+  },
+  {
+    "input": "CafE Café",
+    "expected": "cafe cafe"
+  },
+  {
+    "input": "CafE अहमदाबाद",
+    "expected": "cafe अहमदाबाद"
+  },
+  {
+    "input": "CafE ☕",
+    "expected": "cafe ☕"
+  },
+  {
+    "input": "Cafe",
+    "expected": "cafe"
+  },
+  {
+    "input": "Cafe\tBakery",
+    "expected": "cafe\tbakery"
+  },
+  {
+    "input": "Cafe\tBakery ",
+    "expected": "cafe\tbakery "
+  },
+  {
+    "input": "Cafe\tBakery  Bakery",
+    "expected": "cafe\tbakery  bakery"
+  },
+  {
+    "input": "Cafe\tBakery & Co.",
+    "expected": "cafe\tbakery & co."
+  },
+  {
+    "input": "Cafe\tBakery (Branch 2)",
+    "expected": "cafe\tbakery (branch 2)"
+  },
+  {
+    "input": "Cafe\tBakery - Main Road",
+    "expected": "cafe\tbakery - main road"
+  },
+  {
+    "input": "Cafe\tBakery 24x7",
+    "expected": "cafe\tbakery 24x7"
+  },
+  {
+    "input": "Cafe\tBakery 2nd Floor",
+    "expected": "cafe\tbakery 2nd floor"
+  },
+  {
+    "input": "Cafe\tBakery CAFÉ",
+    "expected": "cafe\tbakery cafe"
+  },
+  {
+    "input": "Cafe\tBakery Café",
+    "expected": "cafe\tbakery cafe"
+  },
+  {
+    "input": "Cafe\tBakery अहमदाबाद",
+    "expected": "cafe\tbakery अहमदाबाद"
+  },
+  {
+    "input": "Cafe\tBakery ☕",
+    "expected": "cafe\tbakery ☕"
+  },
+  {
+    "input": "Cafe\nBakery",
+    "expected": "cafe\nbakery"
+  },
+  {
+    "input": "Cafe\nBakery ",
+    "expected": "cafe\nbakery "
+  },
+  {
+    "input": "Cafe\nBakery  Bakery",
+    "expected": "cafe\nbakery  bakery"
+  },
+  {
+    "input": "Cafe\nBakery & Co.",
+    "expected": "cafe\nbakery & co."
+  },
+  {
+    "input": "Cafe\nBakery (Branch 2)",
+    "expected": "cafe\nbakery (branch 2)"
+  },
+  {
+    "input": "Cafe\nBakery - Main Road",
+    "expected": "cafe\nbakery - main road"
+  },
+  {
+    "input": "Cafe\nBakery 24x7",
+    "expected": "cafe\nbakery 24x7"
+  },
+  {
+    "input": "Cafe\nBakery 2nd Floor",
+    "expected": "cafe\nbakery 2nd floor"
+  },
+  {
+    "input": "Cafe\nBakery CAFÉ",
+    "expected": "cafe\nbakery cafe"
+  },
+  {
+    "input": "Cafe\nBakery Café",
+    "expected": "cafe\nbakery cafe"
+  },
+  {
+    "input": "Cafe\nBakery अहमदाबाद",
+    "expected": "cafe\nbakery अहमदाबाद"
+  },
+  {
+    "input": "Cafe\nBakery ☕",
+    "expected": "cafe\nbakery ☕"
+  },
+  {
+    "input": "Cafe ",
+    "expected": "cafe "
+  },
+  {
+    "input": "Cafe   Bakery",
+    "expected": "cafe   bakery"
+  },
+  {
+    "input": "Cafe   Bakery ",
+    "expected": "cafe   bakery "
+  },
+  {
+    "input": "Cafe   Bakery  Bakery",
+    "expected": "cafe   bakery  bakery"
+  },
+  {
+    "input": "Cafe   Bakery & Co.",
+    "expected": "cafe   bakery & co."
+  },
+  {
+    "input": "Cafe   Bakery (Branch 2)",
+    "expected": "cafe   bakery (branch 2)"
+  },
+  {
+    "input": "Cafe   Bakery - Main Road",
+    "expected": "cafe   bakery - main road"
+  },
+  {
+    "input": "Cafe   Bakery 24x7",
+    "expected": "cafe   bakery 24x7"
+  },
+  {
+    "input": "Cafe   Bakery 2nd Floor",
+    "expected": "cafe   bakery 2nd floor"
+  },
+  {
+    "input": "Cafe   Bakery CAFÉ",
+    "expected": "cafe   bakery cafe"
+  },
+  {
+    "input": "Cafe   Bakery Café",
+    "expected": "cafe   bakery cafe"
+  },
+  {
+    "input": "Cafe   Bakery अहमदाबाद",
+    "expected": "cafe   bakery अहमदाबाद"
+  },
+  {
+    "input": "Cafe   Bakery ☕",
+    "expected": "cafe   bakery ☕"
+  },
+  {
+    "input": "Cafe  Bakery",
+    "expected": "cafe  bakery"
+  },
+  {
+    "input": "Cafe & Co.",
+    "expected": "cafe & co."
+  },
+  {
+    "input": "Cafe (Branch 2)",
+    "expected": "cafe (branch 2)"
+  },
+  {
+    "input": "Cafe - Main Road",
+    "expected": "cafe - main road"
+  },
+  {
+    "input": "Cafe 24x7",
+    "expected": "cafe 24x7"
+  },
+  {
+    "input": "Cafe 2nd Floor",
+    "expected": "cafe 2nd floor"
+  },
+  {
+    "input": "Cafe CAFÉ",
+    "expected": "cafe cafe"
+  },
+  {
+    "input": "Cafe Café",
+    "expected": "cafe cafe"
+  },
+  {
+    "input": "Cafe | Bakery",
+    "expected": "cafe | bakery"
+  },
+  {
+    "input": "Cafe | Bakery ",
+    "expected": "cafe | bakery "
+  },
+  {
+    "input": "Cafe | Bakery  Bakery",
+    "expected": "cafe | bakery  bakery"
+  },
+  {
+    "input": "Cafe | Bakery & Co.",
+    "expected": "cafe | bakery & co."
+  },
+  {
+    "input": "Cafe | Bakery (Branch 2)",
+    "expected": "cafe | bakery (branch 2)"
+  },
+  {
+    "input": "Cafe | Bakery - Main Road",
+    "expected": "cafe | bakery - main road"
+  },
+  {
+    "input": "Cafe | Bakery 24x7",
+    "expected": "cafe | bakery 24x7"
+  },
+  {
+    "input": "Cafe | Bakery 2nd Floor",
+    "expected": "cafe | bakery 2nd floor"
+  },
+  {
+    "input": "Cafe | Bakery CAFÉ",
+    "expected": "cafe | bakery cafe"
+  },
+  {
+    "input": "Cafe | Bakery Café",
+    "expected": "cafe | bakery cafe"
+  },
+  {
+    "input": "Cafe | Bakery अहमदाबाद",
+    "expected": "cafe | bakery अहमदाबाद"
+  },
+  {
+    "input": "Cafe | Bakery ☕",
+    "expected": "cafe | bakery ☕"
+  },
+  {
+    "input": "Cafe अहमदाबाद",
+    "expected": "cafe अहमदाबाद"
+  },
+  {
+    "input": "Cafe – Bakery",
+    "expected": "cafe – bakery"
+  },
+  {
+    "input": "Cafe – Bakery ",
+    "expected": "cafe – bakery "
+  },
+  {
+    "input": "Cafe – Bakery  Bakery",
+    "expected": "cafe – bakery  bakery"
+  },
+  {
+    "input": "Cafe – Bakery & Co.",
+    "expected": "cafe – bakery & co."
+  },
+  {
+    "input": "Cafe – Bakery (Branch 2)",
+    "expected": "cafe – bakery (branch 2)"
+  },
+  {
+    "input": "Cafe – Bakery - Main Road",
+    "expected": "cafe – bakery - main road"
+  },
+  {
+    "input": "Cafe – Bakery 24x7",
+    "expected": "cafe – bakery 24x7"
+  },
+  {
+    "input": "Cafe – Bakery 2nd Floor",
+    "expected": "cafe – bakery 2nd floor"
+  },
+  {
+    "input": "Cafe – Bakery CAFÉ",
+    "expected": "cafe – bakery cafe"
+  },
+  {
+    "input": "Cafe – Bakery Café",
+    "expected": "cafe – bakery cafe"
+  },
+  {
+    "input": "Cafe – Bakery अहमदाबाद",
+    "expected": "cafe – bakery अहमदाबाद"
+  },
+  {
+    "input": "Cafe – Bakery ☕",
+    "expected": "cafe – bakery ☕"
+  },
+  {
+    "input": "Cafe — Bakery",
+    "expected": "cafe — bakery"
+  },
+  {
+    "input": "Cafe — Bakery ",
+    "expected": "cafe — bakery "
+  },
+  {
+    "input": "Cafe — Bakery  Bakery",
+    "expected": "cafe — bakery  bakery"
+  },
+  {
+    "input": "Cafe — Bakery & Co.",
+    "expected": "cafe — bakery & co."
+  },
+  {
+    "input": "Cafe — Bakery (Branch 2)",
+    "expected": "cafe — bakery (branch 2)"
+  },
+  {
+    "input": "Cafe — Bakery - Main Road",
+    "expected": "cafe — bakery - main road"
+  },
+  {
+    "input": "Cafe — Bakery 24x7",
+    "expected": "cafe — bakery 24x7"
+  },
+  {
+    "input": "Cafe — Bakery 2nd Floor",
+    "expected": "cafe — bakery 2nd floor"
+  },
+  {
+    "input": "Cafe — Bakery CAFÉ",
+    "expected": "cafe — bakery cafe"
+  },
+  {
+    "input": "Cafe — Bakery Café",
+    "expected": "cafe — bakery cafe"
+  },
+  {
+    "input": "Cafe — Bakery अहमदाबाद",
+    "expected": "cafe — bakery अहमदाबाद"
+  },
+  {
+    "input": "Cafe — Bakery ☕",
+    "expected": "cafe — bakery ☕"
+  },
+  {
+    "input": "Cafe ☕",
+    "expected": "cafe ☕"
+  },
+  {
+    "input": "Cafe©",
+    "expected": "cafe©"
+  },
+  {
+    "input": "Cafe© ",
+    "expected": "cafe© "
+  },
+  {
+    "input": "Cafe©  Bakery",
+    "expected": "cafe©  bakery"
+  },
+  {
+    "input": "Cafe© & Co.",
+    "expected": "cafe© & co."
+  },
+  {
+    "input": "Cafe© (Branch 2)",
+    "expected": "cafe© (branch 2)"
+  },
+  {
+    "input": "Cafe© - Main Road",
+    "expected": "cafe© - main road"
+  },
+  {
+    "input": "Cafe© 24x7",
+    "expected": "cafe© 24x7"
+  },
+  {
+    "input": "Cafe© 2nd Floor",
+    "expected": "cafe© 2nd floor"
+  },
+  {
+    "input": "Cafe© CAFÉ",
+    "expected": "cafe© cafe"
+  },
+  {
+    "input": "Cafe© Café",
+    "expected": "cafe© cafe"
+  },
+  {
+    "input": "Cafe© अहमदाबाद",
+    "expected": "cafe© अहमदाबाद"
+  },
+  {
+    "input": "Cafe© ☕",
+    "expected": "cafe© ☕"
+  },
+  {
+    "input": "Cafe®",
+    "expected": "cafe®"
+  },
+  {
+    "input": "Cafe® ",
+    "expected": "cafe® "
+  },
+  {
+    "input": "Cafe®  Bakery",
+    "expected": "cafe®  bakery"
+  },
+  {
+    "input": "Cafe® & Co.",
+    "expected": "cafe® & co."
+  },
+  {
+    "input": "Cafe® (Branch 2)",
+    "expected": "cafe® (branch 2)"
+  },
+  {
+    "input": "Cafe® - Main Road",
+    "expected": "cafe® - main road"
+  },
+  {
+    "input": "Cafe® 24x7",
+    "expected": "cafe® 24x7"
+  },
+  {
+    "input": "Cafe® 2nd Floor",
+    "expected": "cafe® 2nd floor"
+  },
+  {
+    "input": "Cafe® CAFÉ",
+    "expected": "cafe® cafe"
+  },
+  {
+    "input": "Cafe® Café",
+    "expected": "cafe® cafe"
+  },
+  {
+    "input": "Cafe® अहमदाबाद",
+    "expected": "cafe® अहमदाबाद"
+  },
+  {
+    "input": "Cafe® ☕",
+    "expected": "cafe® ☕"
+  },
+  {
+    "input": "Cafe™",
+    "expected": "cafe™"
+  },
+  {
+    "input": "Cafe™ ",
+    "expected": "cafe™ "
+  },
+  {
+    "input": "Cafe™  Bakery",
+    "expected": "cafe™  bakery"
+  },
+  {
+    "input": "Cafe™ & Co.",
+    "expected": "cafe™ & co."
+  },
+  {
+    "input": "Cafe™ (Branch 2)",
+    "expected": "cafe™ (branch 2)"
+  },
+  {
+    "input": "Cafe™ - Main Road",
+    "expected": "cafe™ - main road"
+  },
+  {
+    "input": "Cafe™ 24x7",
+    "expected": "cafe™ 24x7"
+  },
+  {
+    "input": "Cafe™ 2nd Floor",
+    "expected": "cafe™ 2nd floor"
+  },
+  {
+    "input": "Cafe™ CAFÉ",
+    "expected": "cafe™ cafe"
+  },
+  {
+    "input": "Cafe™ Café",
+    "expected": "cafe™ cafe"
+  },
+  {
+    "input": "Cafe™ अहमदाबाद",
+    "expected": "cafe™ अहमदाबाद"
+  },
+  {
+    "input": "Cafe™ ☕",
+    "expected": "cafe™ ☕"
+  },
+  {
+    "input": "Café",
+    "expected": "cafe"
+  },
+  {
+    "input": "Café ",
+    "expected": "cafe "
+  },
+  {
+    "input": "Café  Bakery",
+    "expected": "cafe  bakery"
+  },
+  {
+    "input": "Café & Co.",
+    "expected": "cafe & co."
+  },
+  {
+    "input": "Café & Co. ",
+    "expected": "cafe & co. "
+  },
+  {
+    "input": "Café & Co.  Bakery",
+    "expected": "cafe & co.  bakery"
+  },
+  {
+    "input": "Café & Co. & Co.",
+    "expected": "cafe & co. & co."
+  },
+  {
+    "input": "Café & Co. (Branch 2)",
+    "expected": "cafe & co. (branch 2)"
+  },
+  {
+    "input": "Café & Co. - Main Road",
+    "expected": "cafe & co. - main road"
+  },
+  {
+    "input": "Café & Co. 24x7",
+    "expected": "cafe & co. 24x7"
+  },
+  {
+    "input": "Café & Co. 2nd Floor",
+    "expected": "cafe & co. 2nd floor"
+  },
+  {
+    "input": "Café & Co. CAFÉ",
+    "expected": "cafe & co. cafe"
+  },
+  {
+    "input": "Café & Co. Café",
+    "expected": "cafe & co. cafe"
+  },
+  {
+    "input": "Café & Co. अहमदाबाद",
+    "expected": "cafe & co. अहमदाबाद"
+  },
+  {
+    "input": "Café & Co. ☕",
+    "expected": "cafe & co. ☕"
+  },
+  {
+    "input": "Café (Branch 2)",
+    "expected": "cafe (branch 2)"
+  },
+  {
+    "input": "Café - Main Road",
+    "expected": "cafe - main road"
+  },
+  {
+    "input": "Café 24x7",
+    "expected": "cafe 24x7"
+  },
+  {
+    "input": "Café 2nd Floor",
+    "expected": "cafe 2nd floor"
+  },
+  {
+    "input": "Café CAFÉ",
+    "expected": "cafe cafe"
+  },
+  {
+    "input": "Café Café",
+    "expected": "cafe cafe"
+  },
+  {
+    "input": "Café Café Café Café Café Café Café Café Café Café Café Café Café Café Café Café Café Café Café Café Café Café Café Café Café Café Café Café Café Café Café Café Café Café Café Café Café Café Café Café Café Café Café Café Café Café Café Café Café Café Café Café Café Café Café Café Café Café Café Café ",
+    "expected": "cafe cafe cafe cafe cafe cafe cafe cafe cafe cafe cafe cafe cafe cafe cafe cafe cafe cafe cafe cafe cafe cafe cafe cafe cafe cafe cafe cafe cafe cafe cafe cafe cafe cafe cafe cafe cafe cafe cafe cafe cafe cafe cafe cafe cafe cafe cafe cafe cafe cafe cafe cafe cafe cafe cafe cafe cafe cafe cafe cafe "
+  },
+  {
+    "input": "Café अहमदाबाद",
+    "expected": "cafe अहमदाबाद"
+  },
+  {
+    "input": "Café ☕",
+    "expected": "cafe ☕"
+  },
+  {
+    "input": "Café ☕ ",
+    "expected": "cafe ☕ "
+  },
+  {
+    "input": "Café ☕  Bakery",
+    "expected": "cafe ☕  bakery"
+  },
+  {
+    "input": "Café ☕ & Co.",
+    "expected": "cafe ☕ & co."
+  },
+  {
+    "input": "Café ☕ (Branch 2)",
+    "expected": "cafe ☕ (branch 2)"
+  },
+  {
+    "input": "Café ☕ - Main Road",
+    "expected": "cafe ☕ - main road"
+  },
+  {
+    "input": "Café ☕ 24x7",
+    "expected": "cafe ☕ 24x7"
+  },
+  {
+    "input": "Café ☕ 2nd Floor",
+    "expected": "cafe ☕ 2nd floor"
+  },
+  {
+    "input": "Café ☕ CAFÉ",
+    "expected": "cafe ☕ cafe"
+  },
+  {
+    "input": "Café ☕ Café",
+    "expected": "cafe ☕ cafe"
+  },
+  {
+    "input": "Café ☕ अहमदाबाद",
+    "expected": "cafe ☕ अहमदाबाद"
+  },
+  {
+    "input": "Café ☕ ☕",
+    "expected": "cafe ☕ ☕"
+  },
+  {
+    "input": "Crème",
+    "expected": "creme"
+  },
+  {
+    "input": "Crème ",
+    "expected": "creme "
+  },
+  {
+    "input": "Crème  Bakery",
+    "expected": "creme  bakery"
+  },
+  {
+    "input": "Crème & Co.",
+    "expected": "creme & co."
+  },
+  {
+    "input": "Crème (Branch 2)",
+    "expected": "creme (branch 2)"
+  },
+  {
+    "input": "Crème - Main Road",
+    "expected": "creme - main road"
+  },
+  {
+    "input": "Crème 24x7",
+    "expected": "creme 24x7"
+  },
+  {
+    "input": "Crème 2nd Floor",
+    "expected": "creme 2nd floor"
+  },
+  {
+    "input": "Crème CAFÉ",
+    "expected": "creme cafe"
+  },
+  {
+    "input": "Crème Café",
+    "expected": "creme cafe"
+  },
+  {
+    "input": "Crème अहमदाबाद",
+    "expected": "creme अहमदाबाद"
+  },
+  {
+    "input": "Crème ☕",
+    "expected": "creme ☕"
+  },
+  {
+    "input": "DENTAL CLINIC",
+    "expected": "dental clinic"
+  },
+  {
+    "input": "DENTAL CLINIC ",
+    "expected": "dental clinic "
+  },
+  {
+    "input": "DENTAL CLINIC  Bakery",
+    "expected": "dental clinic  bakery"
+  },
+  {
+    "input": "DENTAL CLINIC & Co.",
+    "expected": "dental clinic & co."
+  },
+  {
+    "input": "DENTAL CLINIC (Branch 2)",
+    "expected": "dental clinic (branch 2)"
+  },
+  {
+    "input": "DENTAL CLINIC - Main Road",
+    "expected": "dental clinic - main road"
+  },
+  {
+    "input": "DENTAL CLINIC 24x7",
+    "expected": "dental clinic 24x7"
+  },
+  {
+    "input": "DENTAL CLINIC 2nd Floor",
+    "expected": "dental clinic 2nd floor"
+  },
+  {
+    "input": "DENTAL CLINIC CAFÉ",
+    "expected": "dental clinic cafe"
+  },
+  {
+    "input": "DENTAL CLINIC Café",
+    "expected": "dental clinic cafe"
+  },
+  {
+    "input": "DENTAL CLINIC अहमदाबाद",
+    "expected": "dental clinic अहमदाबाद"
+  },
+  {
+    "input": "DENTAL CLINIC ☕",
+    "expected": "dental clinic ☕"
+  },
+  {
+    "input": "DENTISTS",
+    "expected": "dentists"
+  },
+  {
+    "input": "DENTISTS ",
+    "expected": "dentists "
+  },
+  {
+    "input": "DENTISTS  Bakery",
+    "expected": "dentists  bakery"
+  },
+  {
+    "input": "DENTISTS & Co.",
+    "expected": "dentists & co."
+  },
+  {
+    "input": "DENTISTS (Branch 2)",
+    "expected": "dentists (branch 2)"
+  },
+  {
+    "input": "DENTISTS - Main Road",
+    "expected": "dentists - main road"
+  },
+  {
+    "input": "DENTISTS 24x7",
+    "expected": "dentists 24x7"
+  },
+  {
+    "input": "DENTISTS 2nd Floor",
+    "expected": "dentists 2nd floor"
+  },
+  {
+    "input": "DENTISTS CAFÉ",
+    "expected": "dentists cafe"
+  },
+  {
+    "input": "DENTISTS Café",
+    "expected": "dentists cafe"
+  },
+  {
+    "input": "DENTISTS अहमदाबाद",
+    "expected": "dentists अहमदाबाद"
+  },
+  {
+    "input": "DENTISTS ☕",
+    "expected": "dentists ☕"
+  },
+  {
+    "input": "DentalClinicDentalClinicDentalClinicDentalClinicDentalClinicDentalClinicDentalClinicDentalClinicDentalClinicDentalClinicDentalClinicDentalClinicDentalClinicDentalClinicDentalClinicDentalClinicDentalClinicDentalClinicDentalClinicDentalClinicDentalClinicDentalClinicDentalClinicDentalClinicDentalClinicDentalClinicDentalClinicDentalClinicDentalClinicDentalClinicDentalClinicDentalClinicDentalClinicDentalClinicDentalClinicDentalClinicDentalClinicDentalClinicDentalClinicDentalClinic",
+    "expected": "dentalclinicdentalclinicdentalclinicdentalclinicdentalclinicdentalclinicdentalclinicdentalclinicdentalclinicdentalclinicdentalclinicdentalclinicdentalclinicdentalclinicdentalclinicdentalclinicdentalclinicdentalclinicdentalclinicdentalclinicdentalclinicdentalclinicdentalclinicdentalclinicdentalclinicdentalclinicdentalclinicdentalclinicdentalclinicdentalclinicdentalclinicdentalclinicdentalclinicdentalclinicdentalclinicdentalclinicdentalclinicdentalclinicdentalclinicdentalclinic"
+  },
+  {
+    "input": "Dentists",
+    "expected": "dentists"
+  },
+  {
+    "input": "Dentists ",
+    "expected": "dentists "
+  },
+  {
+    "input": "Dentists  Bakery",
+    "expected": "dentists  bakery"
+  },
+  {
+    "input": "Dentists & Co.",
+    "expected": "dentists & co."
+  },
+  {
+    "input": "Dentists (Branch 2)",
+    "expected": "dentists (branch 2)"
+  },
+  {
+    "input": "Dentists - Main Road",
+    "expected": "dentists - main road"
+  },
+  {
+    "input": "Dentists 24x7",
+    "expected": "dentists 24x7"
+  },
+  {
+    "input": "Dentists 2nd Floor",
+    "expected": "dentists 2nd floor"
+  },
+  {
+    "input": "Dentists CAFÉ",
+    "expected": "dentists cafe"
+  },
+  {
+    "input": "Dentists Café",
+    "expected": "dentists cafe"
+  },
+  {
+    "input": "Dentists अहमदाबाद",
+    "expected": "dentists अहमदाबाद"
+  },
+  {
+    "input": "Dentists ☕",
+    "expected": "dentists ☕"
+  },
+  {
+    "input": "Dvořák",
+    "expected": "dvorak"
+  },
+  {
+    "input": "Dvořák ",
+    "expected": "dvorak "
+  },
+  {
+    "input": "Dvořák  Bakery",
+    "expected": "dvorak  bakery"
+  },
+  {
+    "input": "Dvořák & Co.",
+    "expected": "dvorak & co."
+  },
+  {
+    "input": "Dvořák (Branch 2)",
+    "expected": "dvorak (branch 2)"
+  },
+  {
+    "input": "Dvořák - Main Road",
+    "expected": "dvorak - main road"
+  },
+  {
+    "input": "Dvořák 24x7",
+    "expected": "dvorak 24x7"
+  },
+  {
+    "input": "Dvořák 2nd Floor",
+    "expected": "dvorak 2nd floor"
+  },
+  {
+    "input": "Dvořák CAFÉ",
+    "expected": "dvorak cafe"
+  },
+  {
+    "input": "Dvořák Café",
+    "expected": "dvorak cafe"
+  },
+  {
+    "input": "Dvořák अहमदाबाद",
+    "expected": "dvorak अहमदाबाद"
+  },
+  {
+    "input": "Dvořák ☕",
+    "expected": "dvorak ☕"
+  },
+  {
+    "input": "H&M Store",
+    "expected": "h&m store"
+  },
+  {
+    "input": "H&M Store ",
+    "expected": "h&m store "
+  },
+  {
+    "input": "H&M Store  Bakery",
+    "expected": "h&m store  bakery"
+  },
+  {
+    "input": "H&M Store & Co.",
+    "expected": "h&m store & co."
+  },
+  {
+    "input": "H&M Store (Branch 2)",
+    "expected": "h&m store (branch 2)"
+  },
+  {
+    "input": "H&M Store - Main Road",
+    "expected": "h&m store - main road"
+  },
+  {
+    "input": "H&M Store 24x7",
+    "expected": "h&m store 24x7"
+  },
+  {
+    "input": "H&M Store 2nd Floor",
+    "expected": "h&m store 2nd floor"
+  },
+  {
+    "input": "H&M Store CAFÉ",
+    "expected": "h&m store cafe"
+  },
+  {
+    "input": "H&M Store Café",
+    "expected": "h&m store cafe"
+  },
+  {
+    "input": "H&M Store अहमदाबाद",
+    "expected": "h&m store अहमदाबाद"
+  },
+  {
+    "input": "H&M Store ☕",
+    "expected": "h&m store ☕"
+  },
+  {
+    "input": "M&M",
+    "expected": "m&m"
+  },
+  {
+    "input": "M&M ",
+    "expected": "m&m "
+  },
+  {
+    "input": "M&M  Bakery",
+    "expected": "m&m  bakery"
+  },
+  {
+    "input": "M&M & Co.",
+    "expected": "m&m & co."
+  },
+  {
+    "input": "M&M (Branch 2)",
+    "expected": "m&m (branch 2)"
+  },
+  {
+    "input": "M&M - Main Road",
+    "expected": "m&m - main road"
+  },
+  {
+    "input": "M&M 24x7",
+    "expected": "m&m 24x7"
+  },
+  {
+    "input": "M&M 2nd Floor",
+    "expected": "m&m 2nd floor"
+  },
+  {
+    "input": "M&M CAFÉ",
+    "expected": "m&m cafe"
+  },
+  {
+    "input": "M&M Café",
+    "expected": "m&m cafe"
+  },
+  {
+    "input": "M&M अहमदाबाद",
+    "expected": "m&m अहमदाबाद"
+  },
+  {
+    "input": "M&M ☕",
+    "expected": "m&m ☕"
+  },
+  {
+    "input": "MÜLLER",
+    "expected": "muller"
+  },
+  {
+    "input": "MÜLLER ",
+    "expected": "muller "
+  },
+  {
+    "input": "MÜLLER  Bakery",
+    "expected": "muller  bakery"
+  },
+  {
+    "input": "MÜLLER & Co.",
+    "expected": "muller & co."
+  },
+  {
+    "input": "MÜLLER (Branch 2)",
+    "expected": "muller (branch 2)"
+  },
+  {
+    "input": "MÜLLER - Main Road",
+    "expected": "muller - main road"
+  },
+  {
+    "input": "MÜLLER 24x7",
+    "expected": "muller 24x7"
+  },
+  {
+    "input": "MÜLLER 2nd Floor",
+    "expected": "muller 2nd floor"
+  },
+  {
+    "input": "MÜLLER CAFÉ",
+    "expected": "muller cafe"
+  },
+  {
+    "input": "MÜLLER Café",
+    "expected": "muller cafe"
+  },
+  {
+    "input": "MÜLLER अहमदाबाद",
+    "expected": "muller अहमदाबाद"
+  },
+  {
+    "input": "MÜLLER ☕",
+    "expected": "muller ☕"
+  },
+  {
+    "input": "Málaga",
+    "expected": "malaga"
+  },
+  {
+    "input": "Málaga ",
+    "expected": "malaga "
+  },
+  {
+    "input": "Málaga  Bakery",
+    "expected": "malaga  bakery"
+  },
+  {
+    "input": "Málaga & Co.",
+    "expected": "malaga & co."
+  },
+  {
+    "input": "Málaga (Branch 2)",
+    "expected": "malaga (branch 2)"
+  },
+  {
+    "input": "Málaga - Main Road",
+    "expected": "malaga - main road"
+  },
+  {
+    "input": "Málaga 24x7",
+    "expected": "malaga 24x7"
+  },
+  {
+    "input": "Málaga 2nd Floor",
+    "expected": "malaga 2nd floor"
+  },
+  {
+    "input": "Málaga CAFÉ",
+    "expected": "malaga cafe"
+  },
+  {
+    "input": "Málaga Café",
+    "expected": "malaga cafe"
+  },
+  {
+    "input": "Málaga अहमदाबाद",
+    "expected": "malaga अहमदाबाद"
+  },
+  {
+    "input": "Málaga ☕",
+    "expected": "malaga ☕"
+  },
+  {
+    "input": "Müller",
+    "expected": "muller"
+  },
+  {
+    "input": "Müller ",
+    "expected": "muller "
+  },
+  {
+    "input": "Müller  Bakery",
+    "expected": "muller  bakery"
+  },
+  {
+    "input": "Müller & Co.",
+    "expected": "muller & co."
+  },
+  {
+    "input": "Müller (Branch 2)",
+    "expected": "muller (branch 2)"
+  },
+  {
+    "input": "Müller - Main Road",
+    "expected": "muller - main road"
+  },
+  {
+    "input": "Müller 24x7",
+    "expected": "muller 24x7"
+  },
+  {
+    "input": "Müller 2nd Floor",
+    "expected": "muller 2nd floor"
+  },
+  {
+    "input": "Müller CAFÉ",
+    "expected": "muller cafe"
+  },
+  {
+    "input": "Müller Café",
+    "expected": "muller cafe"
+  },
+  {
+    "input": "Müller अहमदाबाद",
+    "expected": "muller अहमदाबाद"
+  },
+  {
+    "input": "Müller ☕",
+    "expected": "muller ☕"
+  },
+  {
+    "input": "O'Neil's",
+    "expected": "o'neil's"
+  },
+  {
+    "input": "O'Neil's ",
+    "expected": "o'neil's "
+  },
+  {
+    "input": "O'Neil's  Bakery",
+    "expected": "o'neil's  bakery"
+  },
+  {
+    "input": "O'Neil's & Co.",
+    "expected": "o'neil's & co."
+  },
+  {
+    "input": "O'Neil's (Branch 2)",
+    "expected": "o'neil's (branch 2)"
+  },
+  {
+    "input": "O'Neil's - Main Road",
+    "expected": "o'neil's - main road"
+  },
+  {
+    "input": "O'Neil's 24x7",
+    "expected": "o'neil's 24x7"
+  },
+  {
+    "input": "O'Neil's 2nd Floor",
+    "expected": "o'neil's 2nd floor"
+  },
+  {
+    "input": "O'Neil's CAFÉ",
+    "expected": "o'neil's cafe"
+  },
+  {
+    "input": "O'Neil's Café",
+    "expected": "o'neil's cafe"
+  },
+  {
+    "input": "O'Neil's अहमदाबाद",
+    "expected": "o'neil's अहमदाबाद"
+  },
+  {
+    "input": "O'Neil's ☕",
+    "expected": "o'neil's ☕"
+  },
+  {
+    "input": "Reykjavík",
+    "expected": "reykjavik"
+  },
+  {
+    "input": "Reykjavík ",
+    "expected": "reykjavik "
+  },
+  {
+    "input": "Reykjavík  Bakery",
+    "expected": "reykjavik  bakery"
+  },
+  {
+    "input": "Reykjavík & Co.",
+    "expected": "reykjavik & co."
+  },
+  {
+    "input": "Reykjavík (Branch 2)",
+    "expected": "reykjavik (branch 2)"
+  },
+  {
+    "input": "Reykjavík - Main Road",
+    "expected": "reykjavik - main road"
+  },
+  {
+    "input": "Reykjavík 24x7",
+    "expected": "reykjavik 24x7"
+  },
+  {
+    "input": "Reykjavík 2nd Floor",
+    "expected": "reykjavik 2nd floor"
+  },
+  {
+    "input": "Reykjavík CAFÉ",
+    "expected": "reykjavik cafe"
+  },
+  {
+    "input": "Reykjavík Café",
+    "expected": "reykjavik cafe"
+  },
+  {
+    "input": "Reykjavík अहमदाबाद",
+    "expected": "reykjavik अहमदाबाद"
+  },
+  {
+    "input": "Reykjavík ☕",
+    "expected": "reykjavik ☕"
+  },
+  {
+    "input": "Room 101",
+    "expected": "room 101"
+  },
+  {
+    "input": "Room 101 ",
+    "expected": "room 101 "
+  },
+  {
+    "input": "Room 101  Bakery",
+    "expected": "room 101  bakery"
+  },
+  {
+    "input": "Room 101 & Co.",
+    "expected": "room 101 & co."
+  },
+  {
+    "input": "Room 101 (Branch 2)",
+    "expected": "room 101 (branch 2)"
+  },
+  {
+    "input": "Room 101 - Main Road",
+    "expected": "room 101 - main road"
+  },
+  {
+    "input": "Room 101 24x7",
+    "expected": "room 101 24x7"
+  },
+  {
+    "input": "Room 101 2nd Floor",
+    "expected": "room 101 2nd floor"
+  },
+  {
+    "input": "Room 101 CAFÉ",
+    "expected": "room 101 cafe"
+  },
+  {
+    "input": "Room 101 Café",
+    "expected": "room 101 cafe"
+  },
+  {
+    "input": "Room 101 अहमदाबाद",
+    "expected": "room 101 अहमदाबाद"
+  },
+  {
+    "input": "Room 101 ☕",
+    "expected": "room 101 ☕"
+  },
+  {
+    "input": "Smith-Jones",
+    "expected": "smith-jones"
+  },
+  {
+    "input": "Smith-Jones ",
+    "expected": "smith-jones "
+  },
+  {
+    "input": "Smith-Jones  Bakery",
+    "expected": "smith-jones  bakery"
+  },
+  {
+    "input": "Smith-Jones & Co.",
+    "expected": "smith-jones & co."
+  },
+  {
+    "input": "Smith-Jones (Branch 2)",
+    "expected": "smith-jones (branch 2)"
+  },
+  {
+    "input": "Smith-Jones - Main Road",
+    "expected": "smith-jones - main road"
+  },
+  {
+    "input": "Smith-Jones 24x7",
+    "expected": "smith-jones 24x7"
+  },
+  {
+    "input": "Smith-Jones 2nd Floor",
+    "expected": "smith-jones 2nd floor"
+  },
+  {
+    "input": "Smith-Jones CAFÉ",
+    "expected": "smith-jones cafe"
+  },
+  {
+    "input": "Smith-Jones Café",
+    "expected": "smith-jones cafe"
+  },
+  {
+    "input": "Smith-Jones अहमदाबाद",
+    "expected": "smith-jones अहमदाबाद"
+  },
+  {
+    "input": "Smith-Jones ☕",
+    "expected": "smith-jones ☕"
+  },
+  {
+    "input": "Street 42",
+    "expected": "street 42"
+  },
+  {
+    "input": "Street 42 ",
+    "expected": "street 42 "
+  },
+  {
+    "input": "Street 42  Bakery",
+    "expected": "street 42  bakery"
+  },
+  {
+    "input": "Street 42 & Co.",
+    "expected": "street 42 & co."
+  },
+  {
+    "input": "Street 42 (Branch 2)",
+    "expected": "street 42 (branch 2)"
+  },
+  {
+    "input": "Street 42 - Main Road",
+    "expected": "street 42 - main road"
+  },
+  {
+    "input": "Street 42 24x7",
+    "expected": "street 42 24x7"
+  },
+  {
+    "input": "Street 42 2nd Floor",
+    "expected": "street 42 2nd floor"
+  },
+  {
+    "input": "Street 42 CAFÉ",
+    "expected": "street 42 cafe"
+  },
+  {
+    "input": "Street 42 Café",
+    "expected": "street 42 cafe"
+  },
+  {
+    "input": "Street 42 अहमदाबाद",
+    "expected": "street 42 अहमदाबाद"
+  },
+  {
+    "input": "Street 42 ☕",
+    "expected": "street 42 ☕"
+  },
+  {
+    "input": "São Paulo",
+    "expected": "sao paulo"
+  },
+  {
+    "input": "São Paulo ",
+    "expected": "sao paulo "
+  },
+  {
+    "input": "São Paulo  Bakery",
+    "expected": "sao paulo  bakery"
+  },
+  {
+    "input": "São Paulo & Co.",
+    "expected": "sao paulo & co."
+  },
+  {
+    "input": "São Paulo (Branch 2)",
+    "expected": "sao paulo (branch 2)"
+  },
+  {
+    "input": "São Paulo - Main Road",
+    "expected": "sao paulo - main road"
+  },
+  {
+    "input": "São Paulo 24x7",
+    "expected": "sao paulo 24x7"
+  },
+  {
+    "input": "São Paulo 2nd Floor",
+    "expected": "sao paulo 2nd floor"
+  },
+  {
+    "input": "São Paulo CAFÉ",
+    "expected": "sao paulo cafe"
+  },
+  {
+    "input": "São Paulo Café",
+    "expected": "sao paulo cafe"
+  },
+  {
+    "input": "São Paulo अहमदाबाद",
+    "expected": "sao paulo अहमदाबाद"
+  },
+  {
+    "input": "São Paulo ☕",
+    "expected": "sao paulo ☕"
+  },
+  {
+    "input": "Z",
+    "expected": "z"
+  },
+  {
+    "input": "Z ",
+    "expected": "z "
+  },
+  {
+    "input": "Z  Bakery",
+    "expected": "z  bakery"
+  },
+  {
+    "input": "Z & Co.",
+    "expected": "z & co."
+  },
+  {
+    "input": "Z (Branch 2)",
+    "expected": "z (branch 2)"
+  },
+  {
+    "input": "Z - Main Road",
+    "expected": "z - main road"
+  },
+  {
+    "input": "Z 24x7",
+    "expected": "z 24x7"
+  },
+  {
+    "input": "Z 2nd Floor",
+    "expected": "z 2nd floor"
+  },
+  {
+    "input": "Z CAFÉ",
+    "expected": "z cafe"
+  },
+  {
+    "input": "Z Café",
+    "expected": "z cafe"
+  },
+  {
+    "input": "Z अहमदाबाद",
+    "expected": "z अहमदाबाद"
+  },
+  {
+    "input": "Z ☕",
+    "expected": "z ☕"
+  },
+  {
+    "input": "Zürich",
+    "expected": "zurich"
+  },
+  {
+    "input": "Zürich ",
+    "expected": "zurich "
+  },
+  {
+    "input": "Zürich  Bakery",
+    "expected": "zurich  bakery"
+  },
+  {
+    "input": "Zürich & Co.",
+    "expected": "zurich & co."
+  },
+  {
+    "input": "Zürich (Branch 2)",
+    "expected": "zurich (branch 2)"
+  },
+  {
+    "input": "Zürich - Main Road",
+    "expected": "zurich - main road"
+  },
+  {
+    "input": "Zürich 24x7",
+    "expected": "zurich 24x7"
+  },
+  {
+    "input": "Zürich 2nd Floor",
+    "expected": "zurich 2nd floor"
+  },
+  {
+    "input": "Zürich CAFÉ",
+    "expected": "zurich cafe"
+  },
+  {
+    "input": "Zürich Café",
+    "expected": "zurich cafe"
+  },
+  {
+    "input": "Zürich अहमदाबाद",
+    "expected": "zurich अहमदाबाद"
+  },
+  {
+    "input": "Zürich ☕",
+    "expected": "zurich ☕"
+  },
+  {
+    "input": "[brackets]",
+    "expected": "[brackets]"
+  },
+  {
+    "input": "[brackets] ",
+    "expected": "[brackets] "
+  },
+  {
+    "input": "[brackets]  Bakery",
+    "expected": "[brackets]  bakery"
+  },
+  {
+    "input": "[brackets] & Co.",
+    "expected": "[brackets] & co."
+  },
+  {
+    "input": "[brackets] (Branch 2)",
+    "expected": "[brackets] (branch 2)"
+  },
+  {
+    "input": "[brackets] - Main Road",
+    "expected": "[brackets] - main road"
+  },
+  {
+    "input": "[brackets] 24x7",
+    "expected": "[brackets] 24x7"
+  },
+  {
+    "input": "[brackets] 2nd Floor",
+    "expected": "[brackets] 2nd floor"
+  },
+  {
+    "input": "[brackets] CAFÉ",
+    "expected": "[brackets] cafe"
+  },
+  {
+    "input": "[brackets] Café",
+    "expected": "[brackets] cafe"
+  },
+  {
+    "input": "[brackets] अहमदाबाद",
+    "expected": "[brackets] अहमदाबाद"
+  },
+  {
+    "input": "[brackets] ☕",
+    "expected": "[brackets] ☕"
+  },
+  {
+    "input": "a",
+    "expected": "a"
+  },
+  {
+    "input": "a ",
+    "expected": "a "
+  },
+  {
+    "input": "a  Bakery",
+    "expected": "a  bakery"
+  },
+  {
+    "input": "a & Co.",
+    "expected": "a & co."
+  },
+  {
+    "input": "a (Branch 2)",
+    "expected": "a (branch 2)"
+  },
+  {
+    "input": "a - Main Road",
+    "expected": "a - main road"
+  },
+  {
+    "input": "a 24x7",
+    "expected": "a 24x7"
+  },
+  {
+    "input": "a 2nd Floor",
+    "expected": "a 2nd floor"
+  },
+  {
+    "input": "a CAFÉ",
+    "expected": "a cafe"
+  },
+  {
+    "input": "a Café",
+    "expected": "a cafe"
+  },
+  {
+    "input": "a अहमदाबाद",
+    "expected": "a अहमदाबाद"
+  },
+  {
+    "input": "a ☕",
+    "expected": "a ☕"
+  },
+  {
+    "input": "a/b",
+    "expected": "a/b"
+  },
+  {
+    "input": "a/b ",
+    "expected": "a/b "
+  },
+  {
+    "input": "a/b  Bakery",
+    "expected": "a/b  bakery"
+  },
+  {
+    "input": "a/b & Co.",
+    "expected": "a/b & co."
+  },
+  {
+    "input": "a/b (Branch 2)",
+    "expected": "a/b (branch 2)"
+  },
+  {
+    "input": "a/b - Main Road",
+    "expected": "a/b - main road"
+  },
+  {
+    "input": "a/b 24x7",
+    "expected": "a/b 24x7"
+  },
+  {
+    "input": "a/b 2nd Floor",
+    "expected": "a/b 2nd floor"
+  },
+  {
+    "input": "a/b CAFÉ",
+    "expected": "a/b cafe"
+  },
+  {
+    "input": "a/b Café",
+    "expected": "a/b cafe"
+  },
+  {
+    "input": "a/b अहमदाबाद",
+    "expected": "a/b अहमदाबाद"
+  },
+  {
+    "input": "a/b ☕",
+    "expected": "a/b ☕"
+  },
+  {
+    "input": "a\\b",
+    "expected": "a\\b"
+  },
+  {
+    "input": "a\\b ",
+    "expected": "a\\b "
+  },
+  {
+    "input": "a\\b  Bakery",
+    "expected": "a\\b  bakery"
+  },
+  {
+    "input": "a\\b & Co.",
+    "expected": "a\\b & co."
+  },
+  {
+    "input": "a\\b (Branch 2)",
+    "expected": "a\\b (branch 2)"
+  },
+  {
+    "input": "a\\b - Main Road",
+    "expected": "a\\b - main road"
+  },
+  {
+    "input": "a\\b 24x7",
+    "expected": "a\\b 24x7"
+  },
+  {
+    "input": "a\\b 2nd Floor",
+    "expected": "a\\b 2nd floor"
+  },
+  {
+    "input": "a\\b CAFÉ",
+    "expected": "a\\b cafe"
+  },
+  {
+    "input": "a\\b Café",
+    "expected": "a\\b cafe"
+  },
+  {
+    "input": "a\\b अहमदाबाद",
+    "expected": "a\\b अहमदाबाद"
+  },
+  {
+    "input": "a\\b ☕",
+    "expected": "a\\b ☕"
+  },
+  {
+    "input": "apostrophe'inside",
+    "expected": "apostrophe'inside"
+  },
+  {
+    "input": "apostrophe'inside ",
+    "expected": "apostrophe'inside "
+  },
+  {
+    "input": "apostrophe'inside  Bakery",
+    "expected": "apostrophe'inside  bakery"
+  },
+  {
+    "input": "apostrophe'inside & Co.",
+    "expected": "apostrophe'inside & co."
+  },
+  {
+    "input": "apostrophe'inside (Branch 2)",
+    "expected": "apostrophe'inside (branch 2)"
+  },
+  {
+    "input": "apostrophe'inside - Main Road",
+    "expected": "apostrophe'inside - main road"
+  },
+  {
+    "input": "apostrophe'inside 24x7",
+    "expected": "apostrophe'inside 24x7"
+  },
+  {
+    "input": "apostrophe'inside 2nd Floor",
+    "expected": "apostrophe'inside 2nd floor"
+  },
+  {
+    "input": "apostrophe'inside CAFÉ",
+    "expected": "apostrophe'inside cafe"
+  },
+  {
+    "input": "apostrophe'inside Café",
+    "expected": "apostrophe'inside cafe"
+  },
+  {
+    "input": "apostrophe'inside अहमदाबाद",
+    "expected": "apostrophe'inside अहमदाबाद"
+  },
+  {
+    "input": "apostrophe'inside ☕",
+    "expected": "apostrophe'inside ☕"
+  },
+  {
+    "input": "at&t",
+    "expected": "at&t"
+  },
+  {
+    "input": "at&t ",
+    "expected": "at&t "
+  },
+  {
+    "input": "at&t  Bakery",
+    "expected": "at&t  bakery"
+  },
+  {
+    "input": "at&t & Co.",
+    "expected": "at&t & co."
+  },
+  {
+    "input": "at&t (Branch 2)",
+    "expected": "at&t (branch 2)"
+  },
+  {
+    "input": "at&t - Main Road",
+    "expected": "at&t - main road"
+  },
+  {
+    "input": "at&t 24x7",
+    "expected": "at&t 24x7"
+  },
+  {
+    "input": "at&t 2nd Floor",
+    "expected": "at&t 2nd floor"
+  },
+  {
+    "input": "at&t CAFÉ",
+    "expected": "at&t cafe"
+  },
+  {
+    "input": "at&t Café",
+    "expected": "at&t cafe"
+  },
+  {
+    "input": "at&t अहमदाबाद",
+    "expected": "at&t अहमदाबाद"
+  },
+  {
+    "input": "at&t ☕",
+    "expected": "at&t ☕"
+  },
+  {
+    "input": "cafe",
+    "expected": "cafe"
+  },
+  {
+    "input": "cafe ",
+    "expected": "cafe "
+  },
+  {
+    "input": "cafe  Bakery",
+    "expected": "cafe  bakery"
+  },
+  {
+    "input": "cafe & Co.",
+    "expected": "cafe & co."
+  },
+  {
+    "input": "cafe (Branch 2)",
+    "expected": "cafe (branch 2)"
+  },
+  {
+    "input": "cafe - Main Road",
+    "expected": "cafe - main road"
+  },
+  {
+    "input": "cafe 24x7",
+    "expected": "cafe 24x7"
+  },
+  {
+    "input": "cafe 2nd Floor",
+    "expected": "cafe 2nd floor"
+  },
+  {
+    "input": "cafe CAFÉ",
+    "expected": "cafe cafe"
+  },
+  {
+    "input": "cafe Café",
+    "expected": "cafe cafe"
+  },
+  {
+    "input": "cafe अहमदाबाद",
+    "expected": "cafe अहमदाबाद"
+  },
+  {
+    "input": "cafe ☕",
+    "expected": "cafe ☕"
+  },
+  {
+    "input": "café",
+    "expected": "cafe"
+  },
+  {
+    "input": "café ",
+    "expected": "cafe "
+  },
+  {
+    "input": "café  Bakery",
+    "expected": "cafe  bakery"
+  },
+  {
+    "input": "café & Co.",
+    "expected": "cafe & co."
+  },
+  {
+    "input": "café (Branch 2)",
+    "expected": "cafe (branch 2)"
+  },
+  {
+    "input": "café - Main Road",
+    "expected": "cafe - main road"
+  },
+  {
+    "input": "café 24x7",
+    "expected": "cafe 24x7"
+  },
+  {
+    "input": "café 2nd Floor",
+    "expected": "cafe 2nd floor"
+  },
+  {
+    "input": "café CAFÉ",
+    "expected": "cafe cafe"
+  },
+  {
+    "input": "café Café",
+    "expected": "cafe cafe"
+  },
+  {
+    "input": "café अहमदाबाद",
+    "expected": "cafe अहमदाबाद"
+  },
+  {
+    "input": "café ☕",
+    "expected": "cafe ☕"
+  },
+  {
+    "input": "crème brûlée",
+    "expected": "creme brulee"
+  },
+  {
+    "input": "crème brûlée ",
+    "expected": "creme brulee "
+  },
+  {
+    "input": "crème brûlée  Bakery",
+    "expected": "creme brulee  bakery"
+  },
+  {
+    "input": "crème brûlée & Co.",
+    "expected": "creme brulee & co."
+  },
+  {
+    "input": "crème brûlée (Branch 2)",
+    "expected": "creme brulee (branch 2)"
+  },
+  {
+    "input": "crème brûlée - Main Road",
+    "expected": "creme brulee - main road"
+  },
+  {
+    "input": "crème brûlée 24x7",
+    "expected": "creme brulee 24x7"
+  },
+  {
+    "input": "crème brûlée 2nd Floor",
+    "expected": "creme brulee 2nd floor"
+  },
+  {
+    "input": "crème brûlée CAFÉ",
+    "expected": "creme brulee cafe"
+  },
+  {
+    "input": "crème brûlée Café",
+    "expected": "creme brulee cafe"
+  },
+  {
+    "input": "crème brûlée अहमदाबाद",
+    "expected": "creme brulee अहमदाबाद"
+  },
+  {
+    "input": "crème brûlée ☕",
+    "expected": "creme brulee ☕"
+  },
+  {
+    "input": "dental clinic",
+    "expected": "dental clinic"
+  },
+  {
+    "input": "dental clinic ",
+    "expected": "dental clinic "
+  },
+  {
+    "input": "dental clinic  Bakery",
+    "expected": "dental clinic  bakery"
+  },
+  {
+    "input": "dental clinic & Co.",
+    "expected": "dental clinic & co."
+  },
+  {
+    "input": "dental clinic (Branch 2)",
+    "expected": "dental clinic (branch 2)"
+  },
+  {
+    "input": "dental clinic - Main Road",
+    "expected": "dental clinic - main road"
+  },
+  {
+    "input": "dental clinic 24x7",
+    "expected": "dental clinic 24x7"
+  },
+  {
+    "input": "dental clinic 2nd Floor",
+    "expected": "dental clinic 2nd floor"
+  },
+  {
+    "input": "dental clinic CAFÉ",
+    "expected": "dental clinic cafe"
+  },
+  {
+    "input": "dental clinic Café",
+    "expected": "dental clinic cafe"
+  },
+  {
+    "input": "dental clinic अहमदाबाद",
+    "expected": "dental clinic अहमदाबाद"
+  },
+  {
+    "input": "dental clinic ☕",
+    "expected": "dental clinic ☕"
+  },
+  {
+    "input": "foo-bar",
+    "expected": "foo-bar"
+  },
+  {
+    "input": "foo-bar ",
+    "expected": "foo-bar "
+  },
+  {
+    "input": "foo-bar  Bakery",
+    "expected": "foo-bar  bakery"
+  },
+  {
+    "input": "foo-bar & Co.",
+    "expected": "foo-bar & co."
+  },
+  {
+    "input": "foo-bar (Branch 2)",
+    "expected": "foo-bar (branch 2)"
+  },
+  {
+    "input": "foo-bar - Main Road",
+    "expected": "foo-bar - main road"
+  },
+  {
+    "input": "foo-bar 24x7",
+    "expected": "foo-bar 24x7"
+  },
+  {
+    "input": "foo-bar 2nd Floor",
+    "expected": "foo-bar 2nd floor"
+  },
+  {
+    "input": "foo-bar CAFÉ",
+    "expected": "foo-bar cafe"
+  },
+  {
+    "input": "foo-bar Café",
+    "expected": "foo-bar cafe"
+  },
+  {
+    "input": "foo-bar अहमदाबाद",
+    "expected": "foo-bar अहमदाबाद"
+  },
+  {
+    "input": "foo-bar ☕",
+    "expected": "foo-bar ☕"
+  },
+  {
+    "input": "foo.bar",
+    "expected": "foo.bar"
+  },
+  {
+    "input": "foo.bar ",
+    "expected": "foo.bar "
+  },
+  {
+    "input": "foo.bar  Bakery",
+    "expected": "foo.bar  bakery"
+  },
+  {
+    "input": "foo.bar & Co.",
+    "expected": "foo.bar & co."
+  },
+  {
+    "input": "foo.bar (Branch 2)",
+    "expected": "foo.bar (branch 2)"
+  },
+  {
+    "input": "foo.bar - Main Road",
+    "expected": "foo.bar - main road"
+  },
+  {
+    "input": "foo.bar 24x7",
+    "expected": "foo.bar 24x7"
+  },
+  {
+    "input": "foo.bar 2nd Floor",
+    "expected": "foo.bar 2nd floor"
+  },
+  {
+    "input": "foo.bar CAFÉ",
+    "expected": "foo.bar cafe"
+  },
+  {
+    "input": "foo.bar Café",
+    "expected": "foo.bar cafe"
+  },
+  {
+    "input": "foo.bar अहमदाबाद",
+    "expected": "foo.bar अहमदाबाद"
+  },
+  {
+    "input": "foo.bar ☕",
+    "expected": "foo.bar ☕"
+  },
+  {
+    "input": "foo_bar",
+    "expected": "foo_bar"
+  },
+  {
+    "input": "foo_bar ",
+    "expected": "foo_bar "
+  },
+  {
+    "input": "foo_bar  Bakery",
+    "expected": "foo_bar  bakery"
+  },
+  {
+    "input": "foo_bar & Co.",
+    "expected": "foo_bar & co."
+  },
+  {
+    "input": "foo_bar (Branch 2)",
+    "expected": "foo_bar (branch 2)"
+  },
+  {
+    "input": "foo_bar - Main Road",
+    "expected": "foo_bar - main road"
+  },
+  {
+    "input": "foo_bar 24x7",
+    "expected": "foo_bar 24x7"
+  },
+  {
+    "input": "foo_bar 2nd Floor",
+    "expected": "foo_bar 2nd floor"
+  },
+  {
+    "input": "foo_bar CAFÉ",
+    "expected": "foo_bar cafe"
+  },
+  {
+    "input": "foo_bar Café",
+    "expected": "foo_bar cafe"
+  },
+  {
+    "input": "foo_bar अहमदाबाद",
+    "expected": "foo_bar अहमदाबाद"
+  },
+  {
+    "input": "foo_bar ☕",
+    "expected": "foo_bar ☕"
+  },
+  {
+    "input": "quote\"inside",
+    "expected": "quote\"inside"
+  },
+  {
+    "input": "quote\"inside ",
+    "expected": "quote\"inside "
+  },
+  {
+    "input": "quote\"inside  Bakery",
+    "expected": "quote\"inside  bakery"
+  },
+  {
+    "input": "quote\"inside & Co.",
+    "expected": "quote\"inside & co."
+  },
+  {
+    "input": "quote\"inside (Branch 2)",
+    "expected": "quote\"inside (branch 2)"
+  },
+  {
+    "input": "quote\"inside - Main Road",
+    "expected": "quote\"inside - main road"
+  },
+  {
+    "input": "quote\"inside 24x7",
+    "expected": "quote\"inside 24x7"
+  },
+  {
+    "input": "quote\"inside 2nd Floor",
+    "expected": "quote\"inside 2nd floor"
+  },
+  {
+    "input": "quote\"inside CAFÉ",
+    "expected": "quote\"inside cafe"
+  },
+  {
+    "input": "quote\"inside Café",
+    "expected": "quote\"inside cafe"
+  },
+  {
+    "input": "quote\"inside अहमदाबाद",
+    "expected": "quote\"inside अहमदाबाद"
+  },
+  {
+    "input": "quote\"inside ☕",
+    "expected": "quote\"inside ☕"
+  },
+  {
+    "input": "why?",
+    "expected": "why?"
+  },
+  {
+    "input": "why? ",
+    "expected": "why? "
+  },
+  {
+    "input": "why?  Bakery",
+    "expected": "why?  bakery"
+  },
+  {
+    "input": "why? & Co.",
+    "expected": "why? & co."
+  },
+  {
+    "input": "why? (Branch 2)",
+    "expected": "why? (branch 2)"
+  },
+  {
+    "input": "why? - Main Road",
+    "expected": "why? - main road"
+  },
+  {
+    "input": "why? 24x7",
+    "expected": "why? 24x7"
+  },
+  {
+    "input": "why? 2nd Floor",
+    "expected": "why? 2nd floor"
+  },
+  {
+    "input": "why? CAFÉ",
+    "expected": "why? cafe"
+  },
+  {
+    "input": "why? Café",
+    "expected": "why? cafe"
+  },
+  {
+    "input": "why? अहमदाबाद",
+    "expected": "why? अहमदाबाद"
+  },
+  {
+    "input": "why? ☕",
+    "expected": "why? ☕"
+  },
+  {
+    "input": "z",
+    "expected": "z"
+  },
+  {
+    "input": "z ",
+    "expected": "z "
+  },
+  {
+    "input": "z  Bakery",
+    "expected": "z  bakery"
+  },
+  {
+    "input": "z & Co.",
+    "expected": "z & co."
+  },
+  {
+    "input": "z (Branch 2)",
+    "expected": "z (branch 2)"
+  },
+  {
+    "input": "z - Main Road",
+    "expected": "z - main road"
+  },
+  {
+    "input": "z 24x7",
+    "expected": "z 24x7"
+  },
+  {
+    "input": "z 2nd Floor",
+    "expected": "z 2nd floor"
+  },
+  {
+    "input": "z CAFÉ",
+    "expected": "z cafe"
+  },
+  {
+    "input": "z Café",
+    "expected": "z cafe"
+  },
+  {
+    "input": "z अहमदाबाद",
+    "expected": "z अहमदाबाद"
+  },
+  {
+    "input": "z ☕",
+    "expected": "z ☕"
+  },
+  {
+    "input": "Ångström",
+    "expected": "angstrom"
+  },
+  {
+    "input": "Ångström ",
+    "expected": "angstrom "
+  },
+  {
+    "input": "Ångström  Bakery",
+    "expected": "angstrom  bakery"
+  },
+  {
+    "input": "Ångström & Co.",
+    "expected": "angstrom & co."
+  },
+  {
+    "input": "Ångström (Branch 2)",
+    "expected": "angstrom (branch 2)"
+  },
+  {
+    "input": "Ångström - Main Road",
+    "expected": "angstrom - main road"
+  },
+  {
+    "input": "Ångström 24x7",
+    "expected": "angstrom 24x7"
+  },
+  {
+    "input": "Ångström 2nd Floor",
+    "expected": "angstrom 2nd floor"
+  },
+  {
+    "input": "Ångström CAFÉ",
+    "expected": "angstrom cafe"
+  },
+  {
+    "input": "Ångström Café",
+    "expected": "angstrom cafe"
+  },
+  {
+    "input": "Ångström अहमदाबाद",
+    "expected": "angstrom अहमदाबाद"
+  },
+  {
+    "input": "Ångström ☕",
+    "expected": "angstrom ☕"
+  },
+  {
+    "input": "Ærø",
+    "expected": "aero"
+  },
+  {
+    "input": "Ærø ",
+    "expected": "aero "
+  },
+  {
+    "input": "Ærø  Bakery",
+    "expected": "aero  bakery"
+  },
+  {
+    "input": "Ærø & Co.",
+    "expected": "aero & co."
+  },
+  {
+    "input": "Ærø (Branch 2)",
+    "expected": "aero (branch 2)"
+  },
+  {
+    "input": "Ærø - Main Road",
+    "expected": "aero - main road"
+  },
+  {
+    "input": "Ærø 24x7",
+    "expected": "aero 24x7"
+  },
+  {
+    "input": "Ærø 2nd Floor",
+    "expected": "aero 2nd floor"
+  },
+  {
+    "input": "Ærø CAFÉ",
+    "expected": "aero cafe"
+  },
+  {
+    "input": "Ærø Café",
+    "expected": "aero cafe"
+  },
+  {
+    "input": "Ærø अहमदाबाद",
+    "expected": "aero अहमदाबाद"
+  },
+  {
+    "input": "Ærø ☕",
+    "expected": "aero ☕"
+  },
+  {
+    "input": "Ñandú",
+    "expected": "nandu"
+  },
+  {
+    "input": "Ñandú ",
+    "expected": "nandu "
+  },
+  {
+    "input": "Ñandú  Bakery",
+    "expected": "nandu  bakery"
+  },
+  {
+    "input": "Ñandú & Co.",
+    "expected": "nandu & co."
+  },
+  {
+    "input": "Ñandú (Branch 2)",
+    "expected": "nandu (branch 2)"
+  },
+  {
+    "input": "Ñandú - Main Road",
+    "expected": "nandu - main road"
+  },
+  {
+    "input": "Ñandú 24x7",
+    "expected": "nandu 24x7"
+  },
+  {
+    "input": "Ñandú 2nd Floor",
+    "expected": "nandu 2nd floor"
+  },
+  {
+    "input": "Ñandú CAFÉ",
+    "expected": "nandu cafe"
+  },
+  {
+    "input": "Ñandú Café",
+    "expected": "nandu cafe"
+  },
+  {
+    "input": "Ñandú अहमदाबाद",
+    "expected": "nandu अहमदाबाद"
+  },
+  {
+    "input": "Ñandú ☕",
+    "expected": "nandu ☕"
+  },
+  {
+    "input": "İstanbul",
+    "expected": "istanbul"
+  },
+  {
+    "input": "İstanbul ",
+    "expected": "istanbul "
+  },
+  {
+    "input": "İstanbul  Bakery",
+    "expected": "istanbul  bakery"
+  },
+  {
+    "input": "İstanbul & Co.",
+    "expected": "istanbul & co."
+  },
+  {
+    "input": "İstanbul (Branch 2)",
+    "expected": "istanbul (branch 2)"
+  },
+  {
+    "input": "İstanbul - Main Road",
+    "expected": "istanbul - main road"
+  },
+  {
+    "input": "İstanbul 24x7",
+    "expected": "istanbul 24x7"
+  },
+  {
+    "input": "İstanbul 2nd Floor",
+    "expected": "istanbul 2nd floor"
+  },
+  {
+    "input": "İstanbul CAFÉ",
+    "expected": "istanbul cafe"
+  },
+  {
+    "input": "İstanbul Café",
+    "expected": "istanbul cafe"
+  },
+  {
+    "input": "İstanbul अहमदाबाद",
+    "expected": "istanbul अहमदाबाद"
+  },
+  {
+    "input": "İstanbul ☕",
+    "expected": "istanbul ☕"
+  },
+  {
+    "input": "Łódź",
+    "expected": "lodz"
+  },
+  {
+    "input": "Łódź ",
+    "expected": "lodz "
+  },
+  {
+    "input": "Łódź  Bakery",
+    "expected": "lodz  bakery"
+  },
+  {
+    "input": "Łódź & Co.",
+    "expected": "lodz & co."
+  },
+  {
+    "input": "Łódź (Branch 2)",
+    "expected": "lodz (branch 2)"
+  },
+  {
+    "input": "Łódź - Main Road",
+    "expected": "lodz - main road"
+  },
+  {
+    "input": "Łódź 24x7",
+    "expected": "lodz 24x7"
+  },
+  {
+    "input": "Łódź 2nd Floor",
+    "expected": "lodz 2nd floor"
+  },
+  {
+    "input": "Łódź CAFÉ",
+    "expected": "lodz cafe"
+  },
+  {
+    "input": "Łódź Café",
+    "expected": "lodz cafe"
+  },
+  {
+    "input": "Łódź अहमदाबाद",
+    "expected": "lodz अहमदाबाद"
+  },
+  {
+    "input": "Łódź ☕",
+    "expected": "lodz ☕"
+  },
+  {
+    "input": "Œuvre",
+    "expected": "œuvre"
+  },
+  {
+    "input": "Œuvre ",
+    "expected": "œuvre "
+  },
+  {
+    "input": "Œuvre  Bakery",
+    "expected": "œuvre  bakery"
+  },
+  {
+    "input": "Œuvre & Co.",
+    "expected": "œuvre & co."
+  },
+  {
+    "input": "Œuvre (Branch 2)",
+    "expected": "œuvre (branch 2)"
+  },
+  {
+    "input": "Œuvre - Main Road",
+    "expected": "œuvre - main road"
+  },
+  {
+    "input": "Œuvre 24x7",
+    "expected": "œuvre 24x7"
+  },
+  {
+    "input": "Œuvre 2nd Floor",
+    "expected": "œuvre 2nd floor"
+  },
+  {
+    "input": "Œuvre CAFÉ",
+    "expected": "œuvre cafe"
+  },
+  {
+    "input": "Œuvre Café",
+    "expected": "œuvre cafe"
+  },
+  {
+    "input": "Œuvre अहमदाबाद",
+    "expected": "œuvre अहमदाबाद"
+  },
+  {
+    "input": "Œuvre ☕",
+    "expected": "œuvre ☕"
+  },
+  {
+    "input": "Škoda",
+    "expected": "skoda"
+  },
+  {
+    "input": "Škoda ",
+    "expected": "skoda "
+  },
+  {
+    "input": "Škoda  Bakery",
+    "expected": "skoda  bakery"
+  },
+  {
+    "input": "Škoda & Co.",
+    "expected": "skoda & co."
+  },
+  {
+    "input": "Škoda (Branch 2)",
+    "expected": "skoda (branch 2)"
+  },
+  {
+    "input": "Škoda - Main Road",
+    "expected": "skoda - main road"
+  },
+  {
+    "input": "Škoda 24x7",
+    "expected": "skoda 24x7"
+  },
+  {
+    "input": "Škoda 2nd Floor",
+    "expected": "skoda 2nd floor"
+  },
+  {
+    "input": "Škoda CAFÉ",
+    "expected": "skoda cafe"
+  },
+  {
+    "input": "Škoda Café",
+    "expected": "skoda cafe"
+  },
+  {
+    "input": "Škoda अहमदाबाद",
+    "expected": "skoda अहमदाबाद"
+  },
+  {
+    "input": "Škoda ☕",
+    "expected": "skoda ☕"
+  },
+  {
+    "input": "Žižek",
+    "expected": "zizek"
+  },
+  {
+    "input": "Žižek ",
+    "expected": "zizek "
+  },
+  {
+    "input": "Žižek  Bakery",
+    "expected": "zizek  bakery"
+  },
+  {
+    "input": "Žižek & Co.",
+    "expected": "zizek & co."
+  },
+  {
+    "input": "Žižek (Branch 2)",
+    "expected": "zizek (branch 2)"
+  },
+  {
+    "input": "Žižek - Main Road",
+    "expected": "zizek - main road"
+  },
+  {
+    "input": "Žižek 24x7",
+    "expected": "zizek 24x7"
+  },
+  {
+    "input": "Žižek 2nd Floor",
+    "expected": "zizek 2nd floor"
+  },
+  {
+    "input": "Žižek CAFÉ",
+    "expected": "zizek cafe"
+  },
+  {
+    "input": "Žižek Café",
+    "expected": "zizek cafe"
+  },
+  {
+    "input": "Žižek अहमदाबाद",
+    "expected": "zizek अहमदाबाद"
+  },
+  {
+    "input": "Žižek ☕",
+    "expected": "zizek ☕"
+  },
+  {
+    "input": "अहमदाबाद",
+    "expected": "अहमदाबाद"
+  },
+  {
+    "input": "अहमदाबाद ",
+    "expected": "अहमदाबाद "
+  },
+  {
+    "input": "अहमदाबाद  Bakery",
+    "expected": "अहमदाबाद  bakery"
+  },
+  {
+    "input": "अहमदाबाद & Co.",
+    "expected": "अहमदाबाद & co."
+  },
+  {
+    "input": "अहमदाबाद (Branch 2)",
+    "expected": "अहमदाबाद (branch 2)"
+  },
+  {
+    "input": "अहमदाबाद - Main Road",
+    "expected": "अहमदाबाद - main road"
+  },
+  {
+    "input": "अहमदाबाद 24x7",
+    "expected": "अहमदाबाद 24x7"
+  },
+  {
+    "input": "अहमदाबाद 2nd Floor",
+    "expected": "अहमदाबाद 2nd floor"
+  },
+  {
+    "input": "अहमदाबाद CAFÉ",
+    "expected": "अहमदाबाद cafe"
+  },
+  {
+    "input": "अहमदाबाद Café",
+    "expected": "अहमदाबाद cafe"
+  },
+  {
+    "input": "अहमदाबाद अहमदाबाद",
+    "expected": "अहमदाबाद अहमदाबाद"
+  },
+  {
+    "input": "अहमदाबाद डेंटिस्ट",
+    "expected": "अहमदाबाद डेंटिस्ट"
+  },
+  {
+    "input": "अहमदाबाद डेंटिस्ट ",
+    "expected": "अहमदाबाद डेंटिस्ट "
+  },
+  {
+    "input": "अहमदाबाद डेंटिस्ट  Bakery",
+    "expected": "अहमदाबाद डेंटिस्ट  bakery"
+  },
+  {
+    "input": "अहमदाबाद डेंटिस्ट & Co.",
+    "expected": "अहमदाबाद डेंटिस्ट & co."
+  },
+  {
+    "input": "अहमदाबाद डेंटिस्ट (Branch 2)",
+    "expected": "अहमदाबाद डेंटिस्ट (branch 2)"
+  },
+  {
+    "input": "अहमदाबाद डेंटिस्ट - Main Road",
+    "expected": "अहमदाबाद डेंटिस्ट - main road"
+  },
+  {
+    "input": "अहमदाबाद डेंटिस्ट 24x7",
+    "expected": "अहमदाबाद डेंटिस्ट 24x7"
+  },
+  {
+    "input": "अहमदाबाद डेंटिस्ट 2nd Floor",
+    "expected": "अहमदाबाद डेंटिस्ट 2nd floor"
+  },
+  {
+    "input": "अहमदाबाद डेंटिस्ट CAFÉ",
+    "expected": "अहमदाबाद डेंटिस्ट cafe"
+  },
+  {
+    "input": "अहमदाबाद डेंटिस्ट Café",
+    "expected": "अहमदाबाद डेंटिस्ट cafe"
+  },
+  {
+    "input": "अहमदाबाद डेंटिस्ट अहमदाबाद",
+    "expected": "अहमदाबाद डेंटिस्ट अहमदाबाद"
+  },
+  {
+    "input": "अहमदाबाद डेंटिस्ट ☕",
+    "expected": "अहमदाबाद डेंटिस्ट ☕"
+  },
+  {
+    "input": "अहमदाबाद ☕",
+    "expected": "अहमदाबाद ☕"
+  },
+  {
+    "input": "दंत चिकित्सक",
+    "expected": "दंत चिकित्सक"
+  },
+  {
+    "input": "दंत चिकित्सक ",
+    "expected": "दंत चिकित्सक "
+  },
+  {
+    "input": "दंत चिकित्सक  Bakery",
+    "expected": "दंत चिकित्सक  bakery"
+  },
+  {
+    "input": "दंत चिकित्सक & Co.",
+    "expected": "दंत चिकित्सक & co."
+  },
+  {
+    "input": "दंत चिकित्सक (Branch 2)",
+    "expected": "दंत चिकित्सक (branch 2)"
+  },
+  {
+    "input": "दंत चिकित्सक - Main Road",
+    "expected": "दंत चिकित्सक - main road"
+  },
+  {
+    "input": "दंत चिकित्सक 24x7",
+    "expected": "दंत चिकित्सक 24x7"
+  },
+  {
+    "input": "दंत चिकित्सक 2nd Floor",
+    "expected": "दंत चिकित्सक 2nd floor"
+  },
+  {
+    "input": "दंत चिकित्सक CAFÉ",
+    "expected": "दंत चिकित्सक cafe"
+  },
+  {
+    "input": "दंत चिकित्सक Café",
+    "expected": "दंत चिकित्सक cafe"
+  },
+  {
+    "input": "दंत चिकित्सक अहमदाबाद",
+    "expected": "दंत चिकित्सक अहमदाबाद"
+  },
+  {
+    "input": "दंत चिकित्सक ☕",
+    "expected": "दंत चिकित्सक ☕"
+  },
+  {
+    "input": "কলকাতা",
+    "expected": "কলকাতা"
+  },
+  {
+    "input": "কলকাতা ",
+    "expected": "কলকাতা "
+  },
+  {
+    "input": "কলকাতা  Bakery",
+    "expected": "কলকাতা  bakery"
+  },
+  {
+    "input": "কলকাতা & Co.",
+    "expected": "কলকাতা & co."
+  },
+  {
+    "input": "কলকাতা (Branch 2)",
+    "expected": "কলকাতা (branch 2)"
+  },
+  {
+    "input": "কলকাতা - Main Road",
+    "expected": "কলকাতা - main road"
+  },
+  {
+    "input": "কলকাতা 24x7",
+    "expected": "কলকাতা 24x7"
+  },
+  {
+    "input": "কলকাতা 2nd Floor",
+    "expected": "কলকাতা 2nd floor"
+  },
+  {
+    "input": "কলকাতা CAFÉ",
+    "expected": "কলকাতা cafe"
+  },
+  {
+    "input": "কলকাতা Café",
+    "expected": "কলকাতা cafe"
+  },
+  {
+    "input": "কলকাতা अहमदाबाद",
+    "expected": "কলকাতা अहमदाबाद"
+  },
+  {
+    "input": "কলকাতা ☕",
+    "expected": "কলকাতা ☕"
+  },
+  {
+    "input": "বাংলা",
+    "expected": "বাংলা"
+  },
+  {
+    "input": "বাংলা ",
+    "expected": "বাংলা "
+  },
+  {
+    "input": "বাংলা  Bakery",
+    "expected": "বাংলা  bakery"
+  },
+  {
+    "input": "বাংলা & Co.",
+    "expected": "বাংলা & co."
+  },
+  {
+    "input": "বাংলা (Branch 2)",
+    "expected": "বাংলা (branch 2)"
+  },
+  {
+    "input": "বাংলা - Main Road",
+    "expected": "বাংলা - main road"
+  },
+  {
+    "input": "বাংলা 24x7",
+    "expected": "বাংলা 24x7"
+  },
+  {
+    "input": "বাংলা 2nd Floor",
+    "expected": "বাংলা 2nd floor"
+  },
+  {
+    "input": "বাংলা CAFÉ",
+    "expected": "বাংলা cafe"
+  },
+  {
+    "input": "বাংলা Café",
+    "expected": "বাংলা cafe"
+  },
+  {
+    "input": "বাংলা अहमदाबाद",
+    "expected": "বাংলা अहमदाबाद"
+  },
+  {
+    "input": "বাংলা ☕",
+    "expected": "বাংলা ☕"
+  },
+  {
+    "input": "અમદાવાદ",
+    "expected": "અમદાવાદ"
+  },
+  {
+    "input": "અમદાવાદ ",
+    "expected": "અમદાવાદ "
+  },
+  {
+    "input": "અમદાવાદ  Bakery",
+    "expected": "અમદાવાદ  bakery"
+  },
+  {
+    "input": "અમદાવાદ & Co.",
+    "expected": "અમદાવાદ & co."
+  },
+  {
+    "input": "અમદાવાદ (Branch 2)",
+    "expected": "અમદાવાદ (branch 2)"
+  },
+  {
+    "input": "અમદાવાદ - Main Road",
+    "expected": "અમદાવાદ - main road"
+  },
+  {
+    "input": "અમદાવાદ 24x7",
+    "expected": "અમદાવાદ 24x7"
+  },
+  {
+    "input": "અમદાવાદ 2nd Floor",
+    "expected": "અમદાવાદ 2nd floor"
+  },
+  {
+    "input": "અમદાવાદ CAFÉ",
+    "expected": "અમદાવાદ cafe"
+  },
+  {
+    "input": "અમદાવાદ Café",
+    "expected": "અમદાવાદ cafe"
+  },
+  {
+    "input": "અમદાવાદ अहमदाबाद",
+    "expected": "અમદાવાદ अहमदाबाद"
+  },
+  {
+    "input": "અમદાવાદ ☕",
+    "expected": "અમદાવાદ ☕"
+  },
+  {
+    "input": "દાંતના ડૉક્ટર",
+    "expected": "દાંતના ડૉક્ટર"
+  },
+  {
+    "input": "દાંતના ડૉક્ટર ",
+    "expected": "દાંતના ડૉક્ટર "
+  },
+  {
+    "input": "દાંતના ડૉક્ટર  Bakery",
+    "expected": "દાંતના ડૉક્ટર  bakery"
+  },
+  {
+    "input": "દાંતના ડૉક્ટર & Co.",
+    "expected": "દાંતના ડૉક્ટર & co."
+  },
+  {
+    "input": "દાંતના ડૉક્ટર (Branch 2)",
+    "expected": "દાંતના ડૉક્ટર (branch 2)"
+  },
+  {
+    "input": "દાંતના ડૉક્ટર - Main Road",
+    "expected": "દાંતના ડૉક્ટર - main road"
+  },
+  {
+    "input": "દાંતના ડૉક્ટર 24x7",
+    "expected": "દાંતના ડૉક્ટર 24x7"
+  },
+  {
+    "input": "દાંતના ડૉક્ટર 2nd Floor",
+    "expected": "દાંતના ડૉક્ટર 2nd floor"
+  },
+  {
+    "input": "દાંતના ડૉક્ટર CAFÉ",
+    "expected": "દાંતના ડૉક્ટર cafe"
+  },
+  {
+    "input": "દાંતના ડૉક્ટર Café",
+    "expected": "દાંતના ડૉક્ટર cafe"
+  },
+  {
+    "input": "દાંતના ડૉક્ટર अहमदाबाद",
+    "expected": "દાંતના ડૉક્ટર अहमदाबाद"
+  },
+  {
+    "input": "દાંતના ડૉક્ટર ☕",
+    "expected": "દાંતના ડૉક્ટર ☕"
+  },
+  {
+    "input": "சென்னை",
+    "expected": "சென்னை"
+  },
+  {
+    "input": "சென்னை ",
+    "expected": "சென்னை "
+  },
+  {
+    "input": "சென்னை  Bakery",
+    "expected": "சென்னை  bakery"
+  },
+  {
+    "input": "சென்னை & Co.",
+    "expected": "சென்னை & co."
+  },
+  {
+    "input": "சென்னை (Branch 2)",
+    "expected": "சென்னை (branch 2)"
+  },
+  {
+    "input": "சென்னை - Main Road",
+    "expected": "சென்னை - main road"
+  },
+  {
+    "input": "சென்னை 24x7",
+    "expected": "சென்னை 24x7"
+  },
+  {
+    "input": "சென்னை 2nd Floor",
+    "expected": "சென்னை 2nd floor"
+  },
+  {
+    "input": "சென்னை CAFÉ",
+    "expected": "சென்னை cafe"
+  },
+  {
+    "input": "சென்னை Café",
+    "expected": "சென்னை cafe"
+  },
+  {
+    "input": "சென்னை अहमदाबाद",
+    "expected": "சென்னை अहमदाबाद"
+  },
+  {
+    "input": "சென்னை ☕",
+    "expected": "சென்னை ☕"
+  },
+  {
+    "input": "பல் மருத்துவர்",
+    "expected": "பல் மருத்துவர்"
+  },
+  {
+    "input": "பல் மருத்துவர் ",
+    "expected": "பல் மருத்துவர் "
+  },
+  {
+    "input": "பல் மருத்துவர்  Bakery",
+    "expected": "பல் மருத்துவர்  bakery"
+  },
+  {
+    "input": "பல் மருத்துவர் & Co.",
+    "expected": "பல் மருத்துவர் & co."
+  },
+  {
+    "input": "பல் மருத்துவர் (Branch 2)",
+    "expected": "பல் மருத்துவர் (branch 2)"
+  },
+  {
+    "input": "பல் மருத்துவர் - Main Road",
+    "expected": "பல் மருத்துவர் - main road"
+  },
+  {
+    "input": "பல் மருத்துவர் 24x7",
+    "expected": "பல் மருத்துவர் 24x7"
+  },
+  {
+    "input": "பல் மருத்துவர் 2nd Floor",
+    "expected": "பல் மருத்துவர் 2nd floor"
+  },
+  {
+    "input": "பல் மருத்துவர் CAFÉ",
+    "expected": "பல் மருத்துவர் cafe"
+  },
+  {
+    "input": "பல் மருத்துவர் Café",
+    "expected": "பல் மருத்துவர் cafe"
+  },
+  {
+    "input": "பல் மருத்துவர் अहमदाबाद",
+    "expected": "பல் மருத்துவர் अहमदाबाद"
+  },
+  {
+    "input": "பல் மருத்துவர் ☕",
+    "expected": "பல் மருத்துவர் ☕"
+  },
+  {
+    "input": "₹299",
+    "expected": "₹299"
+  },
+  {
+    "input": "₹299 ",
+    "expected": "₹299 "
+  },
+  {
+    "input": "₹299  Bakery",
+    "expected": "₹299  bakery"
+  },
+  {
+    "input": "₹299 & Co.",
+    "expected": "₹299 & co."
+  },
+  {
+    "input": "₹299 (Branch 2)",
+    "expected": "₹299 (branch 2)"
+  },
+  {
+    "input": "₹299 - Main Road",
+    "expected": "₹299 - main road"
+  },
+  {
+    "input": "₹299 24x7",
+    "expected": "₹299 24x7"
+  },
+  {
+    "input": "₹299 2nd Floor",
+    "expected": "₹299 2nd floor"
+  },
+  {
+    "input": "₹299 CAFÉ",
+    "expected": "₹299 cafe"
+  },
+  {
+    "input": "₹299 Café",
+    "expected": "₹299 cafe"
+  },
+  {
+    "input": "₹299 अहमदाबाद",
+    "expected": "₹299 अहमदाबाद"
+  },
+  {
+    "input": "₹299 ☕",
+    "expected": "₹299 ☕"
+  },
+  {
+    "input": "→ arrow",
+    "expected": "→ arrow"
+  },
+  {
+    "input": "→ arrow ",
+    "expected": "→ arrow "
+  },
+  {
+    "input": "→ arrow  Bakery",
+    "expected": "→ arrow  bakery"
+  },
+  {
+    "input": "→ arrow & Co.",
+    "expected": "→ arrow & co."
+  },
+  {
+    "input": "→ arrow (Branch 2)",
+    "expected": "→ arrow (branch 2)"
+  },
+  {
+    "input": "→ arrow - Main Road",
+    "expected": "→ arrow - main road"
+  },
+  {
+    "input": "→ arrow 24x7",
+    "expected": "→ arrow 24x7"
+  },
+  {
+    "input": "→ arrow 2nd Floor",
+    "expected": "→ arrow 2nd floor"
+  },
+  {
+    "input": "→ arrow CAFÉ",
+    "expected": "→ arrow cafe"
+  },
+  {
+    "input": "→ arrow Café",
+    "expected": "→ arrow cafe"
+  },
+  {
+    "input": "→ arrow अहमदाबाद",
+    "expected": "→ arrow अहमदाबाद"
+  },
+  {
+    "input": "→ arrow ☕",
+    "expected": "→ arrow ☕"
+  },
+  {
+    "input": "★ Star",
+    "expected": "★ star"
+  },
+  {
+    "input": "★ Star ",
+    "expected": "★ star "
+  },
+  {
+    "input": "★ Star  Bakery",
+    "expected": "★ star  bakery"
+  },
+  {
+    "input": "★ Star & Co.",
+    "expected": "★ star & co."
+  },
+  {
+    "input": "★ Star (Branch 2)",
+    "expected": "★ star (branch 2)"
+  },
+  {
+    "input": "★ Star - Main Road",
+    "expected": "★ star - main road"
+  },
+  {
+    "input": "★ Star 24x7",
+    "expected": "★ star 24x7"
+  },
+  {
+    "input": "★ Star 2nd Floor",
+    "expected": "★ star 2nd floor"
+  },
+  {
+    "input": "★ Star CAFÉ",
+    "expected": "★ star cafe"
+  },
+  {
+    "input": "★ Star Café",
+    "expected": "★ star cafe"
+  },
+  {
+    "input": "★ Star अहमदाबाद",
+    "expected": "★ star अहमदाबाद"
+  },
+  {
+    "input": "★ Star ☕",
+    "expected": "★ star ☕"
+  },
+  {
+    "input": "🍕 Pizza",
+    "expected": "🍕 pizza"
+  },
+  {
+    "input": "🍕 Pizza ",
+    "expected": "🍕 pizza "
+  },
+  {
+    "input": "🍕 Pizza  Bakery",
+    "expected": "🍕 pizza  bakery"
+  },
+  {
+    "input": "🍕 Pizza & Co.",
+    "expected": "🍕 pizza & co."
+  },
+  {
+    "input": "🍕 Pizza (Branch 2)",
+    "expected": "🍕 pizza (branch 2)"
+  },
+  {
+    "input": "🍕 Pizza - Main Road",
+    "expected": "🍕 pizza - main road"
+  },
+  {
+    "input": "🍕 Pizza 24x7",
+    "expected": "🍕 pizza 24x7"
+  },
+  {
+    "input": "🍕 Pizza 2nd Floor",
+    "expected": "🍕 pizza 2nd floor"
+  },
+  {
+    "input": "🍕 Pizza CAFÉ",
+    "expected": "🍕 pizza cafe"
+  },
+  {
+    "input": "🍕 Pizza Café",
+    "expected": "🍕 pizza cafe"
+  },
+  {
+    "input": "🍕 Pizza अहमदाबाद",
+    "expected": "🍕 pizza अहमदाबाद"
+  },
+  {
+    "input": "🍕 Pizza ☕",
+    "expected": "🍕 pizza ☕"
+  }
+]
