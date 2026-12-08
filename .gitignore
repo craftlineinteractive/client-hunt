@@ -47,3 +47,8 @@ app.*.map.json
 # Pack research: downloaded city slices and generated pack prototypes
 tools/pack_research/cache/
 tools/pack_research/out/
+
+# Real city packs are built locally and never committed (docs/engine/PACK_FORMAT.md §1).
+# Only the manifest and the fictional fixture pack are versioned.
+/assets/packs/*.db
+/assets/packs/*.db.gz

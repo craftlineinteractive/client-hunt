@@ -1,0 +1,24 @@
+{
+  "pack_format_version": 1,
+  "overture_release_id": "2026-11-18.0",
+  "builder_version": "1.0.0",
+  "gzip_level": 9,
+  "sqlite_page_size": 4096,
+  "country": "IN",
+  "build_date": "2026-12-08T00:00:00Z",
+  "assets_dir": "assets/packs",
+  "fixture_dir": "test/fixtures/packs",
+  "cities": [
+    { "id": "ahmedabad", "name": "Ahmedabad", "bbox": [72.45, 22.90, 72.68, 23.13] },
+    { "id": "mumbai", "name": "Mumbai", "bbox": [72.77, 18.89, 73.02, 19.27] },
+    { "id": "delhi", "name": "Delhi", "bbox": [76.84, 28.40, 77.35, 28.88] },
+    { "id": "bengaluru", "name": "Bengaluru", "bbox": [77.45, 12.83, 77.75, 13.14] },
+    { "id": "pune", "name": "Pune", "bbox": [73.73, 18.42, 73.98, 18.65] },
+    { "id": "surat", "name": "Surat", "bbox": [72.72, 21.08, 72.95, 21.28] },
+    { "id": "vadodara", "name": "Vadodara", "bbox": [73.10, 22.25, 73.28, 22.38] },
+    { "id": "rajkot", "name": "Rajkot", "bbox": [70.72, 22.22, 70.88, 22.38] },
+    { "id": "jaipur", "name": "Jaipur", "bbox": [75.70, 26.82, 75.92, 27.02] },
+    { "id": "hyderabad", "name": "Hyderabad", "bbox": [78.30, 17.25, 78.60, 17.55] },
+    { "id": "chennai", "name": "Chennai", "bbox": [80.15, 12.90, 80.33, 13.20] }
+  ]
+}
