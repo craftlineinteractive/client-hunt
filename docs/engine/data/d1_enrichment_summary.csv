@@ -1,0 +1,2 @@
+sites_sampled,blocked_by_robots,unreachable,reachable,email_found_pct,own_domain_email_pct,phone_found_pct,jsonld_local_business_pct,social_links_pct,median_pages_used,total_http_requests,total_bytes_fetched
+40,0,15,25,80.0,36.0,48.0,20.0,68.0,2,114,10096164
