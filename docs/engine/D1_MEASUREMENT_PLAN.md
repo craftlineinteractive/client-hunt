@@ -285,3 +285,47 @@ Ratings, reviews, opening hours, social-platform content, Google Search and
 Google Maps were ruled out in D0 and are not measured here. Nothing in this
 document is legal advice; the licensing and DPDP questions go to a lawyer
 (`docs/engine/LAWYER_BRIEF.md`).
+
+---
+
+## 9. Addendum (D2): Chennai and Kolkata
+
+Appended in prompt **D2**, and committed and pushed **before the measurement
+ran**, for the same reason as §5: D0's first-pack list names Chennai and Kolkata,
+which D1's original ten cities did not cover.
+
+**Nothing above changes.** The niches (§3), the definitions (§4), the contact
+classes, the domain lists, the folding and the duplicate rule are exactly the D1
+ones, and `tools/pack_research/measure_addendum.py` imports them from
+`measure.py` rather than copying them. The bytes are accounted the same way (§7).
+
+### 9.1 The two boxes
+
+| City | lon_min | lat_min | lon_max | lat_max | Reasoning |
+| --- | --- | --- | --- | --- | --- |
+| Chennai | 80.15 | 12.90 | 80.33 | 13.20 | City plus the southern IT corridor (OMR) and the western industrial belt; the box straddles the Cooum and Adyar basins and stops before the far northern outskirts |
+| Kolkata | 88.28 | 22.45 | 88.45 | 22.65 | Core city plus Salt Lake / New Town to the east and the Howrah bank to the west, which together are the contiguous built-up area |
+
+Same limitation as §2: a rectangle includes surrounding areas and is not a
+municipal boundary.
+
+### 9.2 Inclusion rule (fixed before running)
+
+Per city, medians over the **three comparable niches** (dentists, cafes, gyms),
+which are the only ones with D0 and D1 history:
+
+1. **median places per niche cell ≥ 30**
+2. **median plausible-phone fill ≥ 50 %**
+3. **median own-domain website fill ≥ 25 %**
+
+The website bar is 25 % here rather than D1's gate 30 %, because this decides
+whether a *city* is worth shipping, not whether the whole Indian dataset is
+worth using — the D1 gate already passed at a 36 % median, and a city that clears
+25 % is still above the CONDITIONAL floor of 15 %. A city must pass **all three**
+to join the launch set.
+
+### 9.3 Launch set rule
+
+The launch set is the ten measured cities plus each of Chennai and Kolkata that
+passes — up to twelve. A city that fails is recorded with its numbers and left
+out; it is not retried with a different box.
