@@ -1,0 +1,11 @@
+{
+  "niche_share_of_places": 0.1803,
+  "bytes_per_place_raw": 770.9,
+  "bytes_per_place_gzip": 250.4,
+  "ten_metro_places": 1262868,
+  "ten_metro_niche_rows": 227751,
+  "ten_metro_niche_pack_gzip_mb": 57.0,
+  "ten_metro_niche_pack_raw_mb": 175.6,
+  "ten_metro_all_pack_gzip_mb": 316.2,
+  "ten_metro_all_pack_raw_mb": 973.6
+}
