@@ -329,3 +329,34 @@ to join the launch set.
 The launch set is the ten measured cities plus each of Chennai and Kolkata that
 passes — up to twelve. A city that fails is recorded with its numbers and left
 out; it is not retried with a different box.
+
+### 9.4 Results (2026-12-08)
+
+Aggregated only; the per-niche rows are in
+[`data/d1_cells_addendum.csv`](data/d1_cells_addendum.csv). 0.047 GB transferred,
+within budget.
+
+| City | places in box | median places (3 niches) | median plausible phone | median own-domain site | Result |
+| --- | --- | --- | --- | --- | --- |
+| Chennai | 125,219 | 1,119 | 90.6 % | 35.2 % | **PASS** |
+| Kolkata | 122,214 | 1,034 | 92.5 % | **23.1 %** | **FAIL** (website below 25 %) |
+
+Per niche (dentists / cafes / gyms), plausible phone — own-domain website:
+
+| City | Dentists | Cafes | Gyms |
+| --- | --- | --- | --- |
+| Chennai | 95.4 % — 46.6 % | 88.0 % — 26.1 % | 90.6 % — 35.2 % |
+| Kolkata | 96.9 % — 40.6 % | 92.5 % — 21.8 % | 89.3 % — 23.1 % |
+
+Kolkata misses on the website leg only, and narrowly. It is **left out** of the
+launch set as §9.3 requires rather than retried with a different box; across all
+twelve niches its median own-domain fill is 30.7 %, so it is a candidate for a
+later pack rather than a bad city.
+
+**Launch city set (11):** Ahmedabad, Mumbai, Delhi, Bengaluru, Pune, Surat,
+Vadodara, Rajkot, Jaipur, Hyderabad, **Chennai**.
+
+**Effect on pack size:** Chennai adds ~22.6k niche rows, taking the projected
+12-niche total from ~57.0 MB to **~62.7 MB gzipped**. That is above the D2
+budget of 60 MB, so the format work in `docs/engine/PACK_BUDGET.md` has to
+recover at least ~3 MB.
