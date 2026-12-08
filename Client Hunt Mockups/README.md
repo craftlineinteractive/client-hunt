@@ -2622,3 +2622,86 @@ interface does not change if that happens.
 
 Each prompt stays separate so a failed coverage measurement (D1) or a licensing surprise stops the
 chain before any engine code is written.
+## 17. D1 results and gate
+
+Coverage and licensing were the two things D0 could not answer. D1 measured them. Everything below is
+in `docs/engine/D1_RESULTS.md`, `D1_ENRICHMENT.md`, `D1_PACK_AND_DELIVERY.md`, `D1_DECISION.md` and
+`LAWYER_BRIEF.md`. Thresholds were committed and pushed in `D1_MEASUREMENT_PLAN.md` **before any data
+query ran**, so the verdict cannot be argued into existence afterwards. Data was read live on
+8 December 2026 from Overture release `2026-11-18.0` (schema `2.0.0`, 90,295,748 places).
+**This is not legal advice.**
+
+### 17.1 The gate
+
+Measured over Mumbai / Delhi / Bengaluru × Dentists / Cafes / Gyms, as fixed in advance.
+
+| Threshold | Measured | Result |
+|---|---|---|
+| median places per dentist cell ≥ 30 | **2,297** | PASS (77×) |
+| median plausible-phone fill ≥ 50 % | **86.9 %** | PASS |
+| median own-domain website fill ≥ 30 % | **36.0 %** | PASS |
+| closed share < 15 % | 0.0 % | **NOT EVALUABLE** — 99.78 % of Indian records have no operating status |
+| near-duplicate rate < 10 % | 17.0 % | **FAIL as defined** — 96 % of it is the shared-phone leg |
+
+No NO-GO condition was met: phone fill 86.9 % (bar < 30 %), own-domain site fill 36.0 % (bar < 15 %),
+large-metro dentist cells 1,607–2,737 (bar < 15).
+
+**Verdict: CONDITIONAL.** Proceed to D2. The one failing threshold is a bad predicate rather than a bad
+dataset — the name-and-distance leg, which is what actually identifies the same business listed twice,
+measures **0.1–0.7 %**, and only 2.6–13.3 % of places sharing a phone are within 150 m of each other.
+The freshness threshold is not a pass either: Overture publishes no operating status for India, so the
+app must never imply a business is still trading.
+
+### 17.2 What changed against D0
+
+- **The schema moved.** `categories` is gone; Overture now ships `taxonomy` (`primary`, `hierarchy`,
+  `alternates`) plus a flat `basic_category`. D0's planned category mapping does not exist any more, and
+  D1 mapped all twelve niches to the live values instead.
+- **Overture is not marginally better than OSM — it is a different dataset.** Ahmedabad dentists:
+  D0's OSM found 20 places with 10 % phone, 5 % website and 5 % email; Overture finds **903 places with
+  96 % phone, 47 % own-domain site and 66 % email**. Cafes 41 → 667, gyms 15 → 648.
+- **The packs are small enough to bundle.** Ten metros × twelve niches is **57 MB gzipped**; all
+  categories would be **316 MB**. Nothing needs Play Asset Delivery at launch, and Flutter's Asset
+  Delivery packages are too immature to depend on anyway.
+- **`bbox` is a real struct with row-group statistics**, so a city costs ~0.02 GB to extract instead of
+  the whole 11.96 GB dataset. Total data transferred for the whole measurement: **0.246 GB**.
+- **Deep search is a filler, not a multiplier.** A polite crawl found an email on 80 % of *reachable*
+  sites, but 37.5 % of listed websites do not resolve at all, and the pack already carries a phone for
+  about 90 % of places. It should not be the Pro headline.
+- **The contact data is personal data in practice.** 73–85 % of the valid phones are mobiles and
+  76–88 % of the emails are free-mail mailboxes, not `info@`. That is the main question in the lawyer
+  brief.
+- **Licences arrive per record**: CDLA-Permissive-2.0 for most, Apache-2.0 for Foursquare-derived
+  records, CC0-1.0 for AllThePlaces — so a pack carries the licence in each row, not just once.
+- **SQLite is confirmed, not assumed**: the app's own `sqlite3` build reports version 3.53.4 with
+  `ENABLE_FTS5` and `ENABLE_RTREE`.
+
+### 17.3 Revised engine plan
+
+Section 16.4 stands except for **D1 (done)** and **D2, which now also owns the pack builder and the
+delivery method** — D0 left both out.
+
+| Prompt | Scope |
+|---|---|
+| ~~**D1**~~ | **Done.** Overture measurement, enrichment sample, pack prototype, delivery evaluation, lawyer brief. Gate: CONDITIONAL, proceeding. |
+| **D2** | **Pack production + engine skeleton.** Committed pack builder (promoted from `tools/pack_research/build_pack.py`) writing one SQLite pack per city from a pinned release, with `meta`, FTS5, R\*Tree and per-record licence columns; packs bundled as app assets and loaded read-only; packages `dio`, `html`, `phone_numbers_parser`, `string_similarity`, `robots_txt`, `email_validator`; query parsing; `LeadSearchEngine` returning listings only. **No crawling.** |
+| **D3** | Local search over the pack: category mapping, text/radius filters, `maxResults`, normalisation via the existing `foldText`, the **corrected** dedupe rule, confidence ranking, full `SearchEvent` stream, cancellation. |
+| **D4** | Deep search: robots.txt, per-host politeness, 3-page cap, `mailto:`/`tel:`/`wa.me`/JSON-LD extraction, provenance per contact point. **Blocked until a real contact URL exists for the production User-Agent.** |
+| **D5** | Validation: E.164 + line type, email syntax/role/disposable, optional MX over DoH, `removeInvalidPhones`, 50-lead accuracy harness. Must re-test the Dart phone package against D1's `phonenumbers` results. |
+| **D6** | Truthful UI: Maps→Listings, no rating/reviews/open-now, reworded social copy, entitlement changes, attribution screen fed by the pack's `meta`, freshness wording that promises nothing. |
+| **D7** | Tests and hardening: recorded fixtures, golden query set, contract tests, offline determinism, performance budget, pinned pack schema. |
+| **D8** *(conditional)* | Backend (Option B) or Play Asset Delivery only if an all-category pack or cities beyond ten become a requirement. Not planned. |
+| **D9** *(later)* | Pro data expansion: paid places tier or a Hunter OEM arrangement, metering, cost caps, re-priced Pro. |
+
+### 17.4 Decisions the owner still has to make
+
+1. **Launch city set — there is a real gap.** D0's decision 10 names Chennai and Kolkata among the first
+   ten cities, but D1's pre-registered list measured Vadodara and Rajkot instead. Either measure Chennai
+   and Kolkata before D2 (~0.05 GB, minutes) or launch on the ten measured cities.
+2. **Approve the corrected duplicate rule** (same name within 100 m, or same phone *and* within 150 m),
+   or the 17 % figure stands and has to be explained in the release notes.
+3. **Lawyer review before launch** (D0 decision 9). The brief is written and waiting in
+   `docs/engine/LAWYER_BRIEF.md`; the per-record licence mix and the free-mail emails are the two items
+   most likely to change the design.
+4. **Approve "deep search" as a filler rather than the Pro headline**, on the measured evidence.
+5. **Provide a contact URL for the production crawler** — D4 cannot exist without it.
