@@ -47,9 +47,8 @@ void main() {
 
   test('no third-party networking, analytics or crash SDK is imported', () {
     final RegExp reporting = RegExp(
-      r"import\s+'package:(http|dio|firebase_[a-z_]+|sentry_flutter|"
-      r"posthog_flutter|amplitude_flutter|mixpanel_flutter|"
-      r"google_fonts|connectivity_plus)/",
+      r'package:(http|dio|firebase_[a-z_]+|sentry_flutter|posthog_flutter|'
+      r'amplitude_flutter|mixpanel_flutter|google_fonts|connectivity_plus)/',
     );
     final List<String> offenders = <String>[];
     for (final File file in dartFiles()) {
@@ -92,10 +91,9 @@ void main() {
       r'https?://|HttpClient|Socket\.|WebSocket|\.get\s*\(\s*Uri|rootBundle'
       r'|loadString|loadBuffer',
     );
-    for (final File file in packs
-        .listSync()
-        .whereType<File>()
-        .where((File f) => f.path.endsWith('.dart'))) {
+    for (final File file in packs.listSync().whereType<File>().where(
+      (File f) => f.path.endsWith('.dart'),
+    )) {
       expect(
         network.hasMatch(read(file)),
         isFalse,
@@ -139,7 +137,11 @@ void main() {
         offenders.add(file.path);
       }
     }
-    expect(offenders, isEmpty, reason: 'receipt validation found in: $offenders');
+    expect(
+      offenders,
+      isEmpty,
+      reason: 'receipt validation found in: $offenders',
+    );
   });
 
   test('packs are declared as assets and only the manifest is committed', () {
@@ -154,9 +156,9 @@ void main() {
 
     // The fictional fixture is the only pack in the repository.
     final List<String> trackedPacks = <String>[
-      for (final File f in Directory('test/fixtures/packs')
-          .listSync()
-          .whereType<File>())
+      for (final File f in Directory(
+        'test/fixtures/packs',
+      ).listSync().whereType<File>())
         f.path,
     ];
     expect(trackedPacks, isNotEmpty);

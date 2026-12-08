@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../app/providers.dart';
@@ -15,6 +16,7 @@ import '../core/theme/app_typography.dart';
 import '../core/theme/theme_mode_provider.dart';
 import '../data/db/database_seeder.dart';
 import '../data/fake/fake.dart';
+import '../data/packs/packs.dart';
 import '../data/prefs/caching_subscription_repository.dart';
 import '../data/reminders/local_reminder_scheduler.dart';
 import '../domain/ads/ad_policy.dart';
@@ -1951,6 +1953,11 @@ class _DesignGalleryPageState extends ConsumerState<DesignGalleryPage> {
               ],
             ),
           ),
+          const _Section(
+            title: DebugStrings.packsTitle,
+            subtitle: DebugStrings.packsSubtitle,
+            child: _PacksInspector(),
+          ),
         ],
       ),
     );
@@ -2249,3 +2256,89 @@ class _Swatch extends StatelessWidget {
 /// The route is registered only in debug builds; this makes the intent explicit
 /// for anything that imports the page.
 bool get galleryIsDebugOnly => kDebugMode;
+
+/// **Debug-only.** What this build's packs contain, read from the bundled
+/// manifest.
+///
+/// It reads the manifest only. It deliberately does not install or open a pack:
+/// touching storage from a gallery would make the page a plugin dependency and
+/// hide the very failure the inspector exists to show. The installer and reader
+/// are exercised by `test/packs/` instead.
+class _PacksInspector extends StatefulWidget {
+  const _PacksInspector();
+
+  @override
+  State<_PacksInspector> createState() => _PacksInspectorState();
+}
+
+class _PacksInspectorState extends State<_PacksInspector> {
+  late final Future<String> _manifest = rootBundle.loadString(
+    'assets/packs/manifest.json',
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final AppColors colors = AppColors.of(context);
+    final TextStyle muted = AppTypography.bodySm.copyWith(
+      color: colors.textMuted,
+    );
+
+    return FutureBuilder<String>(
+      future: _manifest,
+      builder: (BuildContext context, AsyncSnapshot<String> snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return Text('Reading manifest…', style: muted);
+        }
+        if (!snapshot.hasData) {
+          return Text(DebugStrings.packsManifestMissing, style: muted);
+        }
+
+        final PackManifest manifest;
+        try {
+          manifest = PackManifest.parse(snapshot.data!);
+        } on PackException {
+          return Text(DebugStrings.packsManifestMissing, style: muted);
+        }
+
+        if (manifest.isEmpty) {
+          return Text(DebugStrings.packsEmpty, style: muted);
+        }
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(
+              'format v${manifest.formatVersion} · release '
+              '${manifest.overtureReleaseId} · builder '
+              '${manifest.builderVersion} · '
+              '${(manifest.totalBytesGz / 1e6).toStringAsFixed(1)} MB',
+              style: muted,
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            for (final PackCityEntry city in manifest.cities)
+              Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                child: Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: Text(
+                        city.cityName,
+                        style: AppTypography.bodySm.copyWith(
+                          color: colors.textPrimary,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      '${city.rowCountPlaces} places · '
+                      '${(city.bytesGz / 1e6).toStringAsFixed(1)} MB',
+                      style: muted,
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}

@@ -1094,6 +1094,19 @@ const String kSampleProRating = '4.7';
 /// The gallery never ships, but its copy still lives here like every other
 /// string, so a wording change never needs two files.
 abstract final class DebugStrings {
+  /// The pack inspector's section title in the design gallery.
+  static const String packsTitle = 'City packs';
+
+  /// What the pack inspector shows and why it is debug-only.
+  static const String packsSubtitle =
+      'Bundled, hash-checked and opened read-only. Debug only; the app never '
+      'shows this screen.';
+
+  /// Shown when the build has no packs (a fresh checkout).
+  static const String packsEmpty =
+      'No packs in this build. Run tools/pack_builder/build.py --all.';
+
+  static const String packsManifestMissing = 'manifest could not be read';
   static const String deviceChecks = 'Device checks';
   static const String deviceChecksHint =
       'Debug only. These act on this device: notifications, the store answer, '
