@@ -1,0 +1,21 @@
+niche,metric,Mumbai,Delhi,Bengaluru,median,pass
+Dentists,non_closed,2297.0,2737.0,1607.0,2297.0,
+Dentists,plausible_phone_pct,95.2,95.5,95.5,95.5,
+Dentists,site_own_pct,45.4,50.4,59.7,50.4,
+Dentists,closed_share_pct,0.0,0.0,0.0,0.0,
+Dentists,dupe_rate_pct,16.2,23.1,26.1,23.1,
+Cafes,non_closed,1176.0,2123.0,1373.0,1373.0,
+Cafes,plausible_phone_pct,86.8,87.5,84.7,86.8,
+Cafes,site_own_pct,28.5,27.4,35.6,28.5,
+Cafes,closed_share_pct,0.0,0.0,0.0,0.0,
+Cafes,dupe_rate_pct,15.1,14.8,17.0,15.1,
+Gyms,non_closed,2249.0,4276.0,2447.0,2447.0,
+Gyms,plausible_phone_pct,86.3,85.6,86.9,86.3,
+Gyms,site_own_pct,36.0,30.1,38.2,36.0,
+Gyms,closed_share_pct,0.0,0.0,0.0,0.0,
+Gyms,dupe_rate_pct,15.0,17.3,18.4,17.3,
+ALL,GO  places per dentist cell >= 30,,,,2297.0,True
+ALL,GO  plausible phone >= 50%,,,,86.9,True
+ALL,GO  own-domain website >= 30%,,,,36.0,True
+ALL,GO  closed share < 15%,,,,0.0,True
+ALL,GO  near-duplicate < 10%,,,,17.0,False

@@ -1,0 +1,10 @@
+city,niche,non_closed,sharing_phone,with_partner_within_150m,with_partner_further_than_150m,colocated_pct_of_sharers
+mumbai,Dentists,2297,376,36,340,9.6
+mumbai,Cafes,1176,177,6,171,3.4
+mumbai,Gyms,2249,341,36,305,10.6
+delhi,Dentists,2737,634,70,564,11.0
+delhi,Cafes,2123,314,16,298,5.1
+delhi,Gyms,4276,741,58,683,7.8
+bengaluru,Dentists,1607,421,56,365,13.3
+bengaluru,Cafes,1373,234,6,228,2.6
+bengaluru,Gyms,2447,453,33,420,7.3
