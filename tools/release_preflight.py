@@ -110,6 +110,17 @@ def main() -> int:
     check(manifest.get("total_bytes_gz", total) == total,
           "manifest total matches the files on disk")
 
+    # Both the .db and its .gz in the asset folder would bundle the pack twice.
+    strays = sorted(
+        os.path.basename(path)
+        for path in __import__("glob").glob(os.path.join(ASSETS, "*.db"))
+    )
+    check(
+        not strays,
+        "no unpacked database beside a pack",
+        ", ".join(strays[:3]),
+    )
+
     tracked = tracked_packs()
     check(not tracked, "no real pack is tracked by git", ", ".join(tracked[:3]))
 

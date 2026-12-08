@@ -2784,3 +2784,93 @@ no cookies. D4 is blocked until it exists.
   obtain Pro without paying. Accepted because the alternative is the backend this
   architecture forbids; it is recorded here so the decision is deliberate rather
   than forgotten.
+
+## 19. D2 results: the pack data layer
+
+Measured on 2026-12-08, Overture release `2026-11-18.0`, builder 1.0.0. Every
+"PASS" below is something that actually ran; anything that did not is marked
+NOT RUN with its reason.
+
+### 19.1 What shipped
+
+| Piece | Where |
+| --- | --- |
+| Format spec (versioned, normative rules) | `docs/engine/PACK_FORMAT.md` |
+| Size budget, variants A–G | `docs/engine/PACK_BUDGET.md` |
+| Builder + tests | `tools/pack_builder/` |
+| Release gate | `tools/release_preflight.py` |
+| Pack layer | `lib/data/packs/` |
+| Debug inspector | design gallery, "City packs" |
+| Fold contract | `tools/pack_builder/testdata/fold_cases.json` |
+
+### 19.2 The numbers
+
+- **11 cities, 12 niches, 290,185 places**, each with the contacts and links its
+  source provides.
+- **58.7 MB gzipped** — inside the 60 MB budget, which D1's 250 B/place estimate
+  would have missed (D1 projected ~62.7 MB for this set; the shipped format is
+  202 B/place).
+- **173.4 MB unpacked**, which is why the app installs a city on first search
+  rather than everything at startup.
+- Getting inside the budget took three measured index changes, not a bigger
+  budget: stop indexing `name_fold` beside `search_text` that already starts with
+  it (−3.2 MB), `detail=none, columnsize=0` on FTS5 (−4.5 MB), and drop the
+  separate `name_fold` index (−3.7 MB).
+
+### 19.3 Validation
+
+- **PASS** — `dart format`, `flutter analyze` (no issues), `flutter test`
+  (945 passed, 4 skipped), Python unittest (31 passed).
+- **PASS** — the Real Estate phone anomaly is a data gap, not a parser bug: the
+  parser keeps 99.0–99.6 % of values, and only 60.9 % of Chennai Real Estate
+  listings have any phone at all (`tools/pack_builder/README.md`).
+- **PASS** — determinism: two builds, and a build over reversed input, are
+  byte-identical, including the gzip header.
+- **PASS** — the builder refuses a pack whose licence has no registered notice.
+- **PASS** — `release_preflight.py`: 41 checks, 0 failed.
+- **PASS** — `flutter build apk --debug` bundles exactly 12 pack files (11 packs
+  + the manifest), not the unpacked databases.
+- **PASS** — the debug APK installs on the Pixel 6 Pro emulator (Android 16,
+  API 36) and launches with no error in logcat.
+- **NOT RUN** — the debug inspector was not opened on the device. The packs are
+  in the APK and the app runs, but nobody has looked at the "City packs" section
+  on screen.
+- **PASS** — no-backend guards (`test/packs/no_backend_guard_test.dart`): no HTTP
+  client or socket in `lib/`, no networking or telemetry SDK, no download path in
+  the pack layer, no DoH resolver anywhere, no receipt-validation endpoint, real
+  packs ignored by git.
+- **UNVERIFIED** — the guards are static, file-based checks. They cannot prove a
+  runtime makes no network call; only traffic capture can, and that was not done.
+
+### 19.4 Known limitations, stated rather than hidden
+
+- **Non-Latin names do not fold.** `SavedQueryEngine.foldText` lowercases and
+  strips Latin diacritics, and passes Devanagari, Gujarati, Tamil and Bengali
+  through unchanged. So `ahmedabad` will not match `अहमदाबाद`. The fold rule is
+  shared with saved-lead search, so D2 recorded the limitation (with generated
+  cases) instead of changing it.
+- **The fold rule is inconsistent**, and the builder reproduces the app exactly
+  rather than the app's intent: `Ærø` folds to `aero` but `Œuvre` stays `œuvre`.
+- **Byte-identity is promised within one SQLite version**, not across upgrades.
+  The manifest hashes are the source of truth.
+- **Headroom is 1.3 MB.** Adding another city needs a narrower niche set, not a
+  quiet budget bump.
+- **Row ids are not stable across rebuilds** (rows are sorted for determinism),
+  so nothing may persist a pack row id.
+- **No real pack is committed**, by design, so a fresh checkout has an empty
+  manifest and the debug inspector says so.
+
+### 19.5 Decisions taken in D2
+
+- One read-only SQLite file per city, gzipped in the APK, installed under the app
+  support directory (not documents: packs are regenerable app data and must stay
+  out of backup).
+- Two hashes, then a staging rename: a pack is never used unless it matches the
+  manifest, and a killed install never leaves a truncated database.
+- `own`-domain linkage is the only thing that counts as a website; a directory
+  listing or social page is stored as a link with its class and must never be
+  crawled. This is the gate for the ~64 % "no website" Pro filter.
+- Unparseable phones are dropped at build time, so nothing downstream has to
+  repair them.
+- `crypto` was added to `pubspec.yaml` for SHA-256 and used only by
+  `lib/data/packs/`. No other dependency was added.

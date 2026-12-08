@@ -727,6 +727,9 @@ def main(argv: list[str] | None = None) -> int:
             f"{result['bytes_db'] / 1e6:.1f} MB → {result['bytes_gz'] / 1e6:.1f} MB",
             flush=True,
         )
+        # The unpacked database is an intermediate file. Leaving it beside the
+        # gzip puts both in the APK, which doubles the bundled size for nothing.
+        os.remove(result["db_path"])
         entries.append(result)
 
     if entries and not args.no_manifest:
